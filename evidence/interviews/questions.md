@@ -1,6 +1,6 @@
 # Bộ câu hỏi phỏng vấn — dùng chung cho P1 / P2 / P3
 
-> Soạn: **Vũ Văn Trường** (nhóm Vinyl, L3B, 27/11/2026, 19:00 GMT+7) · Người hẹn và hỏi: **Nguyễn Khắc Bào** (theo `TEAMS.md`; canvas ghi "Bảo").
+> Soạn: **Vũ Văn Trường** (nhóm Vinyl, L3B, 27/11/2026, 19:00 GMT+7) · Người hẹn và hỏi: **Nguyễn Khắc Bào**.
 > Lát cắt đang xác thực: *AI quyết định có cho bạn học AI lên tiếng không, bạn nào, kiểu gì — theo từng học viên* (`spec.md` §4, `canvas.md` dòng 5).
 > Mục tiêu: xác thực pain **"xen chung cả lớp nên ít ai đáp"** (89/8.000 lượt = 1,1%) và **"rời tab/bỏ dở vì không ai giữ nhịp"** (415/422 học viên).
 > Chép `TEMPLATE.md` thành `P1.md`, `P2.md`, `P3.md` rồi điền ngay sau mỗi cuộc hỏi. Không dùng câu trả lời của persona AI làm bằng chứng.

@@ -2,47 +2,58 @@
 
 > Điền ở guide bước 1.2, xong trước **CP3 10:00 Thứ Bảy 28/11**. Chấm ở rubric R1.
 > Ba nguồn ngang nhau — tối thiểu **≥1 nguồn đạt ngưỡng**. Mạnh nhất: đào data ra insight → hỏi người dùng để kiểm lại (hoặc ngược lại).
+> *Trạng thái (27/11 23:45): đã điền xong nguồn Đào data (đạt ngưỡng); phỏng vấn P1–P3 và khảo sát sẽ điền số thật ngay khi thu xong sáng 28/11.*
 
 ## 1. Nguồn đã dùng
 
 | Nguồn | Đạt ngưỡng? | File |
 |---|---|---|
-| Đào data (x/N, %, cách đếm chạy lại được, ≥5 ví dụ) | ☐ | `evidence/data-mining.md` |
-| Phỏng vấn (≥3 người ngoài nhóm, đúng người dùng) | ☐ | `evidence/interviews/P1.md`… |
-| Khảo sát (≥20 người ngoài nhóm, đúng người dùng) | ☐ | `evidence/survey/` |
+| Đào data (x/N, %, cách đếm chạy lại được, ≥5 ví dụ) | ☑ | `evidence/data-mining.md` |
+| Phỏng vấn (≥3 người ngoài nhóm, đúng người dùng) | ☐ *(đang thu sáng 28/11)* | `evidence/interviews/P1.md`–`P3.md` |
+| Khảo sát (≥20 người ngoài nhóm, đúng người dùng) | ☐ *(đang mở form)* | `evidence/survey/questions.md` · `results.csv` |
 
 ## 2. Số chính
 
-- Đào data: __/__ (__%) …
-- Phỏng vấn: __/3 người gặp *(n nhỏ không ghi %)* · số lần / tháng: P1 __, P2 __, P3 __ · mỗi lần mất __–__ phút
-- Khảo sát: n = __ · __/__ (__%) …
+- **Đào data** (log pre-class 05–25/11/2026, 436 học viên hoạt động, 13 bài; script ở `evidence/scripts/`):
+  - Lời bạn học AI chen vào được đáp lại: **89 / 8.000 lượt (1,1%)**, chỉ 31 / 276 học viên từng đáp; riêng kiểu tóm tắt của bạn ghi chép: **0 / 2.670 (0%)**.
+  - Bộ điều phối hiện tại quyết định **chung cả lớp** cho 761 đoạn bài (367/369 đoạn thụ động không xen; 383/392 đoạn còn lại đều xen), không có cột học viên.
+  - Rời tab & bỏ dở: **415 / 422 học viên (98%)** từng rời tab giữa video (**13.205 / 22.751 quãng xem = 58%**); chỉ **1.867 / 7.254 lượt mở video (26%)** xem tới cuối; học viên mở bài giảm từ **415 (Ngày 1)** xuống **25 (Ngày 12)** (Ngày 6: 102).
+  - Hiệu quả hiểu bài: câu ôn tập Ngày 6 đúng ngay lần đầu **56%** (93 câu, 8 học viên); ý khó nhất (`label_agreement_beyond_raw_percent`) chỉ đúng **14%**.
+- **Phỏng vấn:** __/3 người gặp *(n nhỏ không ghi %)* · số lần / tháng: P1 __, P2 __, P3 __ · mỗi lần mất __–__ phút *(điền sau phỏng vấn sáng 28/11)*
+- **Khảo sát:** n = __ · __/__ (__%) … *(điền sau khi chốt form trước CP3; nếu n < 10 chỉ ghi x/n, không ghi %)*
 
 Phỏng vấn nhiều vai thì đếm theo từng vai, không cộng chung.
 
 | | Vai | Gặp pain? | Số lần / 1 tháng qua | Lần gần nhất mất | Đang xoay xở bằng |
 |---|---|---|---|---|---|
-| P1 | | | | | |
-| P2 | | | | | |
-| P3 | | | | | |
+| P1 | *(chờ phỏng vấn)* | | | | |
+| P2 | *(chờ phỏng vấn)* | | | | |
+| P3 | *(chờ phỏng vấn)* | | | | |
 
 ## 3. ≥5 trích dẫn hoặc ví dụ nguyên văn (có nguồn, bỏ tên)
 
-1. "…" — P_ / dòng data __ / phiếu khảo sát __
-2.
-3.
-4.
-5.
+*(6 ví dụ nguyên văn từ log thật `evidence/data-mining.md` mục 4; sẽ bổ sung thêm trích dẫn từ P1–P3 và khảo sát sau khi thu xong)*
+
+1. Lượt xen `day01:ai-llm-foundation:module-1:chunk-4` · bạn ghi chép (tóm tắt) · hiện cho 116 học viên · **0** người đáp — `evidence/data-mining.md` (mục 4, `count_director.py`).
+2. Lượt xen `day01:ai-llm-foundation:module-1:chunk-6` · bạn suy nghĩ sâu · hiện cho 102 học viên · **2** người đáp — `evidence/data-mining.md` (mục 4).
+3. Lượt xen `day01:ai-llm-foundation:module-1:chunk-8` · bạn hay hỏi · hiện cho 100 học viên · **3** người đáp — `evidence/data-mining.md` (mục 4).
+4. Lượt xen `day02:ai-problem-definition:module-1:chunk-3` · bạn ghi chép (tóm tắt) · hiện cho 81 học viên · **0** người đáp — `evidence/data-mining.md` (mục 4).
+5. Lượt xen `day01:ai-llm-foundation:module-2:chunk-1` · bạn hay hỏi · hiện cho 72 học viên · **6** người đáp (cao nhất trong nhóm này, 8%) — `evidence/data-mining.md` (mục 4).
+6. Lượt xen `day01:ai-llm-foundation:module-1:chunk-11` · bạn ghi chép (tóm tắt) · hiện cho 71 học viên · **0** người đáp — `evidence/data-mining.md` (mục 4).
+7. *(Chờ trích dẫn nguyên văn từ P1–P3 / câu 9 khảo sát)* "…" — P_ / phiếu __
 
 ## 4. Các nguồn có khớp nhau không
 
-Data nói __; người dùng nói __. Khớp / lệch ở đâu, vì sao: __
+Data nói bộ điều phối hiện tại xen chung cả lớp theo loại đoạn và bị phớt lờ nặng (1,1% lượt được đáp; 0% với tóm tắt), kèm tỉ lệ rời tab cao (98% học viên, 58% quãng xem) và bỏ dở video (chỉ 26% xem hết). Người dùng nói: *(điền đối chiếu sau khi xong P1–P3 và khảo sát sáng 28/11 — đặc biệt kiểm tra xem rời tab là mất tập trung hay tra tài liệu/ghi chép)*.
 
 ## 5. Kết luận
 
-Giả thuyết ở `evidence/hypothesis.md`: **đúng / sai / phải đổi** — vì __. Điều vẫn chưa biết: __
+Giả thuyết ở `evidence/hypothesis.md`: **đang được data ủng hộ phần cốt lõi (tương tác cực thấp 1,1%, bỏ dở video cao) — cần kiểm lại nguyên nhân bằng người dùng thật**. Điều vẫn chưa biết: vì sao học viên không đáp lời bạn học AI (không kịp thấy, bị cắt mạch hay nội dung không liên quan), tỉ lệ rời tab để tra tài liệu vs xao nhãng, và tỉ lệ sẵn sàng bật camera.
 
-## Lịch hẹn (dùng cho CP2 — chỉ ghi vai và giờ, không tên)
+## Lịch hẹn (dùng cho CP2–CP3 — chỉ ghi vai và giờ, không tên)
 
 | Vai | Giờ hẹn | Đã xong? |
 |---|---|---|
-| | | |
+| Học viên L3 ngoài nhóm (P1) | Sáng 28/11 (08:00–09:30, trực tiếp tại phòng hackathon) | ☐ |
+| Học viên L3 ngoài nhóm (P2) | Sáng 28/11 (08:00–09:30, trực tiếp tại phòng hackathon) | ☐ |
+| Học viên L3 ngoài nhóm (P3) | Sáng 28/11 (08:00–09:30, trực tiếp tại phòng hackathon) | ☐ |

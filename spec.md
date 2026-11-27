@@ -106,7 +106,7 @@ flowchart LR
 
 | Thời điểm | Đổi gì | Vì sao (trỏ về câu thử / lỗi / bằng chứng nào) |
 |---|---|---|
-|  |  |  |
+| 27/11 23:45 | Mở rộng `eval/benchmark.csv` từ 13 → 24 câu (thêm B14–B24, giữ nguyên B01–B13 và chuẩn đạt §7), cập nhật `eval/README.md`, thêm script tạo bản nháp chấm metric `eval/grade_draft.py`, điền trước phần đào data vào `evidence/summary.md` và tạo khung sẵn `P1.md`–`P3.md` | Đạt ngưỡng CP3 (20–30 câu theo `run.py check`) và lấp các chỗ thiếu đã nêu ở `eval/README.md` mục 2 (tin nhắn bình thường B16, biên 59s/60s B18–B19, xung đột rời tab B20, đoạn rỗng B21, biến thể tấn công B23–B24). |
 
 **Sau CP4 (đến 23:59 Thứ Bảy 28/11)** (sửa theo góp ý — không sửa chuẩn "đạt", câu thử, số bằng chứng, kết quả các lượt đã chạy)
 
