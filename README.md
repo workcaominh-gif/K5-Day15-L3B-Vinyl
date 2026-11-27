@@ -1,6 +1,6 @@
 > Giờ, mốc, luật, rubric: xem `README.md`, `02-guide.md`, `03-rubric.md` trong repo đề (bộ đề BTC phát).
 
-# Vinyl — Lớp học 3D nhập vai: giáo viên AI điều khiển lớp, học viên cầm lái
+# Vinyl — Lớp học AI kiểu gọi video: bạn học AI lên tiếng đúng lúc, theo từng học viên
 
 **Thành viên, lớp, track:** xem [TEAMS.md](TEAMS.md). **Điền TEAMS.md đúng format**: khi chấm và đánh giá, BTC quét file này để ghép điểm cho từng người.
 
