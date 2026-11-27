@@ -7,7 +7,7 @@
 
 ## Thông tin gửi (điền khi mở form)
 
-- Link form: ____
+- Link form: https://docs.google.com/forms/d/e/1FAIpQLSc_wOxR31VIquwCMhy3py6xktZBihc0d0sg8ua9gWnWQ6bT8Q/viewform (tạo bằng `create_form.gs`)
 - Kênh đã gửi: ____ (vd nhóm chat L3A, nhóm chat L3B)
 - Giờ mở: ____ · Giờ chốt: ____ (trước CP3 10:00 Thứ Bảy 28/11)
 - Số phản hồi: ____ · Số phản hồi hợp lệ (câu 1 = học viên L3A/L3B, không phải thành viên nhóm): ____
