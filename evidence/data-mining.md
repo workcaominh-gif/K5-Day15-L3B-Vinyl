@@ -33,13 +33,39 @@
 | Câu ôn tập Ngày 6 đúng ngay lần đầu | — / 93 câu, 8 học viên | 56% | bài khó nhất có đủ dòng; Ngày 13 47% nhưng chỉ 2 học viên |
 | Ý "đồng thuận gắn nhãn vượt % thô" (Ngày 6) | — | 14% | ý sai nhiều nhất của bài Ngày 6 |
 
+## 3b. Bộ điều phối bạn học AI: quyết định gì và học viên đáp lại ra sao (bổ sung CP2)
+
+Script: `python evidence/scripts/count_director.py <đường-dẫn>/data/preclass`. Nguồn: `class_events.csv` (`director_decided`), `events.csv` (`agent_message_shown`), `chat.csv` và `answers.csv` (cột `intervention_id`).
+
+| Đếm gì | x / N | % | Ghi chú |
+|---|---|---|---|
+| Đoạn bài giảng bộ điều phối cho bạn học AI xen vào | 385 / 761 | 51% | 13 bài. Kiểu xen: hỏi kiểm tra 212 · tóm tắt 155 · gợi suy ngẫm 16 · khác 2 |
+| Đoạn "thụ động" **không** cho xen | 367 / 369 | 99% | đoạn active / constructive / interactive gần như luôn được xen (383 / 392) |
+| Quyết định có gắn với từng học viên không | không | — | `class_events.csv` không có cột học viên: mọi người nhận cùng một quyết định |
+| Cặp (học viên, lượt xen) được học viên đáp lại | 89 / 8.000 | 1,1% | 276 học viên thấy lời xen; chỉ 31 học viên từng đáp |
+| Bạn **ghi chép** (tóm tắt) được đáp lại | 0 / 2.670 | 0% | một phần ba số lời xen không ai đáp |
+| Bạn **tinh nghịch** được đáp lại | 2 / 412 | 0,5% | |
+| Bạn **suy nghĩ sâu** được đáp lại | 41 / 2.534 | 1,6% | |
+| Bạn **hay hỏi** được đáp lại | 46 / 2.384 | 1,9% | kiểu hỏi được đáp nhiều nhất, vẫn dưới 2% |
+
+**Đọc kết quả:** bộ điều phối hiện tại quyết định theo *loại đoạn bài* (thụ động thì im, còn lại thì xen), không nhìn học viên đang tập trung hay không, vừa sai câu nào. Kiểu tóm tắt không bao giờ được đáp. → Lát cắt của nhóm: quyết định xen **theo từng học viên** và chọn kiểu xen khiến học viên phải làm gì đó.
+
 ## 4. ≥5 ví dụ cụ thể
 
-*(bổ sung trước CP2: mã học viên đã ẩn danh, mã quãng xem, giây trong video)*
+Các lượt xen hiện cho nhiều học viên nhất (mã lượt xen lấy nguyên từ data, không có thông tin cá nhân):
+
+1. `day01:ai-llm-foundation:module-1:chunk-4` · bạn ghi chép · hiện cho 116 học viên · **0** người đáp.
+2. `day01:ai-llm-foundation:module-1:chunk-6` · bạn suy nghĩ sâu · 102 học viên · 2 người đáp.
+3. `day01:ai-llm-foundation:module-1:chunk-8` · bạn hay hỏi · 100 học viên · 3 người đáp.
+4. `day02:ai-problem-definition:module-1:chunk-3` · bạn ghi chép · 81 học viên · **0** người đáp.
+5. `day01:ai-llm-foundation:module-2:chunk-1` · bạn hay hỏi · 72 học viên · 6 người đáp (cao nhất trong nhóm này, 8%).
+6. `day01:ai-llm-foundation:module-1:chunk-11` · bạn ghi chép · 71 học viên · **0** người đáp.
 
 ## 5. Giới hạn của data
 
 - Data cho biết học viên **làm gì** (rời tab, bỏ dở), không cho biết **vì sao**, và không cho biết họ có chịu bật camera không.
 - Rời tab không chắc là mất tập trung (có thể mở tài liệu, ghi chép).
 - Số người làm câu ôn tập ở các bài sau rất ít (Ngày 6: 8 người), chỉ là tín hiệu.
+- Data không cho biết nếu bộ điều phối quyết định khác (theo từng học viên) thì kết quả ra sao. Bộ câu thử phải tự dựng từ đoạn bài thật + trạng thái học viên thật trong log.
+- Chưa tách được tác động của lời xen lên câu kiểm tra ngay sau đó (nhiều yếu tố nhiễu); sẽ thử đếm trước CP3.
 → Kiểm lại bằng phỏng vấn ≥3 học viên L3B và khảo sát ≥20 học viên: "lần gần nhất bạn bỏ dở video pre-class là vì sao", "bạn có bật camera để AI nhắc tập trung không".
