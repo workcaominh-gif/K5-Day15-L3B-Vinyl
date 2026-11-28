@@ -1,12 +1,16 @@
 // Giọng đọc tạm bằng Web Speech API (vi-VN). Không có giọng tiếng Việt thì chạy theo thời gian đọc ước tính,
 // phụ đề vẫn hiện — buổi thử vẫn chạy được trên máy không có giọng.
 
-export type Who = 'tro_giang' | 'an' | 'binh' | 'chi';
+export type Who = 'tro_giang' | 'an' | 'binh' | 'chi' | 'khoa' | 'linh' | 'tu' | 'mai';
 const VOICE: Record<Who, { pitch: number; rate: number }> = {
   tro_giang: { pitch: 1.0, rate: 1.0 },
   an: { pitch: 1.25, rate: 1.12 },
   binh: { pitch: 0.85, rate: 1.0 },
   chi: { pitch: 1.12, rate: 0.95 },
+  khoa: { pitch: 0.95, rate: 1.05 },
+  linh: { pitch: 1.2, rate: 1.0 },
+  tu: { pitch: 0.8, rate: 1.1 },
+  mai: { pitch: 1.3, rate: 1.08 },
 };
 
 let vi: SpeechSynthesisVoice | null = null;

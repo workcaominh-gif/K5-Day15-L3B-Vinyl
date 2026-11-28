@@ -13,6 +13,6 @@ class handler(BaseHTTPRequestHandler):
             return
         try:
             b = body(self)
-            send(self, answer_question(b.get("doan", ""), b.get("cau_hoi", "")))
+            send(self, answer_question(b.get("doan", ""), b.get("cau_hoi", ""), b.get("ctx")))
         except Exception as e:
             send(self, {"error": str(e)[:300]}, 500)

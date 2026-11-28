@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
 from agent import ATTACK, answer_live as answer  # noqa: E402  (model lỗi → luật dự phòng)
-from classroom import answer_question, check_answer  # noqa: E402
+from classroom import answer_question, check_answer, live_comments  # noqa: E402
 from tools import LESSON  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8790"))
@@ -143,7 +143,10 @@ class H(SimpleHTTPRequestHandler):
             if self.path == "/api/check":
                 return self._json(check_answer(body.get("doan", ""), body.get("tra_loi", ""), body.get("loai", "kiem_tra")))
             if self.path == "/api/ask":
-                return self._json(answer_question(body.get("doan", ""), body.get("cau_hoi", "")))
+                return self._json(answer_question(body.get("doan", ""), body.get("cau_hoi", ""), body.get("ctx")))
+            if self.path == "/api/live":
+                c = dict(body.get("ctx") or {}, doan=body.get("doan", ""))
+                return self._json({"dong": live_comments(c)})
             if self.path == "/api/log":
                 sid = re.sub(r"[^\w-]", "", str(body.get("phien", "")))[:40]
                 if not sid:

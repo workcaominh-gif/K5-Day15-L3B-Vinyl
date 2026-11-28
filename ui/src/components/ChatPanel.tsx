@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconMessageCircle, IconMicrophone, IconNotebook, IconSend } from '@tabler/icons-react';
+import { IconMessageCircle, IconMicrophone, IconNotebook, IconInfoCircle, IconSend } from '@tabler/icons-react';
 import { directorState, getHoSo, KIEU_LABEL, NAMES, noteTyping, ROLE, send, skipReply, useClass } from '../classroom';
 import { Avatar } from './Avatar';
 
@@ -8,7 +8,7 @@ export function ChatPanel() {
   return (
     <aside className="panel">
       <div className="panel-h">
-        <div><b>Tương tác lớp học</b><small>Trao đổi với trợ giảng và các bạn học AI</small></div>
+        <div><b>Tương tác lớp học</b><span className="live-badge" title="Bản thử ghi lại sự kiện học (không ghi tên) để đo chỉ số học."><IconInfoCircle size={13} /></span></div>
       </div>
       <div className="tabs" role="tablist">
         <button role="tab" className={tab === 'chat' ? 'on' : ''} onClick={() => setTab('chat')}><IconMessageCircle size={15} /> Trao đổi</button>
@@ -39,8 +39,10 @@ function Chat() {
     <>
       {showDirector && <DirectorView />}
       <div className="msgs" ref={box}>
-        {phase === 'welcome' && messages.length === 0 && <div className="msgs-empty">Bấm nút phát ở bài giảng để bắt đầu, hoặc hỏi trợ giảng ngay ở ô dưới. Lời của trợ giảng và các bạn học AI sẽ hiện ở đây.</div>}
-        {messages.map((m) => m.who === 'hoc_vien' ? (
+        {phase === 'welcome' && messages.length === 0 && <div className="msgs-empty">Bấm phát để bắt đầu.</div>}
+        {messages.map((m) => m.kieu === 'live' ? (
+          <div key={m.id} className="msg live-line"><b className={'who-' + m.who}>{NAMES[m.who]}</b> {m.text}</div>
+        ) : m.who === 'hoc_vien' ? (
           <div key={m.id} className="msg me">
             <div className="msg-name">Bạn</div>
             <div className="bubble">{m.text}</div>
@@ -57,7 +59,7 @@ function Chat() {
       </div>
       {pending && (mode === 'moi' || pending.kieu === 'hoi_kiem_tra') && (
         <div className="reply-hint">
-          <span>Trả lời <b>{NAMES[pending.ai]}</b> ngay trong ô bên dưới{left ? ` · lớp đợi bạn ${left}s` : ''}</span>
+          <span>Trả lời <b>{NAMES[pending.ai]}</b>{left ? ` · ${left}s` : ''}</span>
           <button className="link-btn" onClick={skipReply}>Bỏ qua</button>
         </div>
       )}
@@ -65,12 +67,11 @@ function Chat() {
         <button type="button" className="icon-btn" aria-label="Nhập bằng giọng nói" title="Chưa bật trong bản thử"><IconMicrophone size={17} /></button>
         <input
           value={draft} onChange={(e) => noteTyping(e.target.value)}
-          placeholder={pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… gõ @ để hỏi riêng một bạn'}
+          placeholder={pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… @ để gọi một bạn'}
         />
         <button type="submit" className="send" aria-label="Gửi" disabled={!draft.trim()}><IconSend size={16} /></button>
       </form>
-      <div className="panel-foot">Bản thử ghi lại sự kiện học (không ghi tên) để đo chỉ số học.</div>
-    </>
+          </>
   );
 }
 
@@ -87,7 +88,7 @@ function DirectorView() {
   const ago = d ? Math.round((Date.now() - d.at) / 1000) : 0;
   return (
     <div className="dir">
-      <div className="dir-h">Bộ điều phối {mode === 'moi' ? 'mới' : 'cũ'} đang thấy {calling && <span className="spin" />}</div>
+      <div className="dir-h">Điều phối {mode === 'moi' ? 'mới' : 'cũ'} {calling && <span className="spin" />}</div>
       <div className="dir-sig">
         <span className={st.im_lang_giay >= 45 ? 'hot' : ''}>im lặng {st.im_lang_giay}s</span>
         <span className={st.roi_tab ? 'hot' : ''}>{st.roi_tab ? 'rời tab' : 'đang ở tab'}</span>
@@ -96,8 +97,7 @@ function DirectorView() {
         <span>xen trước {st.xen_truoc_giay >= 9999 ? '—' : st.xen_truoc_giay + 's'}</span>
       </div>
       <div className="dir-hs">
-        Lịch sử (trong trình duyệt này): {st.so_phien ?? 0} phiên trước · đáp bạn học {hs.xen_dap}/{hs.xen_thay}
-        {yeu.length ? <> · ý hay sai: {yeu.map((k) => k.replace(/_/g, ' ')).join(', ')}</> : null}
+        {st.so_phien ?? 0} phiên · đáp {hs.xen_dap}/{hs.xen_thay}{yeu.length ? <> · sai: {yeu.map((k) => k.replace(/_/g, ' ')).join(', ')}</> : null}
       </div>
       {mode === 'moi' && d && (
         <div className="dir-d">
@@ -106,7 +106,6 @@ function DirectorView() {
           <div>{d.ly_do}</div>
         </div>
       )}
-      {mode === 'cu' && <div className="dir-d">Không nhìn học viên: đoạn không thụ động → xen giữa đoạn, giống nhau cho mọi người.</div>}
     </div>
   );
 }

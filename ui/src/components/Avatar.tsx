@@ -2,8 +2,9 @@ import type { Speaker } from '../classroom';
 
 const COLOR: Record<Speaker, string> = {
   tro_giang: '#0f4c63', an: '#e07a1f', binh: '#7b4fd6', chi: '#1f9b6b', hoc_vien: '#0f4c63',
+  khoa: '#2a6fdb', linh: '#d6457a', tu: '#8a6d1d', mai: '#0f9bb0',
 };
-const INITIAL: Record<Speaker, string> = { tro_giang: '', an: 'A', binh: 'B', chi: 'C', hoc_vien: 'B' };
+const INITIAL: Record<Speaker, string> = { tro_giang: '', an: 'A', binh: 'B', chi: 'C', hoc_vien: 'B', khoa: 'K', linh: 'L', tu: 'T', mai: 'M' };
 
 export function Avatar({ who, size = 30 }: { who: Speaker; size?: number }) {
   if (who === 'tro_giang') return <Robot size={size} />;

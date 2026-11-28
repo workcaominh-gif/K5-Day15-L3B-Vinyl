@@ -24,8 +24,7 @@ export function Login() {
     <div className="modal-bg login-bg">
       <form className="modal narrow login" onSubmit={(e) => { e.preventDefault(); go(); }}>
         <Robot size={72} />
-        <h3>Lớp học AI · bản thử nhóm Vinyl</h3>
-        <p className="muted">Nhập mật khẩu buổi thử để bắt đầu học. Bản thử gọi AI thật nên cần mật khẩu.</p>
+        <h3>Lớp học AI · Vinyl</h3>
         <label className="login-field">
           <IconLock size={16} />
           <input type="password" value={pw} autoFocus placeholder="Mật khẩu" onChange={(e) => setPw(e.target.value)} />

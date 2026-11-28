@@ -1,7 +1,7 @@
 // Trạng thái + luồng của buổi học bản thử. Một học viên · đoạn bài Ngày 6 · bộ điều phối quyết định có cho bạn học
 // AI xen không, ai, kiểu gì · câu kiểm tra sau đoạn. Mọi sự kiện được ghi để đo chỉ số học (metric thứ 4).
 import { create } from 'zustand';
-import { api, getToken, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type Segment } from './api';
+import { api, getToken, type AskCtx, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type Segment } from './api';
 import { speak, stopSpeaking, type Who } from './tts';
 
 export type Mode = 'moi' | 'cu';
@@ -10,9 +10,10 @@ export type Msg = { id: string; who: Speaker; text: string; kieu?: string; note?
 export type Phase = 'welcome' | 'playing' | 'paused' | 'check' | 'done';
 type Pending = { id: string; ai: Who; kieu: string; doan: string; at: number };
 
-export const NAMES: Record<Speaker, string> = { tro_giang: 'Trợ giảng AI', an: 'An', binh: 'Bình', chi: 'Chi', hoc_vien: 'Bạn' };
+export const NAMES: Record<Speaker, string> = { tro_giang: 'Trợ giảng AI', an: 'An', binh: 'Bình', chi: 'Chi', khoa: 'Khoa', linh: 'Linh', tu: 'Tú', mai: 'Mai', hoc_vien: 'Bạn' };
 export const ROLE: Record<Speaker, string> = {
   tro_giang: 'trợ giảng', an: 'bạn học AI · hay hỏi', binh: 'bạn học AI · hay đùa', chi: 'bạn học AI · ghi chép kỹ', hoc_vien: 'học viên',
+  khoa: 'bạn học AI · hay hỏi ví dụ', linh: 'bạn học AI · hay động viên', tu: 'bạn học AI · hay hỏi ngớ ngẩn', mai: 'bạn học AI · tóm tắt bằng emoji',
 };
 export const KIEU_LABEL: Record<string, string> = {
   hoi_kiem_tra: 'hỏi kiểm tra', tra_loi_sai_de_sua: 'nói sai để bạn sửa', dua_keo_chu_y: 'kéo chú ý', tom_tat: 'tóm tắt',
@@ -54,7 +55,7 @@ const newPhien = () => 'p' + new Date().toISOString().slice(5, 16).replace(/[-T:
 
 export const useClass = create<State>(() => ({
   lesson: null, error: '',
-  mode: 'moi', phien: newPhien(), showDirector: true, muted: false, speed: 1,
+  mode: 'moi', phien: newPhien(), showDirector: false, muted: false, speed: 1,
   phase: 'welcome', segIdx: 0, sentIdx: 0, hold: null, caption: null,
   messages: [], pending: null, replyDeadline: 0,
   lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false,
@@ -150,6 +151,7 @@ function goSegment(i: number, restart = true) {
   }
   set({ segIdx: Math.max(0, i), sentIdx: 0, vuaSai: false, check: { lan: 'dau', busy: false } });
   logEv('doan_bat_dau');
+  if (i > 0) liveEvent('doan');
   if (restart && S().phase !== 'paused') { set({ phase: 'playing' }); if (!S().hold) runLecture(); }
 }
 
@@ -175,11 +177,13 @@ export function pause() {
   if (S().phase !== 'playing') return;
   stopLecture();
   set({ phase: 'paused', caption: null });
+  liveEvent('pause');
 }
 export const nextSeg = () => { stopLecture(); goSegment(S().segIdx + 1); };
 export const prevSeg = () => { stopLecture(); goSegment(S().segIdx - 1); };
 
 export function noteTyping(draft: string) {
+  act.typing = Date.now();
   set({ draft, typingAt: Date.now(), lastActionAt: Date.now() });
 }
 
@@ -321,7 +325,8 @@ export async function send(text: string) {
     return;
   }
 
-  if (st.mode === 'moi' && st.phase === 'playing') {
+  const mentioned = st.mode === 'moi' && MENTION_UI.test(norm(text));
+  if (st.mode === 'moi' && st.phase === 'playing' && !mentioned) {
     const d = await askDirector(text);
     if (d?.xen && !S().pending && !S().hold) { await interject(d as never); return; }
     if (d?.cach === 'chan' && /ngoài phạm vi/.test(d.ly_do)) {
@@ -329,18 +334,83 @@ export async function send(text: string) {
       return;
     }
   }
+  let holdLecture = false;
   try {
-    const a = await api.ask(seg()?.code ?? '', text);
+    const a = await api.ask(seg()?.code ?? '', text, st.mode === 'moi' ? buildCtx(text) : undefined);
     if (!a || a.error || typeof a.tra_loi !== 'string') throw new Error('ask lỗi');
-    logEv('hoi_dap', { co_trong_bai: a.co_trong_bai, cach: a.cach, do_dai: a.tra_loi.length });
-    addMsg('tro_giang', a.tra_loi, a.co_trong_bai ? undefined : { note: 'ngoài bài' });
+    const moi = st.mode === 'moi';
+    const nguoi: Speaker = moi && a.nguoi && a.nguoi !== 'tro_giang' && a.nguoi in NAMES ? (a.nguoi as Speaker) : 'tro_giang';
+    const react = moi && nguoi === 'tro_giang' ? a.ban_hoc : null;
+    logEv('hoi_dap', { co_trong_bai: a.co_trong_bai, cach: a.cach, do_dai: a.tra_loi.length, nguoi, phan_ung: react?.ai ?? null });
+    addMsg(nguoi, a.tra_loi, a.co_trong_bai ? undefined : { note: 'ngoài bài' });
     // đang giảng: giữ bài, trợ giảng trả lời xong thì giảng tiếp (nếu không, say() sẽ cắt giọng bài giảng và dừng bài)
-    const holdLecture = S().phase === 'playing' && !S().hold && !S().pending;
+    holdLecture = S().phase === 'playing' && !S().hold && !S().pending;
     if (holdLecture) { lectureCtl?.abort(); set({ hold: 'xen' }); }
-    try { await say('tro_giang', a.tra_loi); } finally { if (holdLecture) releaseHold(); }
+    await say(nguoi, a.tra_loi);
+    if (react && !S().pending) {
+      await new Promise((r) => setTimeout(r, 600 + Math.random() * 300));
+      const ra = (react.ai in NAMES ? react.ai : 'binh') as Speaker;
+      logEv('ban_phan_ung', { nguon: 'mo_hinh', ai: ra });
+      addMsg(ra, react.loi, { kieu: 'phan_ung' });
+      await say(ra, react.loi);
+    }
   } catch {
     addMsg('tro_giang', 'Xin lỗi, mình chưa trả lời được câu này lúc này. Bạn thử hỏi lại sau một chút nhé.');
+  } finally { if (holdLecture) releaseHold(); }
+}
+
+const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+const MENTION_UI = /(^|[^\w@])@\s*(an|binh|chi)\b/;
+
+/** Ngữ cảnh gửi kèm mỗi tin hỏi: trợ giảng biết đang ở đâu, câu kiểm tra nào. */
+function buildCtx(_text: string): AskCtx {
+  const st = S(), s = seg();
+  const ctx: AskCtx = { phase: st.phase };
+  if (s) {
+    const ss = sentences(s);
+    ctx.cau = ss[Math.min(st.sentIdx, ss.length - 1)];
+    ctx.cau_stt = Math.min(st.sentIdx, ss.length - 1) + 1;
+    ctx.cau_tong = ss.length;
+    if (st.phase === 'check' && st.check.lan !== 'xong') { ctx.check_mo = true; ctx.cau_kiem_tra = s.cau_kiem_tra; }
+    const r = st.check.res1;
+    if (r && st.phase === 'check') ctx.lan_truoc = r.dung ? 'dung' : 'sai';
   }
+  ctx.chat = st.messages.slice(-7, -1).map((m) => ({ ai: m.who, text: m.text.slice(0, 160) }));
+  return ctx;
+}
+
+// ---------- phản ứng nhẹ của bạn học (mẫu, không gọi mô hình, không đòi trả lời) ----------
+const REACT: Record<string, { ai: Who; loi: string }[]> = {
+  dung: [
+    { ai: 'binh', loi: 'Quá đỉnh! Bạn làm mình tỉnh ngủ luôn đó.' },
+    { ai: 'binh', loi: 'Hehe đúng rồi, mình định nói y chang mà bạn nhanh hơn!' },
+    { ai: 'chi', loi: 'Ghi lại nè: ý này bạn trả lời đúng.' },
+    { ai: 'chi', loi: 'Mình chép vào vở rồi, ý này chắc luôn.' },
+    { ai: 'an', loi: 'Hay quá! Mình cũng tính xung phong mà chậm một nhịp.' },
+  ],
+  sai: [
+    { ai: 'binh', loi: 'Không sao, mình cũng từng nhầm đúng chỗ này luôn.' },
+    { ai: 'chi', loi: 'Mình gạch chân ý này trong vở rồi, đọc lại là nhớ.' },
+    { ai: 'an', loi: 'Chỗ này dễ nhầm thật. Lát nữa mình hỏi thêm cho rõ nhé.' },
+  ],
+  doan: [
+    { ai: 'binh', loi: 'Sang phần mới rồi, tỉnh táo lên nào!' },
+    { ai: 'chi', loi: 'Mình mở trang mới trong vở rồi.' },
+    { ai: 'an', loi: 'Phần này nghe thú vị đó, mình háo hức ghê.' },
+  ],
+};
+let lastReactAi = '';
+async function reactTemplate(kind: 'dung' | 'sai' | 'doan', speakIt = true) {
+  const st = S();
+  if (st.mode !== 'moi' || st.pending || st.phase === 'done' || st.phase === 'welcome') return;
+  const pool = REACT[kind].filter((r) => r.ai !== lastReactAi);
+  const r = (pool.length ? pool : REACT[kind])[Math.floor(Math.random() * (pool.length || REACT[kind].length))];
+  lastReactAi = r.ai;
+  logEv('ban_phan_ung', { nguon: 'mau', ai: r.ai, kieu: kind });
+  await new Promise((x) => setTimeout(x, 700 + Math.random() * 200));
+  if (S().mode !== 'moi' || S().pending) return;
+  addMsg(r.ai, r.loi, { kieu: 'phan_ung' });
+  if (speakIt && S().phase === 'check') { try { await say(r.ai, r.loi); } catch { /* im lặng */ } }
 }
 
 export async function skipReply() {
@@ -370,6 +440,7 @@ export async function submitCheck(text: string) {
     if (!r.dung) markWrong(s.kc_code);
     // đúng mà quá ngắn → hỏi "vì sao" (chống đoán đúng mà không hiểu / trả lời một chữ)
     set({ check: { lan: r.dung && r.qua_ngan ? 'vi_sao' : 'xong', busy: false, res1: r } });
+    if (!(r.dung && r.qua_ngan)) void reactTemplate(r.dung ? 'dung' : 'sai');
   } else if (st.check.lan === 'vi_sao') {
     const r = await api.check(s.code, text, 'giai_thich');
     logEv('giai_thich', { dung: r.dung, cach: r.cach });
@@ -383,12 +454,14 @@ export function skipCheck() {
 export function afterCheck() {
   set({ phase: 'playing' });
   goSegment(S().segIdx + 1);
+  if (S().phase !== 'done' && Math.random() < 0.5) void reactTemplate('doan', false);
 }
 
 // ---------- rời tab: bộ điều phối mới dừng lớp đợi ----------
 export function onVisibility(hidden: boolean) {
   const st = S();
   set({ hidden });
+  if (hidden) liveEvent('blur');
   if (st.phase === 'welcome' || st.phase === 'done') return;
   logEv(hidden ? 'roi_tab' : 'quay_lai');
   if (st.mode !== 'moi' || st.phase !== 'playing') return;
@@ -410,6 +483,103 @@ export function newSession(mode: Mode) {
     lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
     calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [], check: { lan: 'dau', busy: false },
   });
+}
+
+// ---------- lớp "trực tiếp": các bạn xem cùng bình luận theo thao tác của học viên (chỉ chữ, không giọng) ----------
+const LIVE_ALL: Who[] = ['an', 'binh', 'chi', 'khoa', 'linh', 'tu', 'mai'];
+const LIVE_GAP_MS = 4000, LIVE_AVG_MS = 6000, LIVE_MODEL_EVERY_MS = 30000;
+const act = { x: 0, y: 0, moveAt: Date.now(), zone: 'ngoai', hover: '', hoverSince: 0, hoverDone: '', scrollAt: 0, typing: 0, idleDone: false };
+let lastLiveAt = 0, lastModelAt = 0, liveBusy = false, lastLiveAi = '';
+let liveQ: { ai: Who; loi: string }[] = [];
+
+const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+const short = (t: string, n = 80) => (t.length > n ? t.slice(0, n - 1).trim() + '…' : t);
+const pickAi = (prefer?: Who[]) => { const pool = (prefer ?? LIVE_ALL).filter((a) => a !== lastLiveAi); return pick(pool.length ? pool : LIVE_ALL); };
+
+function liveOk(gap = LIVE_AVG_MS) {
+  const st = S();
+  return st.mode === 'moi' && !st.pending && st.phase !== 'welcome' && st.phase !== 'done' && Date.now() - lastLiveAt >= gap;
+}
+function liveSay(ai: Who, loi: string, nguon: string) {
+  lastLiveAt = Date.now(); lastLiveAi = ai;
+  logEv('live', { nguon, ai });
+  addMsg(ai, loi, { kieu: 'live' });
+}
+
+const LIVE_T: Record<string, ((p: string) => { ai: Who; loi: string })[]> = {
+  hover: [
+    (p) => ({ ai: 'khoa', loi: `"${p}" — cho mình ví dụ thực tế với!` }),
+    (p) => ({ ai: 'chi', loi: `Mình chép câu "${p}" vào vở rồi.` }),
+    (p) => ({ ai: 'tu', loi: `Ủa "${p}" là sao ta? Nghe sang quá 😅` }),
+    (p) => ({ ai: 'linh', loi: `Bạn đang đọc kỹ chỗ này à, chăm quá!` }),
+    (p) => ({ ai: 'binh', loi: `Ê bạn dí chuột vào "${p}" nãy giờ kìa 👀` }),
+  ],
+  idle: [
+    () => ({ ai: 'binh', loi: 'Ai còn thức không 😴' }), () => ({ ai: 'tu', loi: 'Bạn ơi còn đó không, chuột đứng im luôn 🐢' }),
+    () => ({ ai: 'linh', loi: 'Cố lên nha, còn một chút nữa thôi 💪' }),
+  ],
+  blur: [
+    () => ({ ai: 'tu', loi: 'Ơ bạn ấy đi đâu rồi?' }), () => ({ ai: 'binh', loi: 'Chắc đi lấy nước, lớp đợi nha ☕' }),
+    () => ({ ai: 'mai', loi: '👋🚪❓' }),
+  ],
+  pause: [
+    () => ({ ai: 'chi', loi: 'Pause để ghi chép hả? Mình cũng đang chép 📝' }), () => ({ ai: 'tu', loi: 'Pause rồi! Cho mình uống ngụm nước 🥤' }),
+    () => ({ ai: 'linh', loi: 'Nghỉ chút cũng được, không vội đâu.' }),
+  ],
+  doan: [
+    () => ({ ai: 'an', loi: 'Sang phần mới rồi, háo hức ghê!' }), () => ({ ai: 'mai', loi: '🚀📚✨' }),
+    () => ({ ai: 'binh', loi: 'Phần mới, tỉnh táo lên cả lớp ơi!' }), () => ({ ai: 'linh', loi: 'Phần này hay lắm, cố lên nào!' }),
+  ],
+};
+export function liveEvent(kind: keyof typeof LIVE_T, p = '') {
+  if (!liveOk(LIVE_GAP_MS) || S().hold === 'xen') return;
+  const r = pick(LIVE_T[kind])(short(p, 50));
+  liveSay(r.ai, r.loi, 'mau_' + kind);
+}
+
+export function trackMouse(e: MouseEvent) {
+  const t = e.target as HTMLElement | null;
+  if (!t || !t.closest) return;
+  act.x = e.clientX; act.y = e.clientY; act.moveAt = Date.now(); act.idleDone = false;
+  act.zone = t.closest('.panel') ? 'khung chat' : t.closest('.check') ? 'câu kiểm tra' : t.closest('.sents') ? 'lời giảng' : t.closest('.stage') ? 'bài giảng' : 'ngoài';
+  const el = t.closest('li,p,.check-q,h1,h2') as HTMLElement | null;
+  const txt = el && act.zone !== 'khung chat' ? (el.textContent || '').trim().replace(/\s+/g, ' ') : '';
+  const h = txt.length > 8 && txt.length < 400 ? short(txt) : '';
+  if (h !== act.hover) { act.hover = h; act.hoverSince = Date.now(); }
+}
+export function trackScroll() { act.scrollAt = Date.now(); }
+
+function activitySummary() {
+  const now = Date.now(), bits: string[] = [];
+  bits.push(`chuột ở ${act.zone}, đứng yên ${Math.round((now - act.moveAt) / 1000)}s`);
+  if (now - act.scrollAt < 5000) bits.push('đang cuộn');
+  if (now - act.typing < 4000) bits.push('đang gõ');
+  bits.push(S().phase === 'paused' ? 'đang tạm dừng' : S().phase === 'check' ? 'đang ở câu kiểm tra' : 'đang nghe giảng');
+  return bits.join('; ');
+}
+
+async function liveModel() {
+  const st = S(), s = seg();
+  if (!s || liveBusy) return;
+  liveBusy = true; lastModelAt = Date.now();
+  try {
+    const c = buildCtx('');
+    const r = await api.live(s.code, { ...c, re_chuot: act.hover, hoat_dong: activitySummary() });
+    const lines = (r.dong || []).filter((x) => LIVE_ALL.includes(x.ai as Who) && x.loi).slice(0, 5);
+    if (S().phien === st.phien && lines.length) { liveQ = lines.map((x) => ({ ai: x.ai as Who, loi: x.loi })); logEv('live_lo', { n: lines.length }); }
+  } catch { /* không có bình luận mô hình thì vẫn còn mẫu */ }
+  finally { liveBusy = false; }
+}
+
+/** Gọi mỗi giây từ App. */
+export function liveTick() {
+  const st = S(), now = Date.now();
+  if (st.mode !== 'moi' || st.phase === 'welcome' || st.phase === 'done' || st.hidden) return;
+  if (st.hold === 'xen' || st.pending) return;
+  if (liveQ.length && liveOk(LIVE_AVG_MS - 1500)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'mo_hinh'); return; }
+  if (st.phase === 'playing' && !liveQ.length && now - lastModelAt > LIVE_MODEL_EVERY_MS) { void liveModel(); }
+  if (act.hover && now - act.hoverSince > 2500 && act.hoverDone !== act.hover && liveOk()) { act.hoverDone = act.hover; liveEvent('hover', act.hover); return; }
+  if (!act.idleDone && now - act.moveAt > 20000 && liveOk()) { act.idleDone = true; liveEvent('idle'); }
 }
 
 export const silenceSeconds = () => Math.round((Date.now() - S().lastActionAt) / 1000);

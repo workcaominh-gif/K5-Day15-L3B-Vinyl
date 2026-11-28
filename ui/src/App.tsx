@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { flushBeacon, flushLog, loadLesson, onVisibility, tick, useClass } from './classroom';
+import { flushBeacon, flushLog, liveTick, loadLesson, onVisibility, tick, trackMouse, trackScroll, useClass } from './classroom';
 import { ChatPanel } from './components/ChatPanel';
 import { Lecture } from './components/Lecture';
 import { Guide, Results } from './components/Modals';
@@ -13,11 +13,17 @@ export default function App() {
     loadLesson();
     const t1 = setInterval(() => { tick(); }, 1000);
     const t2 = setInterval(flushLog, 3000);
+    const t3 = setInterval(liveTick, 1000);
+    let mm = 0;
+    const mv = (e: MouseEvent) => { const n = Date.now(); if (n - mm > 150) { mm = n; trackMouse(e); } };
+    document.addEventListener('mousemove', mv);
+    document.addEventListener('scroll', trackScroll, true);
     const vis = () => onVisibility(document.hidden);
     document.addEventListener('visibilitychange', vis);
     window.addEventListener('pagehide', flushBeacon);
     return () => {
-      clearInterval(t1); clearInterval(t2);
+      clearInterval(t1); clearInterval(t2); clearInterval(t3);
+      document.removeEventListener('mousemove', mv); document.removeEventListener('scroll', trackScroll, true);
       document.removeEventListener('visibilitychange', vis);
       window.removeEventListener('pagehide', flushBeacon);
     };

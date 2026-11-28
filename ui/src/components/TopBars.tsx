@@ -30,17 +30,14 @@ export function LiveBanner() {
         </div>
         <div className="live-pills">
           <span className="pill-dark">Phiên {phien.slice(-6)}</span>
-          <span className="pill-dark"><i className="dot-green" />Bản thử nhóm Vinyl · không phải trang của khoá</span>
+          <span className="pill-dark"><i className="dot-green" />Bản thử Vinyl</span>
         </div>
       </div>
     </div>
   );
 }
 
-const MODE_TEXT: Record<Mode, { t: string; d: string }> = {
-  moi: { t: 'Mới · theo từng học viên', d: 'Bộ điều phối nhìn trạng thái của BẠN (im lặng, rời tab, đang gõ, vừa sai) rồi mới quyết định có cho bạn học AI lên tiếng không, ai, kiểu gì. Không có kiểu tóm tắt.' },
-  cu: { t: 'Cũ · chung cả lớp', d: 'Mô phỏng trang hiện tại: quyết định theo loại đoạn bài, mọi học viên nhận cùng một lời xen giữa đoạn (hỏi / tóm tắt), bài giảng không dừng, không ai phản hồi lại.' },
-};
+const MODE_TEXT: Record<Mode, string> = { moi: 'Mới', cu: 'Cũ' };
 
 export function TrialBar() {
   const mode = useClass((s) => s.mode);
@@ -55,7 +52,7 @@ export function TrialBar() {
         {(['moi', 'cu'] as Mode[]).map((m, i) => (
           <button key={m} className={'mode-card' + (m === mode ? ' on' : '')} onClick={() => pick(m)}>
             <span className="mode-key">{i ? 'B' : 'A'}</span>
-            <span><b>{MODE_TEXT[m].t.split(' · ')[0]}</b><small>{MODE_TEXT[m].t.split(' · ')[1]}</small></span>
+            <span><b>{MODE_TEXT[m]}</b></span>
           </button>
         ))}
         <button className="btn-red" onClick={() => useClass.setState({ resultsOpen: true })}><IconChartBar size={16} /> Kết quả buổi thử</button>
@@ -68,7 +65,6 @@ export function TrialBar() {
         </label>
         <button className="link-btn" onClick={() => useClass.setState({ guideOpen: true })}><IconHelpCircle size={15} /> Hướng dẫn</button>
       </div>
-      <div className="trial-desc"><b>Đang thử {mode === 'moi' ? 'A' : 'B'} · {MODE_TEXT[mode].t}:</b> {MODE_TEXT[mode].d}</div>
     </div>
   );
 }

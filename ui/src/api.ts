@@ -19,7 +19,14 @@ export type Decision = {
 };
 export type CheckResult = { dung: boolean; qua_ngan: boolean; phan_hoi: string; cach: string };
 
-export type AskResult = { tra_loi: string; co_trong_bai: boolean; nguon: string[]; cach: string; error?: string };
+export type AskCtx = {
+  cau?: string; cau_stt?: number; cau_tong?: number; phase?: string; check_mo?: boolean; cau_kiem_tra?: string;
+  lan_truoc?: 'dung' | 'sai'; chat?: { ai: string; text: string }[];
+};
+export type AskResult = {
+  tra_loi: string; co_trong_bai: boolean; nguon: string[]; cach: string; error?: string;
+  nguoi?: string; ban_hoc?: { ai: string; loi: string } | null;
+};
 
 const KEY = 'vinyl-token';
 export const getToken = () => localStorage.getItem(KEY) ?? '';
@@ -47,7 +54,8 @@ export const api = {
   decide: (state: DirectorState) => post<Decision>('/api/decide', { state }),
   check: (doan: string, tra_loi: string, loai: 'kiem_tra' | 'sua_sai' | 'giai_thich') =>
     post<CheckResult>('/api/check', { doan, tra_loi, loai }),
-  ask: (doan: string, cau_hoi: string) => post<AskResult>('/api/ask', { doan, cau_hoi }),
+  ask: (doan: string, cau_hoi: string, ctx?: AskCtx) => post<AskResult>('/api/ask', { doan, cau_hoi, ctx }),
+  live: (doan: string, ctx: AskCtx & { re_chuot?: string; hoat_dong?: string }) => post<{ dong?: { ai: string; loi: string }[] }>('/api/live', { doan, ctx }),
   log: (phien: string, events: unknown[]) => post<{ ok: boolean }>('/api/log', { phien, events }),
   results: () => call<any>('/api/results'),
 };
