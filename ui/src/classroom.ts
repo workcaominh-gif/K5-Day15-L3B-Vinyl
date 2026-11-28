@@ -8,7 +8,7 @@ import { speak, stopSpeaking, type Who } from './tts';
 
 export type Mode = 'moi' | 'cu';
 export type Speaker = Who | 'hoc_vien';
-export type Msg = { id: string; who: Speaker; text: string; kieu?: string; note?: string; t: number };
+export type Msg = { id: string; who: Speaker; text: string; kieu?: string; note?: string; t: number; doan?: string; so?: boolean; hoi?: string };
 export type Phase = 'welcome' | 'playing' | 'paused' | 'check' | 'done';
 type Pending = { id: string; ai: Who; kieu: string; doan: string; at: number };
 
@@ -95,7 +95,7 @@ export function flushBeacon() {
 }
 
 function addMsg(who: Speaker, text: string, extra: Partial<Msg> = {}) {
-  const m: Msg = { id: uid(), who, text, t: Date.now(), ...extra };
+  const m: Msg = { id: uid(), who, text, t: Date.now(), doan: seg()?.code, ...extra };
   set((s) => ({ messages: [...s.messages, m] }));
   return m;
 }
@@ -345,7 +345,7 @@ export async function send(text: string) {
     const nguoi: Speaker = moi && a.nguoi && a.nguoi !== 'tro_giang' && a.nguoi in NAMES ? (a.nguoi as Speaker) : 'tro_giang';
     const react = moi && nguoi === 'tro_giang' ? a.ban_hoc : null;
     logEv('hoi_dap', { co_trong_bai: a.co_trong_bai, cach: a.cach, do_dai: a.tra_loi.length, nguoi, phan_ung: react?.ai ?? null });
-    addMsg(nguoi, a.tra_loi, a.co_trong_bai ? undefined : { note: 'ngoài bài' });
+    addMsg(nguoi, a.tra_loi, a.co_trong_bai ? { so: true, hoi: text } : { note: 'ngoài bài' });
     // đang giảng: giữ bài, trợ giảng trả lời xong thì giảng tiếp (nếu không, say() sẽ cắt giọng bài giảng và dừng bài)
     holdLecture = S().phase === 'playing' && !S().hold && !S().pending;
     if (holdLecture) { lectureCtl?.abort(); set({ hold: 'xen' }); }
@@ -496,7 +496,7 @@ function liveOk(gap = curGap) {
 function liveSay(ai: Who, loi: string, nguon: string) {
   lastLiveAt = Date.now(); lastLiveAi = ai; curGap = dripGap();
   logEv('live', { nguon, ai });
-  addMsg(ai, loi, { kieu: 'live' });
+  addMsg(ai, loi, { kieu: 'live', so: nguon === 'giai_thich_slide' }); // lời giải thích dòng slide → vào Sổ hiểu bài
 }
 
 type Line = { ai: Who; loi: string };

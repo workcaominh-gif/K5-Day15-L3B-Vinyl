@@ -15,7 +15,7 @@ export function ChatPanel() {
         <button role="tab" className={tab === 'so' ? 'on' : ''} onClick={() => setTab('so')}><IconNotebook size={15} /> Sổ hiểu bài</button>
       </div>
       {tab === 'chat' ? <Chat /> : (
-        <div className="so-empty">Sổ hiểu bài giữ nguyên như trang gốc — nằm ngoài lát cắt của bản thử này.</div>
+        <Notebook />
       )}
     </aside>
   );
@@ -49,7 +49,7 @@ function Chat() {
           <div key={m.id} className={'msg them who-' + m.who}>
             <Avatar who={m.who} size={30} />
             <div>
-              <div className="msg-name">{NAMES[m.who]} <span>{ROLE[m.who]}</span>{m.kieu && m.kieu !== 'live' && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
+              <div className="msg-name">{NAMES[m.who]} <span>{ROLE[m.who]}</span>{m.kieu && m.kieu !== 'live' && m.kieu !== 'phan_ung' && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
               <div className={'bubble' + (m.note === 'chưa đúng' ? ' warn' : m.note === 'đúng' ? ' good' : '')}>{m.text}</div>
             </div>
           </div>
@@ -104,6 +104,33 @@ function DirectorView() {
           <div>{d.ly_do}</div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Sổ hiểu bài: lời giải thích từng dòng slide của các bạn + câu trả lời của trợ giảng cho câu bạn hỏi, theo từng đoạn. */
+function Notebook() {
+  const messages = useClass((s) => s.messages);
+  const lesson = useClass((s) => s.lesson);
+  const notes = messages.filter((m) => m.so);
+  if (!notes.length) return <div className="so-empty">Chưa có ghi chép. Lời giải thích của các bạn và câu trả lời cho câu bạn hỏi sẽ được ghi vào đây.</div>;
+  const order: string[] = [];
+  notes.forEach((m) => { const k = m.doan ?? ''; if (!order.includes(k)) order.push(k); });
+  return (
+    <div className="so-list">
+      {order.map((k) => (
+        <section key={k} className="so-sec">
+          <h4>{lesson?.segments.find((x) => x.code === k)?.tieu_de ?? 'Bài học'}</h4>
+          <ul>
+            {notes.filter((m) => (m.doan ?? '') === k).map((m) => (
+              <li key={m.id}>
+                {m.hoi && <div className="so-q">Bạn hỏi: {m.hoi}</div>}
+                <span className="so-who">{NAMES[m.who]}:</span> {m.text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
