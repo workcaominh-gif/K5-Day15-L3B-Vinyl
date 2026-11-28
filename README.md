@@ -100,10 +100,11 @@ Nhóm dùng stack khác (Node, Streamlit, notebook…): sửa hàm `run_app()` t
 
 | Thành phần | Thật / Giả | Ghi chú |
 |---|---|---|
-| Lời gọi AI ở quyết định trung tâm | **Thật** (bắt buộc từ CP3) | Model: `claude-haiku-5-5` (`eval/run-2.csv`) |
-| Chặn không xen (rời tab, đang gõ, giãn cách 60 giây, đoạn lạ, một số mẫu tấn công) | **Thật** (code) | `codebase/agent.py` |
+| Lời gọi AI ở quyết định trung tâm | **Thật** (bắt buộc từ CP3) | Model: `claude-haiku-5-5` (`eval/run-2.csv` … `eval/run-5.csv`) |
+| Chặn không xen (rời tab, đang gõ, giãn cách 60 giây, đoạn lạ, mẫu tấn công dò trên chuỗi đã bỏ dấu) | **Thật** (code) | `codebase/agent.py` bước 2 |
+| Kiểm lời sau model (bám từ khoá, không lộ đáp án theo ý, "nói sai" phải nói hiểu lầm có sẵn, không có thông tin liên lạc) | **Thật** (code), ngưỡng 50% / 70% là ước lượng | `codebase/agent.py` bước 4, `spec.md` §4 |
 | Trạng thái học viên trong bộ câu thử | **Giả** (tự dựng) | `data/DATA_CARD.md` |
-| Giao diện lớp học `ui/`, bước trợ giảng sửa lời sai | **Thật**, gọi `agent.py`; bước sửa **còn hở** (bấm "bỏ qua" thì không sửa); chưa có buổi dùng thử | `spec.md` §4 |
+| Giao diện lớp học `ui/`, bước trợ giảng sửa lời sai | **Thật**, gọi `agent.py`; trợ giảng chốt ý đúng khi học viên đáp sai, hết 25 giây hoặc bấm "Bỏ qua"; bộ câu thử chưa đo bước này; chưa có buổi dùng thử | `spec.md` §4 |
 
 ## Dùng AI vào việc gì
 
