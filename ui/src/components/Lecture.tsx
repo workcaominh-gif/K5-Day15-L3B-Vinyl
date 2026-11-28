@@ -10,39 +10,54 @@ import { hasVietnameseVoice } from '../tts';
 import { Avatar, Robot } from './Avatar';
 import { SummaryModal } from './SummaryModal';
 
-/** Chữ trên slide: bấm một từ, hoặc bôi đen nhiều từ (kể cả qua nhiều dòng), để hỏi trợ giảng "… là gì?". */
-let lastAsk = { t: '', at: 0 }, selectedAt = 0;
-const askTerm = (w: string) => {
-  const t = w.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
-  if (t.length < 2 || t.length > 80) return;
-  if (lastAsk.t === t && Date.now() - lastAsk.at < 2000) return; // bấm đúp / bấm lặp
-  lastAsk = { t, at: Date.now() };
-  void send(`"${t}" là gì?`, { hoiTu: true });
+/** Chữ trên slide: bấm một từ hoặc bôi đen nhiều từ → hiện thanh nhỏ "Trích dẫn" / "Hỏi là gì" (không tự gửi). */
+let selectedAt = 0;
+const clean = (w: string) => w.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
+const showPop = (text: string, rect: DOMRect) => {
+  const t = clean(text);
+  if (t.length < 2 || t.length > 200) return;
+  useClass.setState({ pop: { x: rect.left + rect.width / 2, y: rect.top, text: t } });
 };
 // bôi đen: nghe ở cả trang, để kéo chuột ra ngoài dòng / qua nhiều dòng vẫn bắt được
 if (typeof document !== 'undefined') {
-  document.addEventListener('mouseup', () => {
+  document.addEventListener('mouseup', (e) => {
+    if ((e.target as Element | null)?.closest?.('.quote-pop')) return;
     const sel = window.getSelection();
     const t = sel?.toString().trim() ?? '';
     const node = sel?.anchorNode instanceof Element ? sel.anchorNode : sel?.anchorNode?.parentElement;
-    if (!t || !node?.closest('.slide')) return;
-    if (!/\s/.test(t) || !sel || !sel.rangeCount) return;
-    // nở vùng chọn ra trọn từ: lấy nguyên chữ của các ô .ask-word từ ô đầu tới ô cuối (tránh "ài Ngày 6 v")
+    if (!t || !node?.closest('.slide') || !/\s/.test(t) || !sel || !sel.rangeCount) return;
+    // nở vùng chọn ra trọn từ (tránh "ài Ngày 6 v")
     const r = sel.getRangeAt(0);
     const host = (n: Node) => (n instanceof Element ? n : n.parentElement)?.closest('.ask-word');
     const a = host(r.startContainer), b = host(r.endContainer);
     const all = [...document.querySelectorAll('.slide .ask-word')];
     const i = a ? all.indexOf(a) : -1, j = b ? all.indexOf(b) : -1;
-    const full = i >= 0 && j >= i ? all.slice(i, j + 1).map((e) => e.textContent ?? '').join(' ') : t;
-    selectedAt = Date.now(); sel.removeAllRanges(); askTerm(full);
+    const full = i >= 0 && j >= i ? all.slice(i, j + 1).map((x) => x.textContent ?? '').join(' ') : t;
+    selectedAt = Date.now(); showPop(full, r.getBoundingClientRect());
   });
+  document.addEventListener('mousedown', (e) => { if (!(e.target as Element | null)?.closest?.('.quote-pop, .ask-word')) useClass.setState({ pop: null }); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') useClass.setState({ pop: null }); });
+}
+
+/** Thanh nổi cạnh chữ đã chọn: Trích dẫn (đưa vào ô chat để tự hỏi) · Hỏi "… là gì?". */
+export function QuotePop() {
+  const pop = useClass((s) => s.pop);
+  if (!pop) return null;
+  const done = () => { window.getSelection()?.removeAllRanges(); useClass.setState({ pop: null }); };
+  return (
+    <div className="quote-pop" style={{ left: pop.x, top: Math.max(8, pop.y - 46) }}>
+      <button onClick={() => { useClass.setState({ quote: pop.text }); done(); setTimeout(() => (document.querySelector('.composer input') as HTMLInputElement | null)?.focus(), 0); }}>Trích dẫn</button>
+      <span className="qp-sep" />
+      <button onClick={() => { const t = pop.text; done(); void send(`"${t}" là gì?`, { hoiTu: true }); }}>Hỏi là gì</button>
+    </div>
+  );
 }
 function Words({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) || !w ? w : (
-        <span key={i} className="ask-word" title="Bấm để hỏi từ này là gì"
-          onClick={() => { if (Date.now() - selectedAt > 400 && !(window.getSelection()?.toString().trim().includes(' '))) askTerm(w); }}>{w}</span>
+        <span key={i} className="ask-word" title="Bấm để trích dẫn / hỏi"
+          onClick={(e) => { if (Date.now() - selectedAt > 400 && !(window.getSelection()?.toString().trim().includes(' '))) showPop(w, (e.currentTarget as HTMLElement).getBoundingClientRect()); }}>{w}</span>
       )))}
     </>
   );

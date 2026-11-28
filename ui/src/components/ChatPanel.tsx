@@ -26,6 +26,7 @@ export function ChatPanel() {
 
 function Chat() {
   const lesson = useClass((s) => s.lesson);
+  const quote = useClass((s) => s.quote);
   const messages = useClass((s) => s.messages);
   const pending = useClass((s) => s.pending);
   const deadline = useClass((s) => s.replyDeadline);
@@ -69,12 +70,19 @@ function Chat() {
           <button className="link-btn" onClick={skipReply}>Bỏ qua</button>
         </div>
       )}
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
+      {quote && (
+        <div className="quote-chip"><span>“{quote}”</span><button type="button" aria-label="Bỏ trích dẫn" onClick={() => useClass.setState({ quote: '' })}>×</button></div>
+      )}
+      <form className="composer" onSubmit={(e) => {
+        e.preventDefault();
+        if (quote) { const q = quote; useClass.setState({ quote: '' }); send(`Về đoạn “${q}”: ${draft.trim() || 'giải thích giúp mình'}`, { hoiTu: true }); }
+        else send(draft);
+      }}>
         <input
           value={draft} onChange={(e) => noteTyping(e.target.value)}
-          placeholder={pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… @ để gọi một bạn'}
+          placeholder={quote ? 'Hỏi về đoạn đã trích…' : pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… @ để gọi một bạn'}
         />
-        <button type="submit" className="send" aria-label="Gửi" disabled={!draft.trim()}><IconSend size={16} /></button>
+        <button type="submit" className="send" aria-label="Gửi" disabled={!draft.trim() && !quote}><IconSend size={16} /></button>
       </form>
           </>
   );

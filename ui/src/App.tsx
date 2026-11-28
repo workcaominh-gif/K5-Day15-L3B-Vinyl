@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { flushBeacon, flushLog, liveTick, loadLesson, onVisibility, tick, trackMouse, trackScroll, useClass } from './classroom';
 import { ChatPanel } from './components/ChatPanel';
 import { ExplorePanel } from './components/ExplorePanel';
-import { Lecture } from './components/Lecture';
+import { Lecture, QuotePop } from './components/Lecture';
 import { Guide, Results } from './components/Modals';
 import { Sandbox } from './components/Sandbox';
 import { Login } from './components/Login';
@@ -38,6 +38,7 @@ export default function App() {
         <ChatPanel />
       </main>
       <ExplorePanel />
+      <QuotePop />
       <Results />
       <Guide />
       <Sandbox />
