@@ -4,6 +4,7 @@ import json
 import os
 import base64
 import re
+import urllib.error
 import urllib.request
 
 EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
@@ -56,5 +57,11 @@ def send_summary(to, summary):
         with urllib.request.urlopen(req, timeout=15) as r:
             out = json.loads(r.read().decode("utf-8") or "{}")
         return {"ok": True, "cach": "resend", "id": out.get("id", "")} if out.get("id") else {"ok": False, "cach": "resend", "loi": "phản hồi lạ"}
+    except urllib.error.HTTPError as ex:  # báo lại thông điệp của Resend (không chứa key) để biết vì sao bị từ chối
+        try:
+            msg = json.loads(ex.read().decode("utf-8") or "{}").get("message", "")
+        except Exception:
+            msg = ""
+        return {"ok": False, "cach": "resend", "loi": "Resend %s: %s" % (ex.code, str(msg)[:200])}
     except Exception as ex:
         return {"ok": False, "cach": "resend", "loi": "gửi thất bại (%s)" % type(ex).__name__}
