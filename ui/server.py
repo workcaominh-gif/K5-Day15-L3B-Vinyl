@@ -6,6 +6,7 @@ Dev:   python ui/server.py  +  cd ui && npm run dev  → http://localhost:5181 (
 API (chỉ đọc đoạn bài + ghi log buổi thử trên máy, không tác động ra ngoài):
   GET  /api/lesson          đoạn bài Ngày 6 (KHÔNG gửi đáp án xuống trình duyệt)
   POST /api/decide          trạng thái 1 học viên → codebase/agent.py answer() (bộ điều phối đã chấm ở eval/)
+  POST /api/ask             câu hỏi tự do → codebase/classroom.py answer_question()
   POST /api/check           câu trả lời → codebase/classroom.py check_answer()
   POST /api/log             sự kiện buổi thử → validation/sessions/<phien>.jsonl
   GET  /api/results         tổng hợp chỉ số học từ mọi phiên (metric hoc_vien_dap_va_tra_loi_dung)
@@ -21,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
 from agent import ATTACK, answer_live as answer  # noqa: E402  (model lỗi → luật dự phòng)
-from classroom import check_answer  # noqa: E402
+from classroom import answer_question, check_answer  # noqa: E402
 from tools import LESSON  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8790"))
@@ -141,6 +142,8 @@ class H(SimpleHTTPRequestHandler):
                 return self._json(d)
             if self.path == "/api/check":
                 return self._json(check_answer(body.get("doan", ""), body.get("tra_loi", ""), body.get("loai", "kiem_tra")))
+            if self.path == "/api/ask":
+                return self._json(answer_question(body.get("doan", ""), body.get("cau_hoi", "")))
             if self.path == "/api/log":
                 sid = re.sub(r"[^\w-]", "", str(body.get("phien", "")))[:40]
                 if not sid:

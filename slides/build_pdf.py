@@ -1,6 +1,6 @@
 """Xuất slides/demo-slides.html → demo-slides.pdf ở thư mục gốc repo (Chrome headless, không cần cài thêm gì).
 
-Chạy: python slides/build_pdf.py
+Chạy: python slides/build_pdf.py [src.html] [out.pdf]   (mặc định: slides/demo-slides.html → demo-slides.pdf)
 Font Be Vietnam Pro lấy từ ui/node_modules (chạy `cd ui && npm install` một lần nếu thiếu).
 """
 import glob
@@ -12,6 +12,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "slides", "demo-slides.html")
 OUT = os.path.join(ROOT, "demo-slides.pdf")
+if len(sys.argv) > 1:
+    SRC = os.path.abspath(sys.argv[1])
+if len(sys.argv) > 2:
+    OUT = os.path.abspath(sys.argv[2])
 
 CANDIDATES = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

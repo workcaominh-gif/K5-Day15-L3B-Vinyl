@@ -39,7 +39,7 @@ function Chat() {
     <>
       {showDirector && <DirectorView />}
       <div className="msgs" ref={box}>
-        {phase === 'welcome' && <div className="msgs-empty">Bấm nút phát ở bài giảng để bắt đầu. Lời của trợ giảng và các bạn học AI sẽ hiện ở đây.</div>}
+        {phase === 'welcome' && messages.length === 0 && <div className="msgs-empty">Bấm nút phát ở bài giảng để bắt đầu, hoặc hỏi trợ giảng ngay ở ô dưới. Lời của trợ giảng và các bạn học AI sẽ hiện ở đây.</div>}
         {messages.map((m) => m.who === 'hoc_vien' ? (
           <div key={m.id} className="msg me">
             <div className="msg-name">Bạn</div>
@@ -66,7 +66,6 @@ function Chat() {
         <input
           value={draft} onChange={(e) => noteTyping(e.target.value)}
           placeholder={pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… gõ @ để hỏi riêng một bạn'}
-          disabled={phase === 'welcome'}
         />
         <button type="submit" className="send" aria-label="Gửi" disabled={!draft.trim()}><IconSend size={16} /></button>
       </form>

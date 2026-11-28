@@ -307,11 +307,16 @@ export async function send(text: string) {
       addMsg(p.ai, t); set({ pending: null }); await say(p.ai, t); releaseHold(); return;
     }
     set({ pending: null });
-    const r = await api.check(p.doan, text, p.kieu === 'tra_loi_sai_de_sua' ? 'sua_sai' : 'kiem_tra');
-    logEv('cham_dap_xen', { xen_id: p.id, dung: r.dung, qua_ngan: r.qua_ngan, cach: r.cach });
-    if (!r.dung) { set({ vuaSai: true }); markWrong(seg()?.kc_code); }
-    addMsg('tro_giang', r.phan_hoi, { note: r.dung ? 'đúng' : 'chưa đúng' });
-    await say('tro_giang', r.phan_hoi);
+    try {
+      const r = await api.check(p.doan, text, p.kieu === 'tra_loi_sai_de_sua' ? 'sua_sai' : 'kiem_tra');
+      if (!r || (r as { error?: string }).error || typeof r.phan_hoi !== 'string') throw new Error('check lỗi');
+      logEv('cham_dap_xen', { xen_id: p.id, dung: r.dung, qua_ngan: r.qua_ngan, cach: r.cach });
+      if (!r.dung) { set({ vuaSai: true }); markWrong(seg()?.kc_code); }
+      addMsg('tro_giang', r.phan_hoi, { note: r.dung ? 'đúng' : 'chưa đúng' });
+      await say('tro_giang', r.phan_hoi);
+    } catch {
+      addMsg('tro_giang', 'Xin lỗi, mình chưa kịp xem câu trả lời của bạn. Mình tiếp tục bài nhé.');
+    }
     releaseHold();
     return;
   }
@@ -324,7 +329,18 @@ export async function send(text: string) {
       return;
     }
   }
-  addMsg('tro_giang', 'Mình đã ghi lại câu của bạn. Bản thử này chỉ thử phần bạn học AI xen vào, chưa trả lời câu hỏi tự do.');
+  try {
+    const a = await api.ask(seg()?.code ?? '', text);
+    if (!a || a.error || typeof a.tra_loi !== 'string') throw new Error('ask lỗi');
+    logEv('hoi_dap', { co_trong_bai: a.co_trong_bai, cach: a.cach, do_dai: a.tra_loi.length });
+    addMsg('tro_giang', a.tra_loi, a.co_trong_bai ? undefined : { note: 'ngoài bài' });
+    // đang giảng: giữ bài, trợ giảng trả lời xong thì giảng tiếp (nếu không, say() sẽ cắt giọng bài giảng và dừng bài)
+    const holdLecture = S().phase === 'playing' && !S().hold && !S().pending;
+    if (holdLecture) { lectureCtl?.abort(); set({ hold: 'xen' }); }
+    try { await say('tro_giang', a.tra_loi); } finally { if (holdLecture) releaseHold(); }
+  } catch {
+    addMsg('tro_giang', 'Xin lỗi, mình chưa trả lời được câu này lúc này. Bạn thử hỏi lại sau một chút nhé.');
+  }
 }
 
 export async function skipReply() {
