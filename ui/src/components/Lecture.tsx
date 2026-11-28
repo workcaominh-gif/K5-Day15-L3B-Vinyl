@@ -9,22 +9,31 @@ import {
 import { hasVietnameseVoice } from '../tts';
 import { Avatar, Robot } from './Avatar';
 
-/** Chữ trên slide: bấm một từ (hoặc bôi đen một cụm) để hỏi trợ giảng "… là gì?". */
+/** Chữ trên slide: bấm một từ, hoặc bôi đen nhiều từ (kể cả qua nhiều dòng), để hỏi trợ giảng "… là gì?". */
+let lastAsk = { t: '', at: 0 }, selectedAt = 0;
 const askTerm = (w: string) => {
-  const t = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
-  if (t.length >= 2) void send(`"${t}" là gì?`, { hoiTu: true });
+  const t = w.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
+  if (t.length < 2 || t.length > 80) return;
+  if (lastAsk.t === t && Date.now() - lastAsk.at < 2000) return; // bấm đúp / bấm lặp
+  lastAsk = { t, at: Date.now() };
+  void send(`"${t}" là gì?`, { hoiTu: true });
 };
-function onSlideMouseUp() {
-  const sel = window.getSelection();
-  const t = sel?.toString().trim() ?? '';
-  if (t.length >= 2 && /\s/.test(t) && t.length <= 60) { sel?.removeAllRanges(); askTerm(t); }
+// bôi đen: nghe ở cả trang, để kéo chuột ra ngoài dòng / qua nhiều dòng vẫn bắt được
+if (typeof document !== 'undefined') {
+  document.addEventListener('mouseup', () => {
+    const sel = window.getSelection();
+    const t = sel?.toString().trim() ?? '';
+    const node = sel?.anchorNode instanceof Element ? sel.anchorNode : sel?.anchorNode?.parentElement;
+    if (!t || !node?.closest('.slide')) return;
+    if (/\s/.test(t)) { selectedAt = Date.now(); sel?.removeAllRanges(); askTerm(t); }
+  });
 }
 function Words({ text }: { text: string }) {
   return (
     <>
       {text.split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) || !w ? w : (
         <span key={i} className="ask-word" title="Bấm để hỏi từ này là gì"
-          onClick={() => { if (!(window.getSelection()?.toString().trim())) askTerm(w); }}>{w}</span>
+          onClick={() => { if (Date.now() - selectedAt > 400 && !(window.getSelection()?.toString().trim().includes(' '))) askTerm(w); }}>{w}</span>
       )))}
     </>
   );
@@ -82,8 +91,8 @@ export function Lecture() {
               <span className="chip">Đoạn {segIdx === 0 ? 'mở bài' : segIdx + '/' + (total - 1)}</span>
               <span className="chip ghost">Học viên {LOAI[s.loai_doan] ?? s.loai_doan}</span>
             </div>
-            <h2 onMouseUp={onSlideMouseUp}><Words text={s.tieu_de} /></h2>
-            <ul className="sents" onMouseUp={onSlideMouseUp}>
+            <h2><Words text={s.tieu_de} /></h2>
+            <ul className="sents">
               {sents.slice(1).map((t, i) => (
                 <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}><Words text={t} /></li>
               ))}
