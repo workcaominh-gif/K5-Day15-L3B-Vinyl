@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler
 import time
 
 from common import body, model_guard, send
-from agent import ATTACK, answer  # codebase/agent.py — bộ điều phối đã chấm ở eval/
+from agent import ATTACK, answer_live as answer  # codebase/agent.py — bộ điều phối đã chấm ở eval/; model lỗi → luật dự phòng
 from server import parse_output, to_state_string
 
 

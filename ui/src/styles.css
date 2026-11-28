@@ -191,3 +191,32 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 .login-err { color: var(--no); font-size: 13px; }
 .login .btn-teal { width: 100%; justify-content: center; padding: 11px; }
 .dir-hs { margin-top: 5px; color: var(--muted); font-size: 11px; }
+
+/* hộp thử giám khảo */
+.sbx { width: min(1040px, 96vw); }
+.sbx-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; margin-top: 10px; }
+.sbx-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.sbx-presets button { border: 1px solid var(--cream-b); background: var(--cream); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; }
+.sbx-presets button:hover { background: #f8e8c6; }
+.sbx-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.sbx-form label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.sbx-form .wide { grid-column: 1 / -1; }
+.sbx-form select, .sbx-form input[type=number], .sbx-form textarea { border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; color: var(--ink); background: #fff; }
+.sbx-form textarea { resize: vertical; min-height: 54px; }
+.sbx-toggles { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.sbx-toggles .chk { color: var(--ink); }
+.sbx-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--soft); }
+.sbx-card.xen { border-color: var(--ok); background: #eef8f2; }
+.sbx-card.khong { border-color: var(--cream-b); background: var(--cream); }
+.sbx-card.loi { border-color: var(--no); background: #fdecea; }
+.sbx-head { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 8px; }
+.sbx-kv { display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; font-size: 13px; margin: 0; }
+.sbx-kv dt { color: var(--muted); } .sbx-kv dd { margin: 0; }
+.sbx pre { background: #14232c; color: #d7e6ee; border-radius: 8px; padding: 9px 11px; font-size: 11.5px; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
+.sbx details { margin-top: 10px; font-size: 12.5px; }
+.sbx summary { cursor: pointer; color: var(--teal); }
+.sbx-hist { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12.5px; }
+.sbx-hist li { padding: 4px 0; border-top: 1px dashed var(--line); display: flex; gap: 8px; }
+.sbx-hist button { text-align: left; flex: 1; }
+.sbx-hist button:hover { text-decoration: underline; }
+@media (max-width: 800px) { .sbx-grid { grid-template-columns: 1fr; } }

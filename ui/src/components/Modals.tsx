@@ -72,7 +72,7 @@ export function Guide() {
           <li>Quan sát, không nhắc. Ghi hành vi vào <code>validation/log.md</code>.</li>
           <li>Xong ≥ 5 học viên: mở <b>Kết quả buổi thử</b>, chép bảng vào <code>validation/log.md</code>.</li>
         </ol>
-        <p className="muted">Bộ điều phối mới là đúng <code>codebase/agent.py</code> đã chấm ở <code>eval/run-2.csv</code>. Server: <code>python ui/server.py</code>.</p>
+        <p className="muted">Bộ điều phối mới là đúng <code>codebase/agent.py</code> đã chấm ở <code>eval/</code> (bản hiện tại: <code>run-5.csv</code>). Server: <code>python ui/server.py</code>.</p>
       </div>
     </div>
   );

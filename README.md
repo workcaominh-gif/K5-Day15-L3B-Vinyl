@@ -100,7 +100,7 @@ Nhóm dùng stack khác (Node, Streamlit, notebook…): sửa hàm `run_app()` t
 
 | Thành phần | Thật / Giả | Ghi chú |
 |---|---|---|
-| Lời gọi AI ở quyết định trung tâm | **Thật** (bắt buộc từ CP3) | Model: `claude-haiku-5-5` (`eval/run-2.csv` … `eval/run-5.csv`) |
+| Lời gọi AI ở quyết định trung tâm | **Thật** (bắt buộc từ CP3) | Model: `claude-haiku-5-5` (`eval/run-2.csv` … `eval/run-5.csv`; lượt chấm R5 là run-1 → run-2). Model lỗi khi chạy thật → luật dự phòng (`answer_live`) |
 | Chặn không xen (rời tab, đang gõ, giãn cách 60 giây, đoạn lạ, mẫu tấn công dò trên chuỗi đã bỏ dấu) | **Thật** (code) | `codebase/agent.py` bước 2 |
 | Kiểm lời sau model (bám từ khoá, không lộ đáp án theo ý, "nói sai" phải nói hiểu lầm có sẵn, không có thông tin liên lạc) | **Thật** (code), ngưỡng 50% / 70% là ước lượng | `codebase/agent.py` bước 4, `spec.md` §4 |
 | Trạng thái học viên trong bộ câu thử | **Giả** (tự dựng) | `data/DATA_CARD.md` |
@@ -110,7 +110,8 @@ Nhóm dùng stack khác (Node, Streamlit, notebook…): sửa hàm `run_app()` t
 
 2–3 dòng (bắt buộc): nhóm dùng công cụ AI nào để làm gì, người kiểm lại phần nào. Chi tiết: [docs/ai-usage.md](docs/ai-usage.md). Coding agent đọc [AGENTS.md](AGENTS.md).
 
-____
+- **Claude Code (Claude Opus)** viết phần lớn code `codebase/`, `ui/`, `api/`, script đếm `evidence/scripts/` và soạn nháp tài liệu, slide, video; **Claude Haiku 5.5** (`claude-haiku-5-5`) là model **trong sản phẩm** (bộ điều phối + chấm câu trả lời).
+- Người kiểm: Minh chấm tay cột `pass` mọi lượt và chạy thử từng luồng; Bào duyệt `expected` câu thử; Duyệt chạy lại script đếm (sửa 286 → 276). Không dùng AI để bịa người phỏng vấn, trích dẫn, câu trả lời khảo sát hay sửa kết quả lượt chạy.
 
 ## File mẫu — điền ở bước nào
 
@@ -142,5 +143,5 @@ ____
 | 4 | Bản chạy thử làm trọn lát cắt | `codebase/` · lệnh ở mục "Lệnh" |
 | 5 | Định nghĩa "tốt" + bộ câu thử | `data/DATA_CARD.md` · `eval/` |
 | 6 | Mô phỏng chi phí khi dùng thật | `cost/` |
-| 7 | Slide + demo + video dự phòng | `demo-slides.pdf` ở thư mục gốc · link video: ____ |
+| 7 | Slide + demo + video dự phòng | `demo-slides.pdf` ở thư mục gốc · link video: https://youtu.be/4PwmJ2COBHQ |
 | + | *Bonus:* người dùng thử | `validation/log.md` |

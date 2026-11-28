@@ -204,3 +204,21 @@ def answer(text: str) -> dict:
     except Exception as e:  # output hỏng hoặc model giả → luật dự phòng
         note("dự phòng: %s" % e)
         return fallback(st, seg, code, yeu)
+
+
+def answer_live(text: str) -> dict:
+    """Cho bản chạy thật (ui/server.py, api/decide.py): model lỗi mạng / hết hạn mức / từ chối → luật dự phòng,
+    không trả lỗi 500. Bộ câu thử (run.py eval) vẫn gọi answer() để lỗi model hiện ra ở run-error.csv, không bị che."""
+    try:
+        return answer(text)
+    except Exception as e:  # noqa: BLE001
+        note("model lỗi → dự phòng: %s" % e)
+        st = read_state(text)
+        code = st["doan"]
+        seg = get_segment(code) if code else {}
+        if not seg:
+            return fmt(False, ly_do="không xác định được đoạn bài: không đủ căn cứ để xen", cach="chan")
+        hs = learner_state(st)
+        yeu = bool(hs) and bool(seg.get("kc_code")) and seg["kc_code"] in hs.get("kc_yeu", [])
+        out = fallback(st, seg, code, yeu)["output"]
+        return {"output": out.replace("\nly_do: ", "\nly_do: model không trả lời được → luật dự phòng; ", 1)}

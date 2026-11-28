@@ -34,7 +34,7 @@ type State = {
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
   // câu kiểm tra
   check: { lan: 'dau' | 'vi_sao' | 'xong'; busy: boolean; res1?: CheckResult; res2?: CheckResult; skipped?: boolean };
-  resultsOpen: boolean; guideOpen: boolean; locked: boolean; hosoTick: number;
+  resultsOpen: boolean; guideOpen: boolean; sandboxOpen: boolean; locked: boolean; hosoTick: number;
 };
 
 // ---------- lịch sử của CHÍNH học viên, lưu trong trình duyệt (không gửi tên, chỉ gửi tóm tắt khi quyết định) ----------
@@ -61,7 +61,7 @@ export const useClass = create<State>(() => ({
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
-  resultsOpen: false, guideOpen: false, locked: false, hosoTick: 0,
+  resultsOpen: false, guideOpen: false, sandboxOpen: false, locked: false, hosoTick: 0,
 }));
 setOnLocked(() => useClass.setState({ locked: true }));
 

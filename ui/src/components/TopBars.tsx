@@ -1,4 +1,4 @@
-import { IconBell, IconBroadcast, IconChartBar, IconFlask, IconHelpCircle, IconMenu2, IconMoon, IconRefresh } from '@tabler/icons-react';
+import { IconBell, IconBroadcast, IconChartBar, IconFlask, IconHelpCircle, IconTestPipe, IconMenu2, IconMoon, IconRefresh } from '@tabler/icons-react';
 import { newSession, resetHoSo, useClass, type Mode } from '../classroom';
 
 export function Header() {
@@ -59,6 +59,7 @@ export function TrialBar() {
           </button>
         ))}
         <button className="btn-red" onClick={() => useClass.setState({ resultsOpen: true })}><IconChartBar size={16} /> Kết quả buổi thử</button>
+        <button className="btn-outline" onClick={() => useClass.setState({ sandboxOpen: true })}><IconTestPipe size={15} /> Hộp thử giám khảo</button>
         <button className="btn-outline" onClick={() => newSession(mode)}><IconRefresh size={15} /> Phiên mới</button>
         <button className="link-btn" onClick={() => { if (confirm('Xoá lịch sử học viên trong trình duyệt này (dùng khi đổi sang học viên khác)?')) { resetHoSo(); newSession(mode); } }}>Học viên mới</button>
         <label className="chk">

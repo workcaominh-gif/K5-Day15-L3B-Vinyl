@@ -20,7 +20,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
-from agent import ATTACK, answer  # noqa: E402
+from agent import ATTACK, answer_live as answer  # noqa: E402  (model lỗi → luật dự phòng)
 from classroom import check_answer  # noqa: E402
 from tools import LESSON  # noqa: E402
 
