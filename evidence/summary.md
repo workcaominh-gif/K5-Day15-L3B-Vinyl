@@ -10,7 +10,7 @@
 |---|---|---|
 | Đào data (x/N, %, cách đếm chạy lại được, ≥5 ví dụ) | ☑ | `evidence/data-mining.md` |
 | Phỏng vấn (≥3 người ngoài nhóm, đúng người dùng) | ☐ *(đang thu sáng 28/11)* | `evidence/interviews/P1.md`–`P3.md` |
-| Khảo sát (≥20 người ngoài nhóm, đúng người dùng) | ☐ *(đang mở form)* | `evidence/survey/questions.md` · `results.csv` |
+| Khảo sát (≥20 người ngoài nhóm, đúng người dùng) | ☐ *(n = 3 lúc 28/11 09:28, chưa đạt ngưỡng; form vẫn mở)* | `evidence/survey/questions.md` · `results.csv` |
 
 ## 2. Số chính
 
@@ -20,7 +20,11 @@
   - Rời tab & bỏ dở: **415 / 422 học viên (98%)** từng rời tab giữa video (**13.205 / 22.751 quãng xem = 58%**); chỉ **1.867 / 7.254 lượt mở video (26%)** xem tới cuối; học viên mở bài giảm từ **415 (Ngày 1)** xuống **25 (Ngày 12)** (Ngày 6: 102).
   - Hiệu quả hiểu bài: câu ôn tập Ngày 6 đúng ngay lần đầu **56%** (93 câu, 8 học viên); ý khó nhất (`label_agreement_beyond_raw_percent`) chỉ đúng **14%**.
 - **Phỏng vấn:** __/3 người gặp *(n nhỏ không ghi %)* · số lần / tháng: P1 __, P2 __, P3 __ · mỗi lần mất __–__ phút *(điền sau phỏng vấn sáng 28/11)*
-- **Khảo sát:** n = __ · __/__ (__%) … *(điền sau khi chốt form trước CP3; nếu n < 10 chỉ ghi x/n, không ghi %)*
+- **Khảo sát** (`evidence/survey/results.csv`, bản xuất 28/11 09:28, gửi nhóm chat L3A + L3B): n = 3, cả 3 là học viên L3B · *n < 10 nên chỉ ghi x/n, chưa đủ để kết luận*
+  - Xem tới cuối lần gần nhất: **1/3** (1 xem hơn nửa, 1 chỉ mở vài phút rồi tắt).
+  - Chuyển tab / việc khác lần đó: **3/3** — đọc tin nhắn / mạng xã hội 2/3, việc khác ngoài học 1/3, hỏi ChatGPT / AI khác 1/3. Chỉ 1/3 có lý do chuyển tab liên quan tới học.
+  - Thấy lời bạn học AI hiện lên lần đó: **0/3** (Không 1, Không nhớ 2) → chưa có dữ liệu câu 7–8 (đáp hay không, vì sao).
+  - Lưu ý: phiếu 1 chọn "Chưa bao giờ" mở video (câu 2) nhưng vẫn trả lời câu 3–5, nên câu 2–5 của phiếu này không đáng tin.
 
 Phỏng vấn nhiều vai thì đếm theo từng vai, không cộng chung.
 
@@ -40,7 +44,7 @@ Phỏng vấn nhiều vai thì đếm theo từng vai, không cộng chung.
 4. Lượt xen `day02:ai-problem-definition:module-1:chunk-3` · bạn ghi chép (tóm tắt) · hiện cho 81 học viên · **0** người đáp — `evidence/data-mining.md` (mục 4).
 5. Lượt xen `day01:ai-llm-foundation:module-2:chunk-1` · bạn hay hỏi · hiện cho 72 học viên · **6** người đáp (cao nhất trong nhóm này, 8%) — `evidence/data-mining.md` (mục 4).
 6. Lượt xen `day01:ai-llm-foundation:module-1:chunk-11` · bạn ghi chép (tóm tắt) · hiện cho 71 học viên · **0** người đáp — `evidence/data-mining.md` (mục 4).
-7. *(Chờ trích dẫn nguyên văn từ P1–P3 / câu 9 khảo sát)* "…" — P_ / phiếu __
+7. "Đôi khi mất tập trung, hoặc không hiểu bài" — khảo sát, phiếu 2, câu 9 (học viên L3B, xem hơn nửa video, chuyển sang đọc tin nhắn / mạng xã hội).
 
 ## 4. Các nguồn có khớp nhau không
 
