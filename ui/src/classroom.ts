@@ -641,6 +641,10 @@ async function thumbsUpFlow() {
 onCameraEvent((e: CamEvent) => {
   if (e.type === 'raise_hand') void raiseHandFlow();
   else if (e.type === 'thumbs_up') void thumbsUpFlow();
+  else if (e.type === 'peace') { // dấu chữ V → chuyển slide tiếp theo
+    const st = S();
+    if (st.phase !== 'welcome' && st.phase !== 'done' && !st.pending) { logEv('chu_v', {}); nextSeg(); }
+  }
 });
 
 function cameraSummary() {

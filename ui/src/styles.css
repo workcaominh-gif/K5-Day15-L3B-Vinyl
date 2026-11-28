@@ -382,3 +382,22 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 .hdr-cam .cam-btn { font-size: 13px; padding: 6px 10px; }
 .hdr-cam .cam-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; width: 280px; background: #fff; border: 1px solid #e3e7ea; border-radius: 12px; padding: 12px; box-shadow: 0 8px 24px rgba(15,23,42,.14); font-size: 13px; }
 .cam-pip { position: fixed; left: 14px; bottom: 74px; z-index: 66; }
+
+/* dải đáy riêng cho thú cưng / camera / chậu cây — không đè lên slide và chat */
+:root { --dock: 104px; }
+.app { padding-bottom: var(--dock); box-sizing: border-box; }
+.pet-track { bottom: 8px; left: 140px; right: 120px; }
+.pet { animation-name: petWalk2; }
+@keyframes petWalk2 { 0% { left: 0; } 50% { left: calc(100% - 60px); } 100% { left: 0; } }
+.cam-pip { left: 10px; bottom: 8px; }
+.cam-pip video { width: 120px; height: 88px; object-fit: cover; }
+.focus-plant { right: 10px; bottom: 8px; width: 96px; padding: 4px 6px; gap: 2px; }
+.focus-plant svg { width: 36px; height: 42px; }
+.pet-bubble { bottom: 62px; }
+body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: var(--dock); background: linear-gradient(to top, rgba(255,255,255,.85), rgba(255,255,255,.55)); border-top: 1px dashed #d5dbe0; z-index: 60; pointer-events: none; }
+
+/* bong bóng giải thích: hiện ở cột trống bên phải slide, ngang dòng được giải thích, không che chữ */
+.slide .sents li, .slide h2, .slide .pins, .slide .pin { position: static; }
+.slide .pin-bubble { position: absolute; left: auto; right: 14px; top: auto; margin-top: -6px; width: min(23%, 280px); font-size: 13px; }
+.slide .sents { max-width: 72%; }
+.slide h2 { max-width: 72%; }

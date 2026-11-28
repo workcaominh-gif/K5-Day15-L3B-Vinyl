@@ -4,7 +4,7 @@ import { FaceLandmarker, FilesetResolver, GestureRecognizer } from '@mediapipe/t
 
 export type Gaze = 'man_hinh' | 'trai' | 'phai' | 'len' | 'xuong'
 export type CamEvent = {
-  type: 'present' | 'absent' | 'look_away' | 'look_back' | 'smile' | 'yawn' | 'frown' | 'eyes_closed' | 'head_tilt' | 'raise_hand' | 'thumbs_up'
+  type: 'present' | 'absent' | 'look_away' | 'look_back' | 'smile' | 'yawn' | 'frown' | 'eyes_closed' | 'head_tilt' | 'raise_hand' | 'thumbs_up' | 'peace'
   detail?: string
 }
 export type CamState = { on: boolean; present: boolean; gaze: Gaze; smiling: boolean; yawning: boolean; frowning: boolean; eyesClosed: boolean; hand?: string }
@@ -38,7 +38,7 @@ export function onCameraEvent(cb: (e: CamEvent) => void): () => void {
 }
 export function cameraState(): CamState { return { ...state, hand: performance.now() < handUntil ? state.hand : undefined } }
 
-const GAP: Record<string, number> = { raise_hand: 6000, thumbs_up: 5000 }
+const GAP: Record<string, number> = { raise_hand: 6000, thumbs_up: 5000, peace: 4000 }
 function emit(e: CamEvent, now: number) {
   if (now - (lastFire[e.type] ?? -1e9) < (GAP[e.type] ?? MIN_GAP_MS)) return
   lastFire[e.type] = now
@@ -67,10 +67,11 @@ function stepHand(now: number) {
   const name = g && g.score > 0.6 ? g.categoryName : ''
   const wristY = r.landmarks?.[0]?.[0]?.y ?? 1
   const raised = (name === 'Open_Palm' || name === 'Pointing_Up') && wristY < 0.45
-  state.hand = raised ? 'raise' : name === 'Thumb_Up' ? 'thumb' : undefined
+  state.hand = raised ? 'raise' : name === 'Thumb_Up' ? 'thumb' : name === 'Victory' ? 'peace' : undefined
   if (state.hand) handUntil = now + 1500
   if (held('hand_raise', raised, now, 800)) emit({ type: 'raise_hand' }, now)
   if (held('hand_thumb', name === 'Thumb_Up', now, 600)) emit({ type: 'thumbs_up' }, now)
+  if (held('hand_peace', name === 'Victory', now, 700)) emit({ type: 'peace' }, now) // chữ V → sang slide sau
 }
 
 function step(now: number) {

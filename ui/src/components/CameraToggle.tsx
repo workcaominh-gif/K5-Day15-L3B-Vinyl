@@ -19,7 +19,7 @@ const GAZE: Record<string, string> = { man_hinh: '👀 nhìn màn hình', trai: 
 
 function statusLine(s: CamState): string {
   if (!s.present) return '🫥 không thấy bạn'
-  const hand = s.hand === 'raise' ? '✋' : s.hand === 'thumb' ? '👍' : ''
+  const hand = s.hand === 'raise' ? '✋' : s.hand === 'thumb' ? '👍' : s.hand === 'peace' ? '✌️' : ''
   const mood = s.yawning ? '🥱' : s.smiling ? '🙂' : s.frowning ? '😕' : s.eyesClosed ? '😴' : ''
   return `${GAZE[s.gaze]}${mood ? ' · ' + mood : ''}${hand ? ' · ' + hand : ''}`
 }
@@ -63,7 +63,7 @@ export function CameraToggle() {
       </button>
       {ask && !on && (
         <div className="cam-pop" role="dialog">
-          <p>Camera chạy ngay trong trình duyệt để các bạn học trêu theo nét mặt/ánh mắt của bạn. Không lưu hình. Giơ tay (cao) để hỏi, giơ ngón cái khi đã hiểu.</p>
+          <p>Camera chạy ngay trong trình duyệt để các bạn học trêu theo nét mặt/ánh mắt của bạn. Không lưu hình. Giơ tay (cao) để hỏi, giơ ngón cái khi đã hiểu, giơ chữ V để sang slide sau.</p>
           <label><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
             <span>Cho các bạn xem phòng (gửi 1 ảnh nhỏ ~1 phút/lần cho AI, không lưu)</span></label>
           <div className="row">
