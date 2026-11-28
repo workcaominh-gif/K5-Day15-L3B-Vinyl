@@ -14,5 +14,6 @@ README của nhóm có mục "Dùng AI vào việc gì" (2–3 dòng, bắt bu�
 | Sinh data `synthetic` (nếu có) | | | Seed __ · kiểm tay __ dòng | |
 | Chấm cột `pass` bằng LLM (nếu có) | | | Kiểm tra thủ công __ câu thử, khớp __/__ | |
 | Slide, văn bản | | | | |
+| Cập nhật tài liệu (28/11 và tối 27/11) | Claude Code | Điền `eval/README.md` mục 1–4 và 6; cập nhật `data/DATA_CARD.md`, `spec.md` §4; soạn **nháp** `spec.md` §2 (bảng impact, công thức); sửa số 286 → 276; cập nhật §7 (số câu, kết quả lượt), bảng thật / giả ở `README.md`; chạy lại script đếm để đối chiếu | __ (chưa ghi) | __ |
 
 **Không dùng AI để:** tạo người được phỏng vấn, trích dẫn, câu trả lời khảo sát; sửa kết quả các lượt đã chạy (`eval/run-*.csv`, `cost/simulate-*.csv`, `traces/`).

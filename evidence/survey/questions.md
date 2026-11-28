@@ -27,7 +27,7 @@ Câu 7–8 chỉ hiện khi câu 6 = "Có" (Google Form: bấm ⋮ ở câu 6 �
 | 3 | Trong 1 tuần qua, bạn mở video pre-class mấy lần? | Số (trả lời ngắn, chỉ nhận số) | Có | Tần suất → `cost/personas.yaml` |
 | 4 | Lần gần nhất đó, bạn xem tới đâu? | Chọn một: Hết video · Hơn một nửa · Dưới một nửa · Chỉ mở vài phút rồi tắt | Có | Bỏ dở (data: 26% lượt mở xem tới cuối) |
 | 5 | Lần đó, có lúc nào bạn chuyển sang tab / việc khác không? Nếu có, bạn làm gì? | Chọn nhiều: Không chuyển · Tra tài liệu · Ghi chép · Hỏi ChatGPT / AI khác · Đọc tin nhắn / mạng xã hội · Việc khác ngoài học · Khác: ___ | Có | Rời tab = mất tập trung hay đang học? (data: 415/422) |
-| 6 | Lần đó, có lời của các bạn học AI hiện lên trong lúc bạn xem không? | Chọn một: Có · Không · Không nhớ | Có | Đã gặp lời xen (data: 286/436) |
+| 6 | Lần đó, có lời của các bạn học AI hiện lên trong lúc bạn xem không? | Chọn một: Có · Không · Không nhớ | Có | Đã gặp lời xen (data: 276/436) |
 | 7 | Lần đó bạn có đáp lại lời bạn học AI không? | Chọn một: Có, gõ trả lời · Có, bấm chọn / bấm nút · Không đáp · Không nhớ | Có (nếu hiện) | Pain chính: 1,1% lời xen được đáp |
 | 8 | Nếu không đáp, lý do là gì? | Chọn nhiều: Không kịp thấy · Đang gõ hoặc đọc đoạn quan trọng · Nội dung không liên quan chỗ mình đang học · Không biết đáp gì · Không thấy cần đáp · Có đáp · Khác: ___ | Không | Vì sao không đáp — xen chung cả lớp hay sai thời điểm |
 | 9 | Điều gì khiến bạn dừng lại, hoặc tiếp tục xem, trong lần gần nhất đó? | Đoạn văn | Không | Trích nguyên văn cho `evidence/summary.md` |

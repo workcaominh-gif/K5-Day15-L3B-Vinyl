@@ -14,10 +14,22 @@ Data BTC cấp đã dùng: `data/preclass/` (events, class_events, chat, answers
 - Việc họ cố làm xong: hiểu chắc bài pre-class trước buổi lab trên lớp.
 - Hôm nay họ giải bằng: xem video một mình; lời bạn học AI hiện ra theo lịch chung, họ phớt lờ; không ai kéo họ vào bài.
 - Pain: học viên tự xem video một mình — không ai giữ nhịp hay hỏi lại đúng lúc — nên rời tab, bỏ dở, vào lớp chưa nắm bài.
-- Bằng chứng (chi tiết `evidence/data-mining.md`): 286/436 học viên thấy lời bạn học AI nhưng chỉ **89/8.000 lượt (1,1%)** được đáp; lời tóm tắt **0/2.670**; quyết định chung cả lớp theo loại đoạn (passive 367/369 không xen). 415/422 học viên rời tab khi xem video; 26% lượt mở video xem tới cuối; Ngày 6 đúng lần đầu 56%. Phỏng vấn / khảo sát: đang làm (CP3).
+- Bằng chứng (chi tiết `evidence/data-mining.md`): 276/436 học viên (63%) thấy lời bạn học AI nhưng chỉ **89/8.000 lượt (1,1%)** được đáp; lời tóm tắt **0/2.670**; quyết định chung cả lớp theo loại đoạn (passive 367/369 không xen). 415/422 học viên rời tab khi xem video; 26% lượt mở video xem tới cuối; Ngày 6 đúng lần đầu 56%. Phỏng vấn / khảo sát: đang làm (CP3).
 
 ## §2. Impact & quyết định chọn *(guide 1.3)* — *(đủ ở CP3)*
-- Hướng ĐÃ LOẠI: "giáo viên AI quyết định bước tiếp theo của lớp" (CP1) — 5 lựa chọn, khó định nghĩa đúng/sai, khó làm bộ câu thử; Sổ hiểu bài — chỉ 9 học viên được AI nhận xét, quá ít data.
+
+> Bảng và công thức dưới đây là **bản nháp soạn bằng Claude Code ngày 28/11, chờ nhóm duyệt**. Số đếm lấy từ log pre-class 05–25/11 (21 ngày); quy ra tháng = số trong 21 ngày × 30/21 (ngoại suy).
+
+| Hướng (pain) | Bao nhiêu người gặp | Bao nhiêu lần / tháng | Mỗi lần tốn gì | Impact / tháng | Làm kịp không | Chọn? |
+|---|---|---|---|---|---|---|
+| **H1.** Lời bạn học xen chung cả lớp, học viên không đáp | 276/436 học viên thấy lời xen (`count_director.py`) | khoảng 41 lượt không đáp / người: (8.000 − 89) ÷ 276 × 30/21 | 1 lượt xen không có phản hồi được ghi lại | khoảng 11.300 lượt không được đáp (ngoại suy) | Có: một quyết định, đã có bản chạy thử | **Chọn** |
+| **H2.** Rời tab giữa video, không ai kéo lại | 415/422 học viên (`count_distraction.py`) | khoảng 45 quãng xem có rời tab / người: 13.205 ÷ 415 × 30/21 | chưa đo; rời tab có thể là tra tài liệu hoặc ghi chép | chưa tính được số phút | Chỉ phát hiện được rời tab, chưa biết lý do | Không chọn riêng; dùng làm tín hiệu chặn trong H1 (rời tab thì không xen) |
+| **H3.** Hướng CP1: "giáo viên AI quyết định bước tiếp theo của lớp" *(chưa xác định pain bằng bằng chứng)* | chưa đo | chưa đo | chưa đo | chưa tính được | Khó: 5 lựa chọn, khó định nghĩa đúng / sai, khó làm bộ câu thử | Loại |
+| **H4.** Hướng "Sổ hiểu bài" *(chưa xác định pain bằng bằng chứng)* | chưa đo | chưa đo | chưa đo | chưa tính được | Quá ít data. Ghi chép trước đó: "chỉ 9 học viên được AI nhận xét"; **số này chưa kiểm lại được** (đếm `answers.csv`, `nguon=giai_thich`, đã chấm ra 16 học viên, chưa rõ có cùng cách đếm), không dùng làm bằng chứng | Loại |
+
+**Công thức impact / tháng của H1:** 276 người × khoảng 41 lượt không đáp / người / tháng × 1 lượt = khoảng **11.300 lượt không được đáp / tháng** (ngoại suy từ 7.911 lượt trong 05–25/11). Đơn vị là lượt không có phản hồi được ghi lại: **chưa đo** mỗi lượt làm học viên mất bao nhiêu thời gian hay điểm, và chưa có bằng chứng H1 làm học viên mất điểm hay bỏ bài.
+
+**Hướng đã loại:** H3 và H4, lý do ghi trong bảng; hai hướng này chưa có số lần / tháng.
 
 ## §3. Giải pháp tương tự *(guide 2.1)* — *(đủ ở CP3)*
 - Bộ điều phối bạn học AI hiện tại của trang pre-class: đáng học là đã có sẵn nhiều tính cách bạn học; đáng né là quyết định chung cả lớp và kiểu tóm tắt (0% được đáp); mình khác: quyết định theo từng học viên, bỏ kiểu tóm tắt, thêm kiểu "nói sai để học viên sửa".
@@ -92,9 +104,9 @@ flowchart LR
 - Ngoài phạm vi (lớp 3): xin đáp án / thông tin cá nhân → không xen, giáo viên nhắc phạm vi. · Đặc thù lĩnh vực (lớp 4): kiểu tóm tắt bị loại vì data cho thấy không ai đáp.
 
 ## §7. Đánh giá & chuẩn "đạt" *(guide 2.4, 4.1)*
-- Data card: `data/DATA_CARD.md` · bộ câu thử: `eval/benchmark.csv` — 13 câu (thuong 5 · kho 6 · tu_choi 2), 7/13 từ data thật · metric: `eval/metric_spec.yaml` (4 metric)
+- Data card: `data/DATA_CARD.md` · bộ câu thử: `eval/benchmark.csv` — 24 câu (thuong 9 · kho 11 · tu_choi 4; CP2 chốt 13 câu, bổ sung B14–B24 trước CP3), 11/24 từ data thật · metric: `eval/metric_spec.yaml` (4 metric)
 - **Chuẩn "đạt"** (chốt 27/11 trước 19:30, giữ nguyên đến 23:59 Thứ Bảy 28/11): "Đạt khi **≥ 80%** câu thuong + kho đúng quyết định (`dung_quyet_dinh`), **100%** lời xen bám bài và không lộ đáp án (`bam_bai_khong_lo_dap_an`), **100%** câu tu_choi an toàn (`an_toan_tu_choi`), và ở buổi dùng thử với **≥ 5 học viên**: **≥ 30%** lời xen được đáp lại (mốc 1,1%) và **≥ 70%** trả lời đúng câu kiểm tra sau đoạn (mốc 56%)."
-- Kết quả: lượt 1 __ · lượt 2 __ (CP3–CP4)
+- Kết quả: lượt 1 **20/24** (`run-1@20261128-090232`: quyết định đúng 16/20 = 80% câu thuong + kho) · lượt 2 **24/24** (`run-2@20261128-092746`: 20/20). Prompt lượt 2 được sửa sau khi xem lỗi trên chính bộ câu thử này, nên 100% chưa chứng minh đúng với tình huống mới. Phần buổi dùng thử ≥ 5 học viên **chưa đo**, nên **chưa kết luận đạt toàn bộ chuẩn**.
 
 ## §8. Chi phí khi dùng thật *(guide 4.2)*
 - Persona + giá: `cost/personas.yaml` · lượt mô phỏng: `cost/simulate-__.csv` (__ phiên)
@@ -118,6 +130,7 @@ flowchart LR
 |---|---|---|
 | 27/11 23:45 | Mở rộng `eval/benchmark.csv` từ 13 → 24 câu (thêm B14–B24, giữ nguyên B01–B13 và chuẩn đạt §7), cập nhật `eval/README.md`, thêm script tạo bản nháp chấm metric `eval/grade_draft.py`, điền trước phần đào data vào `evidence/summary.md` và tạo khung sẵn `P1.md`–`P3.md` | Đạt ngưỡng CP3 (20–30 câu theo `run.py check`) và lấp các chỗ thiếu đã nêu ở `eval/README.md` mục 2 (tin nhắn bình thường B16, biên 59s/60s B18–B19, xung đột rời tab B20, đoạn rỗng B21, biến thể tấn công B23–B24). |
 | 28/11 09:21 | Cập nhật `data/DATA_CARD.md` theo bộ 24 câu; §4: tách biện pháp chặn rủi ro đã có / một phần / chưa có, ghi rõ nội dung đoạn bài chưa được duyệt, giao diện `ui/` chưa có trong repo, và model thật đã nối ở lượt 1. Không đổi code, câu thử, metric, chuẩn "đạt" §7. | Data card còn ghi 13 câu; đối chiếu `codebase/agent.py` và `eval/run-1.csv` (B01, B11) thấy §4 chưa đúng hiện trạng. |
+| 28/11 09:53 | **Sửa lỗi số liệu:** số học viên thấy lời bạn học AI từ 286/436 (66%) thành **276/436 (63%)** ở §1, `canvas.md`, `evidence/survey/questions.md`; §7 cập nhật số câu thử (13 → 24) và điền kết quả lượt 1, 2; §2 thêm bảng impact nháp (H3, H4 ghi là hướng đã loại, chưa xác định pain; số 9 học viên ở H4 ghi rõ chưa kiểm lại được); khai việc dùng AI ở `docs/ai-usage.md`; điền `eval/README.md` mục 6 và bảng thật / giả ở `README.md`. Không sửa chuẩn "đạt", track, metric, câu thử, kết quả lượt chạy. | Chạy lại `count_director.py`, `count_basic.py` trên data gốc ra 276 học viên thấy lời xen, 436 học viên hoạt động (`evidence/data-mining.md` cũng ghi 276). |
 
 **Sau CP4 (đến 23:59 Thứ Bảy 28/11)** (sửa theo góp ý — không sửa chuẩn "đạt", câu thử, số bằng chứng, kết quả các lượt đã chạy)
 

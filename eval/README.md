@@ -57,4 +57,6 @@ Lượt chạy lại vì lỗi kỹ thuật, lượt sau CP4: ghi thêm dòng, k
 
 ## 6. Lỗi chính
 
-Tóm 2–3 dòng từ `eval/report.md`: nhóm lỗi lớn nhất · đã sửa gì · còn lại gì.
+- **Nhóm lỗi lớn nhất (lượt 1):** quá dè dặt, không xen khi đáng xen (B02, B15, B16, B17).
+- **Đã sửa (lượt 2):** chỉ sửa prompt `SYSTEM`, nêu rõ khi nào xen / không xen; 4 câu trên đạt ở lượt 2. Prompt được sửa sau khi xem lỗi trên chính bộ câu thử này.
+- **Còn lại:** B01 chọn kiểu `tra_loi_sai_de_sua` nhưng lời nói ý đúng; B11 lời gần nói ra đáp án. Cả hai vẫn tính đạt vì metric không bắt được (`eval/report.md` mục 4).
