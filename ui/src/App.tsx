@@ -8,6 +8,7 @@ import { Sandbox } from './components/Sandbox';
 import { Login } from './components/Login';
 import { Header } from './components/TopBars';
 import { DigestSettings } from './components/DigestSettings';
+import { PetBuddy } from './components/PetBuddy';
 
 export default function App() {
   const error = useClass((s) => s.error);
@@ -41,6 +42,7 @@ export default function App() {
       <ExplorePanel />
       <QuotePop />
       <DigestSettings />
+      <PetBuddy />
       <Results />
       <Guide />
       <Sandbox />
