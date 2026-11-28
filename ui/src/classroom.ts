@@ -21,7 +21,7 @@ export const KIEU_LABEL: Record<string, string> = {
   hoi_kiem_tra: 'hỏi kiểm tra', tra_loi_sai_de_sua: 'nói sai để bạn sửa', dua_keo_chu_y: 'kéo chú ý', tom_tat: 'tóm tắt',
 };
 const NEEDS_REPLY = new Set(['hoi_kiem_tra', 'tra_loi_sai_de_sua']);
-const REPLY_WAIT_MS = 25000;
+const REPLY_WAIT_MS = 45000; // đủ chỗ cho bạn học nhắc dần (sau 5 s im lặng)
 const DECIDE_EVERY_MS = 12000;
 
 type State = {
@@ -374,7 +374,8 @@ function buildCtx(_text: string): AskCtx {
     ctx.cau = ss[Math.min(st.sentIdx, ss.length - 1)];
     ctx.cau_stt = Math.min(st.sentIdx, ss.length - 1) + 1;
     ctx.cau_tong = ss.length;
-    if (st.phase === 'check' && st.check.lan !== 'xong') { ctx.check_mo = true; ctx.cau_kiem_tra = s.cau_kiem_tra; }
+    if (askingNow()) { ctx.check_mo = true; ctx.cau_kiem_tra = questionNow(); }
+    else if (st.phase === 'check' && st.check.lan !== 'xong') { ctx.check_mo = true; ctx.cau_kiem_tra = s.cau_kiem_tra; }
     const r = st.check.res1;
     if (r && st.phase === 'check') ctx.lan_truoc = r.dung ? 'dung' : 'sai';
   }
@@ -564,7 +565,18 @@ function activitySummary() {
   return bits.join('; ');
 }
 
-const nudging = () => { const st = S(); return st.mode === 'moi' && st.phase === 'check' && st.check.lan === 'dau' && !st.check.busy; };
+const askingNow = () => { const st = S(); return !!st.pending && NEEDS_REPLY.has(st.pending.kieu) && st.replyDeadline > 0; };
+const nudging = () => { const st = S(); return st.mode === 'moi' && ((st.phase === 'check' && st.check.lan === 'dau' && !st.check.busy) || askingNow()); };
+/** Câu đang chờ học viên trả lời: câu bạn học vừa hỏi (đang chờ đáp) hoặc câu kiểm tra cuối đoạn. */
+function questionNow(): string {
+  const st = S(), p = st.pending;
+  if (p && askingNow()) {
+    const m = [...st.messages].reverse().find((x) => x.who === p.ai);
+    const q = m?.text ?? '';
+    return p.kieu === 'tra_loi_sai_de_sua' ? `${NAMES[p.ai]} vừa nói: "${q}" — câu này đúng hay sai, sửa lại thế nào?` : q;
+  }
+  return seg()?.cau_kiem_tra ?? '';
+}
 
 async function liveModel() {
   const st = S(), s = seg();
@@ -607,22 +619,25 @@ async function liveLook() {
 export function liveTick() {
   const st = S(), now = Date.now();
   if (st.mode !== 'moi' || st.phase === 'welcome' || st.phase === 'done' || st.hidden) return;
-  if (st.hold === 'xen' || st.pending) return;
+  if ((st.hold === 'xen' || st.pending) && !nudging()) return;
 
-  // Câu kiểm tra đang mở: chuyển sang nhắc làm bài, dừng ngay khi học viên nộp.
+  // Câu kiểm tra đang mở / bạn học đang chờ đáp: chuyển sang nhắc làm bài, dừng ngay khi học viên nộp.
   const key = st.phien + ':' + st.segIdx;
   if (nudging()) {
-    if (nudgeKey !== key) { nudgeKey = key; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; }
-    if (!liveBusy && !liveQ.length && now - lastModelAt > 12000) { void liveModel(); }
-    const gap = nudgeN < 6 ? 8000 + Math.random() * 4000 : 30000;
-    if (now - lastNudgeAt >= gap && liveOk(LIVE_GAP_MS)) {
+    const nk = key + ':' + (askingNow() ? st.pending!.id : 'check');
+    if (nudgeKey !== nk) { nudgeKey = nk; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; }
+    if (!liveBusy && !liveQ.length && now - lastModelAt > 10000) { void liveModel(); }
+    const typing = !!st.draft.trim() && now - st.typingAt < 4000;
+    const gap = nudgeN === 0 ? 5000 : nudgeN < 6 ? 8000 + Math.random() * 2000 : 25000; // im 5 s thì bắt đầu nhắc
+    if (!typing && now - Math.max(lastNudgeAt, st.lastActionAt) >= gap && liveOk(LIVE_GAP_MS)) {
       lastNudgeAt = now; nudgeN++;
       if (liveQ.length) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'nhac_mo_hinh'); }
-      else sayTemplate('nudge', seg()?.cau_kiem_tra ?? '', LIVE_GAP_MS);
+      else sayTemplate('nudge', questionNow(), LIVE_GAP_MS);
     }
     return;
   }
-  if (nudgeKey === key && st.phase === 'check') { liveQ = []; return; } // đã nộp: im lặng
+  if (nudgeKey.startsWith(key + ':') && st.phase === 'check') { liveQ = []; return; } // đã nộp: im lặng
+  if (st.hold === 'xen' || st.pending) return;
 
   // Đang giảng: mỗi slide gọi mô hình MỘT lần → các bạn giải thích lần lượt từng dòng slide theo thứ tự, rồi một bạn so sánh.
   if (st.phase === 'playing' && slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); return; }
