@@ -479,7 +479,7 @@ const dripGap = () => 5000 + Math.random() * 2000; // bình luận nhỏ giọt 
 let curGap = dripGap(), lastLookAt = Date.now(), lastNudgeAt = 0, nudgeN = 0, nudgeKey = '';
 const act = { x: 0, y: 0, moveAt: Date.now(), zone: 'ngoai', hover: '', hoverSince: 0, hoverDone: '', scrollAt: 0, typing: 0, idleDone: false };
 let lastLiveAt = 0, lastModelAt = 0, liveBusy = false, lastLiveAi = '';
-let slideKey = '', slideDone = '';
+let slideKey = '', slideDone = '', ladderAsked = false;
 /** Chế độ Mới: chỉ cho bạn học hỏi khi khung chat đã giải thích xong mọi dòng của slide hiện tại (học viên đủ thông tin để trả lời). */
 export const slideExplained = () => S().mode !== 'moi' || slideDone === S().phien + ':' + S().segIdx;
 let liveQ: { ai: Who; loi: string; idx?: number }[] = [];
@@ -590,7 +590,7 @@ async function liveModel() {
     lastLiveSent = S().sentIdx;
     const r = await api.live(s.code, { ...c, re_chuot: act.hover, hoat_dong: activitySummary(), camera: cameraSummary() || undefined,
       cau_tiep: ss.slice(i + 1, i + 3), da_giang: ss.slice(Math.max(0, i - 6), i), da_noi,
-      dong_slide: nud ? undefined : ss.slice(1) });
+      dong_slide: ss.slice(1) });
     const lines = (r.dong || []).filter((x) => LIVE_ALL.includes(x.ai as Who) && x.loi).slice(0, 5);
     // bỏ kết quả cũ nếu phiên đổi, hoặc đã rời giai đoạn lúc gọi / học viên đã nộp bài
     if (S().phien === st.phien && S().phase === ph && (!nud || nudging()) && lines.length) {
@@ -625,14 +625,14 @@ export function liveTick() {
   const key = st.phien + ':' + st.segIdx;
   if (nudging()) {
     const nk = key + ':' + (askingNow() ? st.pending!.id : 'check');
-    if (nudgeKey !== nk) { nudgeKey = nk; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; }
-    if (!liveBusy && !liveQ.length && now - lastModelAt > 10000) { void liveModel(); }
+    if (nudgeKey !== nk) { nudgeKey = nk; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; ladderAsked = false; }
+    if (!liveBusy && !ladderAsked) { ladderAsked = true; void liveModel(); } // thang gợi ý: gọi MỘT lần cho mỗi câu hỏi, không gọi lặp
     const typing = !!st.draft.trim() && now - st.typingAt < 4000;
     const gap = nudgeN === 0 ? 5000 : nudgeN < 6 ? 8000 + Math.random() * 2000 : 25000; // im 5 s thì bắt đầu nhắc
     if (!typing && now - Math.max(lastNudgeAt, st.lastActionAt) >= gap && liveOk(LIVE_GAP_MS)) {
       lastNudgeAt = now; nudgeN++;
       if (liveQ.length) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'nhac_mo_hinh'); }
-      else sayTemplate('nudge', questionNow(), LIVE_GAP_MS);
+      else if (!liveBusy && nudgeN === 1) sayTemplate('nudge', questionNow(), LIVE_GAP_MS); // mô hình lỗi: một câu nhắc mẫu, rồi thôi
     }
     return;
   }

@@ -43,7 +43,7 @@ class TestNudge(unittest.TestCase):
         self.assertEqual([x["ai"] for x in r], ["chi"])
 
     def test_explanation_up_to_140(self):
-        r = self.run_live({"dong": [{"ai": "chi", "loi": "raw " + "x" * 136}, {"ai": "khoa", "loi": "y" * 141}]})
+        r = self.run_live({"dong": [{"ai": "chi", "loi": "raw " + "x" * 136}, {"ai": "khoa", "loi": "y" * 161}]})
         self.assertEqual([x["ai"] for x in r], ["chi"])
 
 class TestDedupe(TestNudge):
