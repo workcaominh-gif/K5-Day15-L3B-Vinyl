@@ -34,7 +34,7 @@ type State = {
   messages: Msg[]; pending: Pending | null; replyDeadline: number;
   // tín hiệu học viên — đo thật trên trang
   lastActionAt: number; typingAt: number; draft: string; hidden: boolean;
-  quote: string; pop: { x: number; y: number; text: string } | null;
+  quote: string; pop: { x: number; y: number; text: string } | null; thinking: boolean;
   lastXenAt: number; lastXenKieu: string; lastXenReplied: boolean; vuaSai: boolean;
   // bộ điều phối
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
@@ -63,7 +63,7 @@ export const useClass = create<State>(() => ({
   mode: 'moi', phien: newPhien(), showDirector: false, muted: false, speed: 1,
   phase: 'welcome', segIdx: 0, sentIdx: 0, hold: null, caption: null,
   messages: [], pending: null, replyDeadline: 0,
-  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null,
+  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false,
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
@@ -99,7 +99,7 @@ export function flushBeacon() {
 
 function addMsg(who: Speaker, text: string, extra: Partial<Msg> = {}) {
   const m: Msg = { id: uid(), who, text, t: Date.now(), doan: seg()?.code, ...extra };
-  set((s) => ({ messages: [...s.messages, m] }));
+  set((s) => ({ messages: [...s.messages, m], ...(who !== 'hoc_vien' ? { thinking: false } : {}) }));
   return m;
 }
 
@@ -298,7 +298,14 @@ export async function tick() {
 }
 
 // ---------- học viên gửi tin trong khung Trao đổi ----------
+/** Gửi tin trong khung chat; hiện "đang soạn…" tới khi có câu trả lời đầu tiên. */
 export async function send(text: string, opts: { hoiTu?: boolean } = {}) {
+  if (!text.trim()) return;
+  set({ thinking: true });
+  try { await sendInner(text, opts); } finally { set({ thinking: false }); }
+}
+
+async function sendInner(text: string, opts: { hoiTu?: boolean } = {}) {
   text = text.trim();
   if (!text) return;
   const st = S();

@@ -27,6 +27,7 @@ export function ChatPanel() {
 function Chat() {
   const lesson = useClass((s) => s.lesson);
   const quote = useClass((s) => s.quote);
+  const thinking = useClass((s) => s.thinking);
   const messages = useClass((s) => s.messages);
   const pending = useClass((s) => s.pending);
   const deadline = useClass((s) => s.replyDeadline);
@@ -63,6 +64,9 @@ function Chat() {
             </div>
           </div>
         ))}
+        {thinking && (
+          <div className="msg them typing"><Avatar who="tro_giang" size={24} /><div className="bubble"><span className="dots"><i /><i /><i /></span></div></div>
+        )}
       </div>
       {pending && (mode === 'moi' || pending.kieu === 'hoi_kiem_tra') && (
         <div className="reply-hint">
