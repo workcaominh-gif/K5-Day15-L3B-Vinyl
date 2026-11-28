@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { api, getToken, type AskCtx, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type RefImage, type RefLink, type Segment } from './api';
 import { cameraState, onCameraEvent, snapshot, type CamEvent } from './camera';
 import { roomSharingEnabled } from './components/CameraToggle';
-import { speak, stopSpeaking, type Who } from './tts';
+import { speak, stopSpeaking, type Who, prefetchTTS } from './tts';
 
 export type Mode = 'moi' | 'cu';
 export type Speaker = Who | 'hoc_vien';
@@ -129,14 +129,15 @@ async function explainLine(k: number, last: boolean, sig: AbortSignal) {
   if (S().mode !== 'moi' || k < 1) return;
   const key = S().phien + ':' + S().segIdx;
   if (slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); }
-  for (let w = 0; w < 40 && liveBusy && !sig.aborted; w++) await sleep(150, sig); // chờ lời giải thích tối đa ~6 s
-  const take = (so: number) => { const xs = liveQ.filter((x) => x.so === so); liveQ = liveQ.filter((x) => x.so !== so); return xs; };
-  for (const x of [...take(k), ...(last ? take(0) : [])]) {
+  for (let w = 0; w < 10 && liveBusy && !sig.aborted; w++) await sleep(150, sig); // chờ lời giải thích nhiều nhất ~1,5 s (chỉ dòng đầu)
+  // dòng k và mọi dòng trước còn sót (lời tới muộn) → hiện luôn; so = 0 (so sánh) chỉ sau dòng cuối
+  const take = (so: number) => { const hit = (x: { so?: number }) => (so === 0 ? x.so === 0 : x.so !== undefined && x.so >= 1 && x.so <= so); const xs = liveQ.filter(hit); liveQ = liveQ.filter((x) => !hit(x)); return xs; };
+  // hiện song song, KHÔNG dừng giọng đọc chính: các lời của cùng một dòng cách nhau ~3 s
+  [...take(k), ...(last ? take(0) : [])].forEach((x, n) => window.setTimeout(() => {
     if (sig.aborted || S().pending) return;
     liveSay(x.ai, x.loi, 'giai_thich_slide');
     pinOnSlide(x.ai, x.loi, x.so ?? 0);
-    await sleep(Math.min(7000, Math.max(3500, x.loi.length * 55)), sig); // đủ thời gian đọc lời bạn học
-  }
+  }, n * 3000));
 }
 
 async function runLecture() {
@@ -155,7 +156,9 @@ async function runLecture() {
       goSegment(S().segIdx + 1, false);
       continue;
     }
-    const ok = await say('tro_giang', sents[S().sentIdx]);
+    const pSay = say('tro_giang', sents[S().sentIdx]);
+    if (sents[S().sentIdx + 1]) prefetchTTS('tro_giang', sents[S().sentIdx + 1]); // tải trước giọng câu sau (ElevenLabs)
+    const ok = await pSay;
     if (!ok || ctl.signal.aborted) return;
     await explainLine(S().sentIdx, S().sentIdx === sents.length - 1, ctl.signal); // bạn học giải thích ngay dòng vừa đọc
     if (ctl.signal.aborted) return;

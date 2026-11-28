@@ -8,6 +8,7 @@ API (chỉ đọc đoạn bài + ghi log buổi thử trên máy, không tác đ
   POST /api/decide          trạng thái 1 học viên → codebase/agent.py answer() (bộ điều phối đã chấm ở eval/)
   POST /api/ask             câu hỏi tự do → codebase/classroom.py answer_question()
   POST /api/explore         trang "Tìm hiểu thêm" của một thuật ngữ / câu hỏi tiếp theo → codebase/research.py explore()
+  POST /api/tts             {who,text} → mp3 từ ElevenLabs (cần ELEVENLABS_API_KEY trong .env)
   POST /api/check           câu trả lời → codebase/classroom.py check_answer()
   POST /api/log             sự kiện buổi thử → validation/sessions/<phien>.jsonl
   GET  /api/results         tổng hợp chỉ số học từ mọi phiên (metric hoc_vien_dap_va_tra_loi_dung)
@@ -163,6 +164,24 @@ class H(SimpleHTTPRequestHandler):
                 from digest import digest_route  # codebase/digest.py; trạng thái ở validation/digest_state.json
                 st, out = digest_route(body)
                 return self._json(out, st)
+            if self.path == "/api/tts":  # ElevenLabs trực tiếp; .env đã được ai.load_env() nạp khi import classroom
+                from voice import eleven_tts  # codebase/voice.py
+                who, text = str(body.get("who", "tro_giang")), str(body.get("text", "")).strip()
+                if not text:
+                    return self._json({"error": "thiếu text"}, 400)
+                try:
+                    mp3 = eleven_tts(who, text)
+                except RuntimeError as e:
+                    return self._json({"error": str(e)}, 503)
+                except Exception:
+                    return self._json({"error": "ElevenLabs lỗi"}, 502)
+                self.send_response(200)
+                self.send_header("Content-Type", "audio/mpeg")
+                self.send_header("Cache-Control", "private, max-age=86400")
+                self.send_header("Content-Length", str(len(mp3)))
+                self.end_headers()
+                self.wfile.write(mp3)
+                return
             if self.path == "/api/look":
                 st, out = handle_look(body)
                 return self._json(out, st)

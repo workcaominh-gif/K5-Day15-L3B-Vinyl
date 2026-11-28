@@ -20,7 +20,7 @@
   ],
   "rewrites": [
     {
-      "source": "/api/(ask|explore|live|look|summary|email|digest_now)",
+      "source": "/api/(ask|explore|live|look|summary|email|digest_now|tts)",
       "destination": "/api/more?r=$1"
     },
     {

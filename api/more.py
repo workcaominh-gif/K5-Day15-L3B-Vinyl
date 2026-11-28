@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, urlparse
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "webapi"))
 import common  # noqa: E402  (thêm codebase/ vào sys.path)
 
-ROUTES = {"ask", "explore", "live", "look", "summary", "email", "digest_now"}
+ROUTES = {"ask", "explore", "live", "look", "summary", "email", "digest_now", "tts"}
 
 
 def _route(path: str) -> str:

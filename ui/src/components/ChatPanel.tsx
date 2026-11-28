@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IconSend, IconBook2 } from '@tabler/icons-react';
 import { directorState, getHoSo, KIEU_LABEL, NAMES, noteTyping, ROLE, send, skipReply, useClass } from '../classroom';
 import { Avatar } from './Avatar';
+import { MicButton } from './MicButton';
 import { Refs } from './ExplorePanel';
 import { openTopic } from '../explore';
 import { FlowMessage } from './MermaidView';
@@ -82,6 +83,7 @@ function Chat() {
         if (quote) { const q = quote; useClass.setState({ quote: '' }); send(`Về đoạn “${q}”: ${draft.trim() || 'giải thích giúp mình'}`, { hoiTu: true }); }
         else send(draft);
       }}>
+        <MicButton />
         <input
           value={draft} onChange={(e) => noteTyping(e.target.value)}
           placeholder={quote ? 'Hỏi về đoạn đã trích…' : pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… @ để gọi một bạn'}
