@@ -5,7 +5,7 @@
 #       python run.py simulate         (đủ số phiên dưới đây — bản nộp CP4)
 # Đã thay toàn bộ dòng mẫu bằng số và nguồn của nhóm (28/11).
 
-sessions: 50        # số phiên mô phỏng — bản nộp ≥50
+sessions: 100       # số phiên mô phỏng — bản nộp ≥50. simulate-1 (50 phiên) không có phiên hoc_het nào (share 6%) nên chi phí tháng của nhóm này bị tính 0 → simulate-2 chạy 100 phiên
 seed: 42            # giữ cố định để chạy lại ra cùng chuỗi phiên
 
 users:              # số học viên dùng lớp học AI trong một khoá (~1 tháng) — 3 kịch bản

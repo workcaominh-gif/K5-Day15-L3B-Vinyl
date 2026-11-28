@@ -1,0 +1,8 @@
+ui/node_modules
+ui/src
+evidence
+eval/run-*.csv
+traces
+cost/simulate-*
+validation/sessions
+.env

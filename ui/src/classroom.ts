@@ -1,7 +1,7 @@
 // Trạng thái + luồng của buổi học bản thử. Một học viên · đoạn bài Ngày 6 · bộ điều phối quyết định có cho bạn học
 // AI xen không, ai, kiểu gì · câu kiểm tra sau đoạn. Mọi sự kiện được ghi để đo chỉ số học (metric thứ 4).
 import { create } from 'zustand';
-import { api, type CheckResult, type Decision, type DirectorState, type Lesson, type Segment } from './api';
+import { api, getToken, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type Segment } from './api';
 import { speak, stopSpeaking, type Who } from './tts';
 
 export type Mode = 'moi' | 'cu';
@@ -34,7 +34,7 @@ type State = {
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
   // câu kiểm tra
   check: { lan: 'dau' | 'vi_sao' | 'xong'; busy: boolean; res1?: CheckResult; res2?: CheckResult; skipped?: boolean };
-  resultsOpen: boolean; guideOpen: boolean;
+  resultsOpen: boolean; guideOpen: boolean; locked: boolean;
 };
 
 const newPhien = () => 'p' + new Date().toISOString().slice(5, 16).replace(/[-T:]/g, '') + Math.random().toString(36).slice(2, 6);
@@ -48,8 +48,9 @@ export const useClass = create<State>(() => ({
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
-  resultsOpen: false, guideOpen: false,
+  resultsOpen: false, guideOpen: false, locked: false,
 }));
+setOnLocked(() => useClass.setState({ locked: true }));
 
 const S = useClass.getState;
 const set = useClass.setState;
@@ -73,7 +74,7 @@ export function flushLog() {
 }
 export function flushBeacon() {
   if (!queue.length) return;
-  navigator.sendBeacon?.('/api/log', new Blob([JSON.stringify({ phien: S().phien, events: queue })], { type: 'application/json' }));
+  navigator.sendBeacon?.('/api/log', new Blob([JSON.stringify({ phien: S().phien, events: queue, token: getToken() })], { type: 'application/json' }));
   queue = [];
 }
 
@@ -141,8 +142,8 @@ function goSegment(i: number, restart = true) {
 
 // ---------- điều khiển của học viên ----------
 export async function loadLesson() {
-  try { set({ lesson: await api.lesson() }); }
-  catch { set({ error: 'Không gọi được server. Chạy: python ui/server.py' }); }
+  try { set({ lesson: await api.lesson(), locked: false, error: '' }); }
+  catch (e) { if (!(e instanceof Locked)) set({ error: 'Không gọi được server. Chạy: python ui/server.py' }); }
 }
 
 export function play() {

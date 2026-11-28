@@ -3,6 +3,7 @@ import { flushBeacon, flushLog, loadLesson, onVisibility, tick, useClass } from 
 import { ChatPanel } from './components/ChatPanel';
 import { Lecture } from './components/Lecture';
 import { Guide, Results } from './components/Modals';
+import { Login } from './components/Login';
 import { Header, LiveBanner, TrialBar } from './components/TopBars';
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
       </main>
       <Results />
       <Guide />
+      <Login />
     </div>
   );
 }

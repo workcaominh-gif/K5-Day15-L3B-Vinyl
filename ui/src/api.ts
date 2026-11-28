@@ -1,4 +1,5 @@
-// Gọi server Python (ui/server.py). Mọi quyết định xen đi qua codebase/agent.py — không viết lại logic ở đây.
+// Gọi API. Trên máy: ui/server.py. Trên Vercel: api/*.py (bộ điều phối) + api/*.js (log Blob), có cổng mật khẩu.
+// Mọi quyết định xen đi qua codebase/agent.py — không viết lại logic ở đây.
 
 export type Segment = {
   code: string; tieu_de: string; noi_dung: string;
@@ -17,16 +18,32 @@ export type Decision = {
 };
 export type CheckResult = { dung: boolean; qua_ngan: boolean; phan_hoi: string; cach: string };
 
-async function post<T>(url: string, body: unknown): Promise<T> {
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const KEY = 'vinyl-token';
+export const getToken = () => localStorage.getItem(KEY) ?? '';
+export class Locked extends Error {}
+let onLocked: () => void = () => {};
+export const setOnLocked = (f: () => void) => { onLocked = f; };
+
+async function call<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const r = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', 'x-app-token': getToken(), ...(init.headers || {}) } });
+  if (r.status === 401) { localStorage.removeItem(KEY); onLocked(); throw new Locked(); }
   return r.json();
+}
+const post = <T,>(url: string, body: unknown) => call<T>(url, { method: 'POST', body: JSON.stringify(body) });
+
+export async function login(password: string): Promise<boolean> {
+  const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+  if (!r.ok) return false;
+  const d = await r.json();
+  localStorage.setItem(KEY, d.token);
+  return true;
 }
 
 export const api = {
-  lesson: (): Promise<Lesson> => fetch('/api/lesson').then((r) => r.json()),
+  lesson: () => call<Lesson>('/api/lesson'),
   decide: (state: DirectorState) => post<Decision>('/api/decide', { state }),
   check: (doan: string, tra_loi: string, loai: 'kiem_tra' | 'sua_sai' | 'giai_thich') =>
     post<CheckResult>('/api/check', { doan, tra_loi, loai }),
   log: (phien: string, events: unknown[]) => post<{ ok: boolean }>('/api/log', { phien, events }),
-  results: () => fetch('/api/results').then((r) => r.json()),
+  results: () => call<any>('/api/results'),
 };

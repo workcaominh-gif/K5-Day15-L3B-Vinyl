@@ -25,7 +25,7 @@ export function Results() {
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="modal-x icon-btn" onClick={() => useClass.setState({ resultsOpen: false })} aria-label="Đóng"><IconX size={18} /></button>
         <h3>Kết quả buổi thử · chỉ số học</h3>
-        <p className="muted">Metric <code>hoc_vien_dap_va_tra_loi_dung</code> (chốt ở CP2): đạt khi ≥ 30% lời xen được đáp và ≥ 70% đúng câu kiểm tra ngay lần đầu, với ≥ 5 học viên. Mỗi phiên = một học viên. Số lấy từ <code>validation/sessions/*.jsonl</code>.</p>
+        <p className="muted">Metric <code>hoc_vien_dap_va_tra_loi_dung</code> (chốt ở CP2): đạt khi ≥ 30% lời xen được đáp và ≥ 70% đúng câu kiểm tra ngay lần đầu, với ≥ 5 học viên. Mỗi phiên = một học viên. Số lấy từ log buổi thử (trên máy: <code>validation/sessions/</code> · trên Vercel: Vercel Blob).</p>
         {!data ? <p>Đang tải…</p> : (
           <table className="res">
             <thead>

@@ -1,0 +1,9 @@
+{
+  "name": "vinyl-preclass-ban-thu",
+  "private": true,
+  "type": "module",
+  "description": "Chỉ dùng cho hàm Vercel api/log.js, api/results.js (lưu log buổi thử vào Vercel Blob). Giao diện ở ui/, bộ điều phối ở codebase/.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}
