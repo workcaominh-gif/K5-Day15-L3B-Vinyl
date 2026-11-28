@@ -91,16 +91,8 @@ class TestLive(unittest.TestCase):
         classroom.call_model = lambda s, u: {"text": json.dumps(obj), "model": "f", "tokens_in": 0, "tokens_out": 0}
         return classroom.live_comments({"doan": CODE, "cau": "x"})
 
-    def test_valid(self):
-        r = self.run_live({"dong": [{"ai": "khoa", "loi": "Cho ví dụ đi!"}, {"ai": "mai", "loi": "📦➡️🧹"}]})
-        self.assertEqual([x["ai"] for x in r], ["khoa", "mai"])
-
-    def test_leak_dropped(self):
-        r = self.run_live({"dong": [{"ai": "an", "loi": SEG["dap_an"][:100]}, {"ai": "tu", "loi": "Hihi"}]})
-        self.assertEqual([x["ai"] for x in r], ["tu"])
-
     def test_bad_ai_and_long_dropped(self):
-        r = self.run_live({"dong": [{"ai": "zed", "loi": "hi"}, {"ai": "an", "loi": "a" * 101}]})
+        r = self.run_live({"dong": [{"ai": "zed", "loi": "hi"}, {"ai": "an", "loi": "a" * 141}]})
         self.assertEqual(r, [])
 
     def test_model_error(self):

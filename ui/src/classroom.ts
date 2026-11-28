@@ -2,6 +2,8 @@
 // AI xen không, ai, kiểu gì · câu kiểm tra sau đoạn. Mọi sự kiện được ghi để đo chỉ số học (metric thứ 4).
 import { create } from 'zustand';
 import { api, getToken, type AskCtx, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type Segment } from './api';
+import { cameraState, onCameraEvent, snapshot, type CamEvent } from './camera';
+import { roomSharingEnabled } from './components/CameraToggle';
 import { speak, stopSpeaking, type Who } from './tts';
 
 export type Mode = 'moi' | 'cu';
@@ -13,7 +15,7 @@ type Pending = { id: string; ai: Who; kieu: string; doan: string; at: number };
 export const NAMES: Record<Speaker, string> = { tro_giang: 'Trợ giảng AI', an: 'An', binh: 'Bình', chi: 'Chi', khoa: 'Khoa', linh: 'Linh', tu: 'Tú', mai: 'Mai', hoc_vien: 'Bạn' };
 export const ROLE: Record<Speaker, string> = {
   tro_giang: 'trợ giảng', an: 'bạn học AI · hay hỏi', binh: 'bạn học AI · hay đùa', chi: 'bạn học AI · ghi chép kỹ', hoc_vien: 'học viên',
-  khoa: 'bạn học AI · hay hỏi ví dụ', linh: 'bạn học AI · hay động viên', tu: 'bạn học AI · hay hỏi ngớ ngẩn', mai: 'bạn học AI · tóm tắt bằng emoji',
+  khoa: 'bạn học AI · hay hỏi ví dụ', linh: 'bạn học AI · hay động viên', tu: 'bạn học AI · hay hỏi ngớ ngẩn', mai: 'bạn học AI · tóm gọn bằng ví dụ',
 };
 export const KIEU_LABEL: Record<string, string> = {
   hoi_kiem_tra: 'hỏi kiểm tra', tra_loi_sai_de_sua: 'nói sai để bạn sửa', dua_keo_chu_y: 'kéo chú ý', tom_tat: 'tóm tắt',
@@ -284,6 +286,7 @@ export async function tick() {
       : { ai: 'chi', kieu: 'tom_tat', loi: 'Mình tóm lại ý chính: ' + sentences(s)[1], cach: 'cu', ly_do: 'đoạn không thụ động' });
     return;
   }
+  if (!slideExplained()) return; // chưa giải thích xong slide → chưa hỏi
   if (Date.now() - st.lastDecideAt < DECIDE_EVERY_MS) return;
   const d = await askDirector();
   if (d?.xen && S().phase === 'playing' && !S().hold && !S().pending) await interject(d as never);
@@ -487,54 +490,77 @@ export function newSession(mode: Mode) {
 
 // ---------- lớp "trực tiếp": các bạn xem cùng bình luận theo thao tác của học viên (chỉ chữ, không giọng) ----------
 const LIVE_ALL: Who[] = ['an', 'binh', 'chi', 'khoa', 'linh', 'tu', 'mai'];
-const LIVE_GAP_MS = 4000, LIVE_AVG_MS = 6000, LIVE_MODEL_EVERY_MS = 30000;
+const LIVE_GAP_MS = 4000, LIVE_MODEL_EVERY_MS = 20000, LOOK_EVERY_MS = 60000;
+const dripGap = () => 5000 + Math.random() * 2000; // bình luận nhỏ giọt mỗi 5–7 s
+let curGap = dripGap(), lastLookAt = Date.now(), lastNudgeAt = 0, nudgeN = 0, nudgeKey = '';
 const act = { x: 0, y: 0, moveAt: Date.now(), zone: 'ngoai', hover: '', hoverSince: 0, hoverDone: '', scrollAt: 0, typing: 0, idleDone: false };
 let lastLiveAt = 0, lastModelAt = 0, liveBusy = false, lastLiveAi = '';
-let liveQ: { ai: Who; loi: string }[] = [];
+let slideKey = '', slideDone = '';
+/** Chế độ Mới: chỉ cho bạn học hỏi khi khung chat đã giải thích xong mọi dòng của slide hiện tại (học viên đủ thông tin để trả lời). */
+export const slideExplained = () => S().mode !== 'moi' || slideDone === S().phien + ':' + S().segIdx;
+let liveQ: { ai: Who; loi: string; idx?: number }[] = [];
+let lastLiveSent = -1;
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 const short = (t: string, n = 80) => (t.length > n ? t.slice(0, n - 1).trim() + '…' : t);
 const pickAi = (prefer?: Who[]) => { const pool = (prefer ?? LIVE_ALL).filter((a) => a !== lastLiveAi); return pick(pool.length ? pool : LIVE_ALL); };
 
-function liveOk(gap = LIVE_AVG_MS) {
+function liveOk(gap = curGap) {
   const st = S();
-  return st.mode === 'moi' && !st.pending && st.phase !== 'welcome' && st.phase !== 'done' && Date.now() - lastLiveAt >= gap;
+  return st.mode === 'moi' && !st.pending && st.hold !== 'xen' && st.phase !== 'welcome' && st.phase !== 'done' && Date.now() - lastLiveAt >= gap;
 }
 function liveSay(ai: Who, loi: string, nguon: string) {
-  lastLiveAt = Date.now(); lastLiveAi = ai;
+  lastLiveAt = Date.now(); lastLiveAi = ai; curGap = dripGap();
   logEv('live', { nguon, ai });
   addMsg(ai, loi, { kieu: 'live' });
 }
 
-const LIVE_T: Record<string, ((p: string) => { ai: Who; loi: string })[]> = {
-  hover: [
-    (p) => ({ ai: 'khoa', loi: `"${p}" — cho mình ví dụ thực tế với!` }),
-    (p) => ({ ai: 'chi', loi: `Mình chép câu "${p}" vào vở rồi.` }),
-    (p) => ({ ai: 'tu', loi: `Ủa "${p}" là sao ta? Nghe sang quá 😅` }),
-    (p) => ({ ai: 'linh', loi: `Bạn đang đọc kỹ chỗ này à, chăm quá!` }),
-    (p) => ({ ai: 'binh', loi: `Ê bạn dí chuột vào "${p}" nãy giờ kìa 👀` }),
+type Line = { ai: Who; loi: string };
+// Mẫu tức thì: không bịa kiến thức, chỉ dựng khung giải thích quanh câu đang giảng; lời giải thích thật đến từ mô hình.
+const LIVE_T: Record<string, ((p: string) => Line | Line[])[]> = {
+  hover: [],  // tắt: câu mẫu chung chung; lời giải thích cụ thể đến từ mô hình (/api/live)
+  doan: [],  // tắt: câu mẫu chung chung; lời giải thích cụ thể đến từ mô hình (/api/live)
+  cau: [],  // tắt: câu mẫu chung chung; lời giải thích cụ thể đến từ mô hình (/api/live)
+  idle: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  blur: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  pause: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  // nhắc làm câu kiểm tra (p = câu kiểm tra); tuyệt đối không có đáp án
+  nudge: [
+    (p) => ({ ai: 'linh', loi: `Đến câu kiểm tra rồi! Bạn làm được mà, cứ trả lời bằng lời của mình nha 💪` }),
+    (p) => ({ ai: 'chi', loi: `Mình hiểu câu hỏi là: "${short(p, 90)}" — bạn thấy phần giảng vừa rồi trả lời ý đó thế nào?` }),
+    () => ({ ai: 'an', loi: 'Thử nhớ lại câu giảng gần cuối đoạn xem, ý đó dính tới câu hỏi lắm đó.' }),
+        () => ({ ai: 'binh', loi: 'Sai cũng không sao, còn lượt giải thích mà! Gõ đại ý đầu tiên nghĩ ra đi 😎' }),
+    () => ({ ai: 'tu', loi: 'Câu hỏi này hỏi "cái gì" hay hỏi "vì sao" vậy ta? Đọc kỹ chữ đầu câu nè.' }),
+        () => ({ ai: 'chi', loi: 'Gợi ý nhỏ: trong đoạn vừa giảng có đúng một câu nói thẳng về chuyện này. Câu nào nhỉ?' }),
   ],
-  idle: [
-    () => ({ ai: 'binh', loi: 'Ai còn thức không 😴' }), () => ({ ai: 'tu', loi: 'Bạn ơi còn đó không, chuột đứng im luôn 🐢' }),
-    () => ({ ai: 'linh', loi: 'Cố lên nha, còn một chút nữa thôi 💪' }),
-  ],
-  blur: [
-    () => ({ ai: 'tu', loi: 'Ơ bạn ấy đi đâu rồi?' }), () => ({ ai: 'binh', loi: 'Chắc đi lấy nước, lớp đợi nha ☕' }),
-    () => ({ ai: 'mai', loi: '👋🚪❓' }),
-  ],
-  pause: [
-    () => ({ ai: 'chi', loi: 'Pause để ghi chép hả? Mình cũng đang chép 📝' }), () => ({ ai: 'tu', loi: 'Pause rồi! Cho mình uống ngụm nước 🥤' }),
-    () => ({ ai: 'linh', loi: 'Nghỉ chút cũng được, không vội đâu.' }),
-  ],
-  doan: [
-    () => ({ ai: 'an', loi: 'Sang phần mới rồi, háo hức ghê!' }), () => ({ ai: 'mai', loi: '🚀📚✨' }),
-    () => ({ ai: 'binh', loi: 'Phần mới, tỉnh táo lên cả lớp ơi!' }), () => ({ ai: 'linh', loi: 'Phần này hay lắm, cố lên nào!' }),
-  ],
+  // camera (opt-in): trêu nhẹ theo nét mặt/ánh mắt
+  look_away: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  smile: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  yawn: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  frown: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  eyes_closed: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  absent: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  look_back: [],  // tắt: bạn học chỉ giải thích từng dòng slide
 };
-export function liveEvent(kind: keyof typeof LIVE_T, p = '') {
-  if (!liveOk(LIVE_GAP_MS) || S().hold === 'xen') return;
+function sayTemplate(kind: string, p: string, gap: number) {
+  if (!LIVE_T[kind]?.length || !liveOk(gap) || S().hold === 'xen') return false;
   const r = pick(LIVE_T[kind])(short(p, 50));
-  liveSay(r.ai, r.loi, 'mau_' + kind);
+  const ls = Array.isArray(r) ? r : [r];
+  liveSay(ls[0].ai, ls[0].loi, 'mau_' + kind);
+  if (ls.length > 1) liveQ = ls.slice(1).concat(liveQ);
+  return true;
+}
+export function liveEvent(kind: keyof typeof LIVE_T, p = '') { sayTemplate(kind, p, LIVE_GAP_MS); }
+
+// sự kiện camera → phản ứng tức thì (camera.ts đã giới hạn tần suất; đây giới hạn thêm theo nhịp chung)
+const CAM_KIND: Record<string, string> = { look_away: 'look_away', smile: 'smile', yawn: 'yawn', frown: 'frown', eyes_closed: 'eyes_closed', absent: 'absent', look_back: 'look_back' };
+onCameraEvent((e: CamEvent) => { const k = CAM_KIND[e.type]; if (k) sayTemplate(k, '', LIVE_GAP_MS); });
+function cameraSummary() {
+  const c = cameraState();
+  if (!c.on) return '';
+  const bits = [c.present ? (c.gaze === 'man_hinh' ? 'nhìn màn hình' : 'đang nhìn ' + c.gaze) : 'không thấy người'];
+  if (c.smiling) bits.push('đang cười'); if (c.yawning) bits.push('đang ngáp');
+  return bits.join(', ');
 }
 
 export function trackMouse(e: MouseEvent) {
@@ -558,17 +584,43 @@ function activitySummary() {
   return bits.join('; ');
 }
 
+const nudging = () => { const st = S(); return st.mode === 'moi' && st.phase === 'check' && st.check.lan === 'dau' && !st.check.busy; };
+
 async function liveModel() {
   const st = S(), s = seg();
   if (!s || liveBusy) return;
   liveBusy = true; lastModelAt = Date.now();
+  const ph = st.phase, nud = nudging(), sent0 = st.sentIdx;
   try {
     const c = buildCtx('');
-    const r = await api.live(s.code, { ...c, re_chuot: act.hover, hoat_dong: activitySummary() });
+    const ss = sentences(s), i = Math.min(S().sentIdx, ss.length - 1);
+    const da_noi = S().messages.slice(-10).map((m) => ({ ai: m.who, text: m.text.slice(0, 160) }));
+    lastLiveSent = S().sentIdx;
+    const r = await api.live(s.code, { ...c, re_chuot: act.hover, hoat_dong: activitySummary(), camera: cameraSummary() || undefined,
+      cau_tiep: ss.slice(i + 1, i + 3), da_giang: ss.slice(Math.max(0, i - 6), i), da_noi,
+      dong_slide: nud ? undefined : ss.slice(1) });
     const lines = (r.dong || []).filter((x) => LIVE_ALL.includes(x.ai as Who) && x.loi).slice(0, 5);
-    if (S().phien === st.phien && lines.length) { liveQ = lines.map((x) => ({ ai: x.ai as Who, loi: x.loi })); logEv('live_lo', { n: lines.length }); }
+    // bỏ kết quả cũ nếu phiên đổi, hoặc đã rời giai đoạn lúc gọi / học viên đã nộp bài
+    if (S().phien === st.phien && S().phase === ph && (!nud || nudging()) && lines.length) {
+      liveQ = (nud ? [] : liveQ).concat(lines.map((x) => ({ ai: x.ai as Who, loi: x.loi, idx: nud ? undefined : sent0 }))).slice(-8);
+      logEv('live_lo', { n: lines.length, nhac: nud });
+    }
   } catch { /* không có bình luận mô hình thì vẫn còn mẫu */ }
   finally { liveBusy = false; }
+}
+
+async function liveLook() {
+  const s = seg();
+  if (!s || !roomSharingEnabled() || !cameraState().on) return;
+  const img = snapshot(); // chỉ gửi khi người học đã đồng ý chia sẻ phòng; không log ảnh
+  if (!img) return;
+  const phien = S().phien;
+  try {
+    const c = buildCtx('');
+    const r = await api.look(img, { tieu_de: s.tieu_de, cau: c.cau });
+    const lines = (r.comments || []).filter((x) => LIVE_ALL.includes(x.ai as Who) && x.loi).slice(0, 3);
+    if (S().phien === phien && lines.length) { liveQ = liveQ.concat(lines.map((x) => ({ ai: x.ai as Who, loi: x.loi }))).slice(-8); logEv('live_phong', { n: lines.length }); }
+  } catch { /* ảnh lỗi thì bỏ qua */ }
 }
 
 /** Gọi mỗi giây từ App. */
@@ -576,10 +628,26 @@ export function liveTick() {
   const st = S(), now = Date.now();
   if (st.mode !== 'moi' || st.phase === 'welcome' || st.phase === 'done' || st.hidden) return;
   if (st.hold === 'xen' || st.pending) return;
-  if (liveQ.length && liveOk(LIVE_AVG_MS - 1500)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'mo_hinh'); return; }
-  if (st.phase === 'playing' && !liveQ.length && now - lastModelAt > LIVE_MODEL_EVERY_MS) { void liveModel(); }
-  if (act.hover && now - act.hoverSince > 2500 && act.hoverDone !== act.hover && liveOk()) { act.hoverDone = act.hover; liveEvent('hover', act.hover); return; }
-  if (!act.idleDone && now - act.moveAt > 20000 && liveOk()) { act.idleDone = true; liveEvent('idle'); }
+
+  // Câu kiểm tra đang mở: chuyển sang nhắc làm bài, dừng ngay khi học viên nộp.
+  const key = st.phien + ':' + st.segIdx;
+  if (nudging()) {
+    if (nudgeKey !== key) { nudgeKey = key; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; }
+    if (!liveBusy && !liveQ.length && now - lastModelAt > 12000) { void liveModel(); }
+    const gap = nudgeN < 6 ? 8000 + Math.random() * 4000 : 30000;
+    if (now - lastNudgeAt >= gap && liveOk(LIVE_GAP_MS)) {
+      lastNudgeAt = now; nudgeN++;
+      if (liveQ.length) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'nhac_mo_hinh'); }
+      else sayTemplate('nudge', seg()?.cau_kiem_tra ?? '', LIVE_GAP_MS);
+    }
+    return;
+  }
+  if (nudgeKey === key && st.phase === 'check') { liveQ = []; return; } // đã nộp: im lặng
+
+  // Đang giảng: mỗi slide gọi mô hình MỘT lần → các bạn giải thích lần lượt từng dòng slide theo thứ tự, rồi một bạn so sánh.
+  if (st.phase === 'playing' && slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); return; }
+  if (liveQ.length && liveOk(6500)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'giai_thich_slide'); return; }
+  if (!liveQ.length && !liveBusy && slideKey === key) slideDone = key;
 }
 
 export const silenceSeconds = () => Math.round((Date.now() - S().lastActionAt) / 1000);

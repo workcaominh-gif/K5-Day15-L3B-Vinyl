@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "codebase"))
 from agent import ATTACK, answer_live as answer  # noqa: E402  (model lỗi → luật dự phòng)
 from classroom import answer_question, check_answer, live_comments  # noqa: E402
 from tools import LESSON  # noqa: E402
+from server_look import handle_look  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8790"))
 DIST = os.path.join(ROOT, "ui", "dist")
@@ -147,6 +148,9 @@ class H(SimpleHTTPRequestHandler):
             if self.path == "/api/live":
                 c = dict(body.get("ctx") or {}, doan=body.get("doan", ""))
                 return self._json({"dong": live_comments(c)})
+            if self.path == "/api/look":
+                st, out = handle_look(body)
+                return self._json(out, st)
             if self.path == "/api/log":
                 sid = re.sub(r"[^\w-]", "", str(body.get("phien", "")))[:40]
                 if not sid:

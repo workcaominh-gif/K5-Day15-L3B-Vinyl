@@ -40,9 +40,7 @@ function Chat() {
       {showDirector && <DirectorView />}
       <div className="msgs" ref={box}>
         {phase === 'welcome' && messages.length === 0 && <div className="msgs-empty">Bấm phát để bắt đầu.</div>}
-        {messages.map((m) => m.kieu === 'live' ? (
-          <div key={m.id} className="msg live-line"><b className={'who-' + m.who}>{NAMES[m.who]}</b> {m.text}</div>
-        ) : m.who === 'hoc_vien' ? (
+        {messages.map((m) => m.who === 'hoc_vien' ? (
           <div key={m.id} className="msg me">
             <div className="msg-name">Bạn</div>
             <div className="bubble">{m.text}</div>
@@ -51,7 +49,7 @@ function Chat() {
           <div key={m.id} className={'msg them who-' + m.who}>
             <Avatar who={m.who} size={30} />
             <div>
-              <div className="msg-name">{NAMES[m.who]} <span>{ROLE[m.who]}</span>{m.kieu && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
+              <div className="msg-name">{NAMES[m.who]} <span>{ROLE[m.who]}</span>{m.kieu && m.kieu !== 'live' && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
               <div className={'bubble' + (m.note === 'chưa đúng' ? ' warn' : m.note === 'đúng' ? ' good' : '')}>{m.text}</div>
             </div>
           </div>
