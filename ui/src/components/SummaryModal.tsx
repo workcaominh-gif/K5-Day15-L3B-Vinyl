@@ -39,7 +39,7 @@ export function SummaryModal({ open, onClose }: { open: boolean; onClose: () => 
   const [sum, setSum] = useState<Summary | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [email, setEmail] = useState(() => readEmail() || ((import.meta as unknown as { env?: Record<string, string> }).env?.VITE_DEFAULT_EMAIL) || '');
+  const [email, setEmail] = useState(() => readEmail());
   const [msg, setMsg] = useState('');
   const [noServer, setNoServer] = useState(false);
 
@@ -102,8 +102,8 @@ export function SummaryModal({ open, onClose }: { open: boolean; onClose: () => 
           {sum.can_on_lai.length > 0 && (<><h4>Cần ôn lại</h4><ul>{sum.can_on_lai.map((x, i) => <li key={i}>{x}</li>)}</ul></>)}
           {sum.mermaid && (<><h4>Sơ đồ buổi học</h4><MermaidView code={sum.mermaid} /></>)}
           <div className="sum-actions">
-            <input type="email" placeholder="email nhận bản tổng kết" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button onClick={send} disabled={busy || !email.trim()}>{busy ? 'Đang gửi…' : 'Gửi email'}</button>
+            <input type="email" placeholder="để trống = email mặc định của nhóm" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <button onClick={send} disabled={busy}>{busy ? "Đang gửi…" : "Gửi email"}</button>
           </div>
           {msg && <p className={'sum-msg' + (/thất bại|không hợp lệ|tối đa|Chưa/.test(msg) ? ' err' : '')}>{msg}</p>}
           {noServer && (

@@ -32,7 +32,7 @@ def handle_summary(body):
 
 def handle_email(body, key="local"):
     body = body if isinstance(body, dict) else {}
-    to = body.get("to")
+    to = (body.get("to") or "").strip() or os.environ.get("DIGEST_EMAIL", "")  # để trống → email mặc định
     if not valid_email(to):
         return 400, {"ok": False, "cach": "none", "loi": "email không hợp lệ"}
     if not isinstance(body.get("summary"), dict):

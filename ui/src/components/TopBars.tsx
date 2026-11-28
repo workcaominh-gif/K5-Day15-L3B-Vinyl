@@ -1,72 +1,66 @@
-import { IconBell, IconBroadcast, IconChartBar, IconFlask, IconHelpCircle, IconTestPipe, IconMenu2, IconMoon, IconRefresh } from '@tabler/icons-react';
+import { digestNow } from '../digest';
+import { useEffect, useRef, useState } from 'react';
+import { IconChartBar, IconDots, IconHelpCircle, IconMail, IconRefresh, IconTestPipe, IconUserPlus } from '@tabler/icons-react';
 import { CameraToggle } from './CameraToggle';
 import { newSession, resetHoSo, useClass, type Mode } from '../classroom';
 
-export function Header() {
-  return (
-    <header className="hdr">
-      <div className="hdr-l">
-        <button className="icon-btn" aria-label="Mở menu"><IconMenu2 size={20} /></button>
-        <span className="brand"><b>Preclass</b> Online</span>
-      </div>
-      <div className="hdr-r">
-        <button className="icon-btn" aria-label="Thông báo"><IconBell size={18} /></button>
-        <button className="icon-btn" aria-label="Giao diện tối"><IconMoon size={18} /></button>
-        <span className="me"><span className="me-dot">B</span>Bạn</span>
-      </div>
-    </header>
-  );
-}
-
-export function LiveBanner() {
-  const bai = useClass((s) => s.lesson?.bai ?? 'Ngày 6');
-  const phien = useClass((s) => s.phien);
-  return (
-    <div className="live">
-      <div className="live-in">
-        <span className="live-ic"><IconBroadcast size={18} /></span>
-        <div>
-          <div className="live-k">LỚP HỌC AI TRỰC TIẾP</div>
-          <div className="live-t">{bai}</div>
-        </div>
-        <div className="live-pills">
-          <span className="pill-dark">Phiên {phien.slice(-6)}</span>
-          <span className="pill-dark"><i className="dot-green" />Bản thử Vinyl</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const MODE_TEXT: Record<Mode, string> = { moi: 'Mới', cu: 'Cũ' };
 
-export function TrialBar() {
+/** Một hàng đầu trang: tên app + bài học bên trái; bên phải chỉ có công tắc A/B và menu "⋯". */
+export function Header() {
+  const bai = useClass((s) => s.lesson?.bai ?? 'Ngày 6');
   const mode = useClass((s) => s.mode);
   const showDirector = useClass((s) => s.showDirector);
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
   const pick = (m: Mode) => {
     if (m !== mode) newSession(m); // đổi bộ điều phối = phiên mới (một học viên mới); phiên cũ đã ghi log
   };
+  const act = (fn: () => void) => () => { setOpen(false); fn(); };
+
   return (
-    <div className="trial">
-      <div className="trial-row">
-        <div className="trial-label"><IconFlask size={14} /> BẢN THỬ<br /><b>Bộ điều phối</b></div>
-        {(['moi', 'cu'] as Mode[]).map((m, i) => (
-          <button key={m} className={'mode-card' + (m === mode ? ' on' : '')} onClick={() => pick(m)}>
-            <span className="mode-key">{i ? 'B' : 'A'}</span>
-            <span><b>{MODE_TEXT[m]}</b></span>
-          </button>
-        ))}
-        <button className="btn-red" onClick={() => useClass.setState({ resultsOpen: true })}><IconChartBar size={16} /> Kết quả buổi thử</button>
-        <button className="btn-outline" onClick={() => useClass.setState({ sandboxOpen: true })}><IconTestPipe size={15} /> Hộp thử giám khảo</button>
-        <button className="btn-outline" onClick={() => newSession(mode)}><IconRefresh size={15} /> Phiên mới</button>
-        <button className="link-btn" onClick={() => { if (confirm('Xoá lịch sử học viên trong trình duyệt này (dùng khi đổi sang học viên khác)?')) { resetHoSo(); newSession(mode); } }}>Học viên mới</button>
-        <CameraToggle />
-        <label className="chk">
-          <input type="checkbox" checked={showDirector} onChange={(e) => useClass.setState({ showDirector: e.target.checked })} />
-          Hiện bộ điều phối
-        </label>
-        <button className="link-btn" onClick={() => useClass.setState({ guideOpen: true })}><IconHelpCircle size={15} /> Hướng dẫn</button>
+    <header className="hdr">
+      <div className="hdr-l">
+        <span className="brand">Preclass</span>
+        <span className="hdr-sep" />
+        <span className="hdr-title">{bai}</span>
       </div>
-    </div>
+      <div className="hdr-r">
+        <div className="seg" role="group" aria-label="Bộ điều phối">
+          {(['moi', 'cu'] as Mode[]).map((m) => (
+            <button key={m} className={m === mode ? 'on' : ''} aria-pressed={m === mode} onClick={() => pick(m)}>{MODE_TEXT[m]}</button>
+          ))}
+        </div>
+        <div className="menu-wrap" ref={wrap}>
+          <button className="icon-btn" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><IconDots size={20} /></button>
+          {/* luôn được gắn vào cây để camera không bị tắt khi đóng menu; chỉ ẩn bằng CSS */}
+          <div className={'menu' + (open ? ' open' : '')} role="menu">
+            <button role="menuitem" onClick={act(() => useClass.setState({ sandboxOpen: true }))}><IconTestPipe size={16} /> Hộp thử giám khảo</button>
+            <button role="menuitem" onClick={act(() => useClass.setState({ resultsOpen: true }))}><IconChartBar size={16} /> Kết quả buổi thử</button>
+            <hr />
+            <button role="menuitem" onClick={act(() => newSession(mode))}><IconRefresh size={16} /> Phiên mới</button>
+            <button role="menuitem" onClick={act(() => { if (confirm('Xoá lịch sử học viên trong trình duyệt này (dùng khi đổi sang học viên khác)?')) { resetHoSo(); newSession(mode); } })}><IconUserPlus size={16} /> Học viên mới</button>
+            <hr />
+            <div className="menu-cam"><CameraToggle /></div>
+            <label className="menu-chk">
+              <input type="checkbox" checked={showDirector} onChange={(e) => useClass.setState({ showDirector: e.target.checked })} />
+              Hiện bộ điều phối
+            </label>
+            <button role="menuitem" onClick={act(async () => { const r: any = await digestNow({ force: true }).catch(() => null); alert(r?.gui?.length ? 'Đã gửi tóm tắt bài qua email.' : (r?.loi || 'Chưa gửi được (máy chủ chưa cấu hình gửi mail?).')); })}><IconMail size={16} /> Gửi tóm tắt bài qua email</button>
+            <button role="menuitem" onClick={act(() => useClass.setState({ guideOpen: true }))}><IconHelpCircle size={16} /> Hướng dẫn</button>
+          </div>
+        </div>
+      </div>
+    </header>
   );
 }

@@ -159,6 +159,13 @@ class H(SimpleHTTPRequestHandler):
             if self.path == "/api/email":
                 st, out = handle_email(body, key=self.headers.get("x-app-token") or "local")
                 return self._json(out, st)
+            if self.path == "/api/digest_now":
+                from digest import digest_with_defaults  # codebase/digest.py; trạng thái ở validation/digest_state.json
+                from mailer import valid_email
+                to = body.get("to") if valid_email(body.get("to")) else os.environ.get("DIGEST_EMAIL", "")
+                if not valid_email(to):
+                    return self._json({"loi": "chưa có email nhận (đặt DIGEST_EMAIL hoặc nhập email)"}, 400)
+                return self._json(digest_with_defaults(to, force=bool(body.get("force"))))
             if self.path == "/api/look":
                 st, out = handle_look(body)
                 return self._json(out, st)

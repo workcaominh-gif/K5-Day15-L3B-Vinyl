@@ -4,8 +4,28 @@
   "installCommand": "npm install",
   "outputDirectory": "ui/dist",
   "functions": {
-    "api/*.py": { "includeFiles": "{codebase/**,data/**,webapi/**,ui/server.py}", "maxDuration": 30 },
-    "api/*.js": { "maxDuration": 30 }
+    "api/*.py": {
+      "includeFiles": "{codebase/**,data/**,webapi/**,ui/server.py}",
+      "maxDuration": 30
+    },
+    "api/*.js": {
+      "maxDuration": 30
+    }
   },
-  "rewrites": [{ "source": "/((?!api/|media/).*)", "destination": "/index.html" }]
+  "crons": [
+    {
+      "path": "/api/cron_digest",
+      "schedule": "0 10 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(ask|explore|live|look|summary|email|digest_now)",
+      "destination": "/api/more?r=$1"
+    },
+    {
+      "source": "/((?!api/|media/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

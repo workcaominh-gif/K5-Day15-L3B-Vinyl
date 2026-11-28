@@ -2,6 +2,7 @@
 import html
 import json
 import os
+import base64
 import re
 import urllib.request
 
@@ -28,8 +29,12 @@ def render_html(s):
         h.append("<h3>Câu kiểm tra</h3><ul>" + "".join("<li>%s — <i>%s</i></li>" % (e(c.get("cau")), ICON.get(c.get("ket_qua"), "")) for c in s["cau_kiem_tra"]) + "</ul>")
     if s.get("can_on_lai"):
         h.append("<h3>Cần ôn lại</h3><ul>" + "".join("<li>%s</li>" % e(x) for x in s["can_on_lai"]) + "</ul>")
+    if s.get("cau_hoi_chuan_bi"):
+        h.append("<h3>Tự hỏi trước giờ học</h3><ul>" + "".join("<li>%s</li>" % e(x) for x in s["cau_hoi_chuan_bi"]) + "</ul>")
     if s.get("mermaid"):
-        h.append('<h3>Sơ đồ buổi học</h3><p style="font-size:12px">Dán đoạn bên dưới vào <a href="https://mermaid.live">mermaid.live</a> để xem hình.</p>'
+        img = "https://mermaid.ink/img/" + base64.urlsafe_b64encode(str(s["mermaid"]).encode("utf-8")).decode("ascii")
+        h.append('<h3>Sơ đồ buổi học</h3><img src="%s" alt="Sơ đồ buổi học" style="max-width:100%%;height:auto">' % html.escape(img, quote=True))
+        h.append('<p style="font-size:12px">Nếu hình không hiện, dán đoạn bên dưới vào <a href="https://mermaid.live">mermaid.live</a>.</p>'
                  '<pre style="background:#f4f6f8;padding:10px;font-size:12px;white-space:pre-wrap">%s</pre>' % e(s["mermaid"]))
     h.append("</div>")
     return "".join(h)

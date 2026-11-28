@@ -40,3 +40,6 @@ validation/sessions/
 
 # Ho so hoc vien theo ma gia danh (pipeline/build.py): khong commit
 data/private/
+
+# Trang thai ban tom tat hang ngay (chay tren may)
+validation/digest_state.json

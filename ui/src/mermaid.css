@@ -1,4 +1,4 @@
-.mmd-card { border: 1px solid #d7e3e8; border-radius: 10px; padding: 8px 10px; background: #fff; }
+.mmd-card { border: 1px solid #e6eaed; border-radius: 10px; padding: 8px 10px; background: #fff; }
 .mmd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
 .mmd-zoom { display: inline-flex; gap: 4px; align-items: center; border: 1px solid #cdd; background: #f7fafb; border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
 .mmd-box { overflow: auto; }

@@ -1,22 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconMessageCircle, IconMicrophone, IconNotebook, IconInfoCircle, IconSend, IconBook2 } from '@tabler/icons-react';
+import { IconSend, IconBook2 } from '@tabler/icons-react';
 import { directorState, getHoSo, KIEU_LABEL, NAMES, noteTyping, ROLE, send, skipReply, useClass } from '../classroom';
 import { Avatar } from './Avatar';
 import { Refs } from './ExplorePanel';
 import { openTopic } from '../explore';
 import { FlowMessage } from './MermaidView';
+import EmailFlowButton from './EmailFlowButton';
 import '../mermaid.css';
 
 export function ChatPanel() {
   const [tab, setTab] = useState<'chat' | 'so'>('chat');
   return (
     <aside className="panel">
-      <div className="panel-h">
-        <div><b>Tương tác lớp học</b><span className="live-badge" title="Bản thử ghi lại sự kiện học (không ghi tên) để đo chỉ số học."><IconInfoCircle size={13} /></span></div>
-      </div>
+      <div className="panel-h" title="Bản thử ghi lại sự kiện học (không ghi tên) để đo chỉ số học."><b>Lớp học</b></div>
       <div className="tabs" role="tablist">
-        <button role="tab" className={tab === 'chat' ? 'on' : ''} onClick={() => setTab('chat')}><IconMessageCircle size={15} /> Trao đổi</button>
-        <button role="tab" className={tab === 'so' ? 'on' : ''} onClick={() => setTab('so')}><IconNotebook size={15} /> Sổ hiểu bài</button>
+        <button role="tab" className={tab === 'chat' ? 'on' : ''} onClick={() => setTab('chat')}>Trao đổi</button>
+        <button role="tab" className={tab === 'so' ? 'on' : ''} onClick={() => setTab('so')}>Sổ hiểu bài</button>
       </div>
       {tab === 'chat' ? <Chat /> : (
         <Notebook />
@@ -26,6 +25,7 @@ export function ChatPanel() {
 }
 
 function Chat() {
+  const lesson = useClass((s) => s.lesson);
   const messages = useClass((s) => s.messages);
   const pending = useClass((s) => s.pending);
   const deadline = useClass((s) => s.replyDeadline);
@@ -51,10 +51,10 @@ function Chat() {
           </div>
         ) : (
           <div key={m.id} className={'msg them who-' + m.who}>
-            <Avatar who={m.who} size={30} />
+            <Avatar who={m.who} size={24} />
             <div>
-              <div className="msg-name">{NAMES[m.who]} <span>{ROLE[m.who]}</span>{m.kieu && m.kieu !== 'live' && m.kieu !== 'phan_ung' && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
-              {m.flow ? <FlowMessage code={m.flow} title={m.text} /> : <div className={'bubble' + (m.note === 'chưa đúng' ? ' warn' : m.note === 'đúng' ? ' good' : '')}>{m.text}</div>}
+              <div className="msg-name" title={ROLE[m.who]}>{NAMES[m.who]}{m.kieu && m.kieu !== 'live' && m.kieu !== 'phan_ung' && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
+              {m.flow ? <div className="flow-wrap"><FlowMessage code={m.flow} title={m.text} />{lesson && <EmailFlowButton lesson={lesson} />}</div> : <div className={'bubble' + (m.note === 'chưa đúng' ? ' warn' : m.note === 'đúng' ? ' good' : '')}>{m.text}</div>}
               {(m.anh || m.links?.length) && <Refs links={m.links} anh={m.anh} />}
               {m.moRong && m.term && (
                 <button className="xp-open" onClick={() => void openTopic(m.term!, m.doan ?? '')}><IconBook2 size={14} /> Mở trang tìm hiểu: {m.term}</button>
@@ -70,7 +70,6 @@ function Chat() {
         </div>
       )}
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send(draft); }}>
-        <button type="button" className="icon-btn" aria-label="Nhập bằng giọng nói" title="Chưa bật trong bản thử"><IconMicrophone size={17} /></button>
         <input
           value={draft} onChange={(e) => noteTyping(e.target.value)}
           placeholder={pending ? `Trả lời ${NAMES[pending.ai]}…` : 'Hỏi hoặc trao đổi… @ để gọi một bạn'}

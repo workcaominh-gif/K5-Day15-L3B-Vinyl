@@ -6,7 +6,7 @@ import { Lecture } from './components/Lecture';
 import { Guide, Results } from './components/Modals';
 import { Sandbox } from './components/Sandbox';
 import { Login } from './components/Login';
-import { Header, LiveBanner, TrialBar } from './components/TopBars';
+import { Header } from './components/TopBars';
 
 export default function App() {
   const error = useClass((s) => s.error);
@@ -32,8 +32,6 @@ export default function App() {
   return (
     <div className="app">
       <Header />
-      <LiveBanner />
-      <TrialBar />
       {error && <div className="err">{error}</div>}
       <main className="main">
         <Lecture />
