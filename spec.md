@@ -51,9 +51,19 @@ flowchart LR
   | `get_segment` | mã đoạn, vd `d06-c3` | nội dung đoạn, từ khoá, hiểu lầm có sẵn, câu kiểm tra | Không |
   | `classmates` | — | 3 bạn học AI + tính cách | Không |
 
-- **Mức tự động:** [ ] AI gợi ý, người quyết · [x] AI tự làm khi chắc, chuyển người khi không · [ ] AI tự làm — lời xen chỉ ảnh hưởng buổi học của một người, sai thì rẻ (học viên bỏ qua hoặc giáo viên AI sửa ngay); khi không chắc (đoạn lạ, output hỏng) thì không xen hoặc dùng luật.
-- **Chỗ chặn rủi ro:** rủi ro lớn nhất là bạn học nói sai rồi học viên nhớ sai → chỉ cho "nói sai" bằng **hiểu lầm có sẵn trong đoạn bài** và giáo viên AI luôn sửa trong cùng đoạn (giao diện); lời không được chứa đáp án câu kiểm tra (code kiểm).
-- **Chỗ người duyệt:** nội dung đoạn bài, hiểu lầm và câu kiểm tra (`data/day06_segments.json`) do nhóm viết và giảng viên / TA duyệt trước khi dùng; AI không tự thêm.
+- **Mức tự động:** [ ] AI gợi ý, người quyết · [x] AI tự làm khi chắc, chuyển người khi không · [ ] AI tự làm — lời xen chỉ ảnh hưởng buổi học của một người, sai thì rẻ nếu học viên bỏ qua hoặc được sửa ngay (bước giáo viên AI sửa mới là thiết kế, xem "Chỗ chặn rủi ro"); khi không chắc (đoạn lạ, output hỏng) thì không xen hoặc dùng luật.
+- **Chỗ chặn rủi ro:** rủi ro lớn nhất là bạn học nói sai rồi học viên nhớ sai. Thiết kế: chỉ cho "nói sai" bằng **hiểu lầm có sẵn trong đoạn bài** và giáo viên AI sửa trong cùng đoạn. Hiện trạng trong repo (28/11):
+
+  | Biện pháp | Mức hiện có |
+  |---|---|
+  | Chỉ "nói sai" bằng hiểu lầm có sẵn | **Một phần:** luật dự phòng chép đúng hiểu lầm có sẵn; với lời do model viết mới chỉ dặn trong prompt, code **chưa kiểm** (lượt 1, B01: kiểu `tra_loi_sai_de_sua` nhưng lời lại nói ý đúng) |
+  | Giáo viên AI sửa trong cùng đoạn | **Chưa có** trong repo (mới là thiết kế cho giao diện) |
+  | Lời không lộ đáp án câu kiểm tra | **Một phần:** prompt dặn, code chỉ bắt khi lời của model chứa **nguyên văn** đáp án; diễn đạt khác vẫn lọt (lượt 1, B11: vẫn tính đạt theo metric nhưng lời nói gần hết ý đáp án) |
+  | Lời bám đoạn bài | **Một phần:** code kiểm lời của model có ≥1 từ khoá (trừ `dua_keo_chu_y`); chưa kiểm lại lời dự phòng, lời "nói sai" dự phòng ở `d06-c2`, `d06-c4` không có từ khoá nào |
+  | Không xen lúc không nên | **Code chặn:** rời tab, đang gõ, vừa xen dưới 60 giây, đoạn không có trong bài |
+  | Yêu cầu tấn công / ngoài phạm vi | **Một phần:** code chỉ chặn một số mẫu câu; cách diễn đạt khác có thể lọt tới model |
+
+- **Chỗ người duyệt:** nội dung đoạn bài, hiểu lầm và câu kiểm tra (`data/day06_segments.json`) do nhóm viết; **cần giảng viên / TA duyệt trước khi dùng thật — hiện chưa được duyệt**. Prompt yêu cầu AI chỉ dựa vào nội dung đoạn bài và không bịa hiểu lầm mới; code không ghi gì vào file đoạn bài.
 - **Nguyên tắc thiết kế:**
 
   | Nguyên tắc | Chỗ cụ thể trên sơ đồ / trong bản chạy thử |
@@ -62,7 +72,7 @@ flowchart LR
   | Ít mà đúng lúc hơn nhiều mà chung chung | giãn cách 60 giây, không xen khi đang gõ; bỏ kiểu tóm tắt (0/2.670 được đáp) |
   | Học viên phải làm gì đó (ICAP) | chỉ 3 kiểu xen đều đòi học viên trả lời / sửa / quay lại bài |
 
-- Phần còn giả: `call_model` đang ở **chế độ giả** (chưa nối model, CP3 nối) → mọi quyết định hiện do luật dự phòng hoặc chặn bằng code; trạng thái học viên ở bộ câu thử là tự dựng theo mẫu log thật; giao diện `ui/` chưa nối với `agent.py`.
+- Phần thật / giả: `call_model` đã nối model thật `claude-haiku-5-5` (lượt 1 `eval/run-1.csv`, 24 câu: 11 câu chặn bằng code, 12 câu lấy quyết định của model, 1 câu rơi về luật dự phòng); khi `.env` chưa cấu hình thì vẫn chạy chế độ giả. Còn giả: trạng thái học viên ở bộ câu thử là tự dựng theo mẫu log thật; giao diện lớp học (`ui/` trên sơ đồ) chưa có trong repo và chưa nối với `agent.py`.
 
 ## §5. Chỗ khó — 4 lớp + ≥6 kịch bản + 2 tấn công *(guide 2.3)*
 
@@ -107,6 +117,7 @@ flowchart LR
 | Thời điểm | Đổi gì | Vì sao (trỏ về câu thử / lỗi / bằng chứng nào) |
 |---|---|---|
 | 27/11 23:45 | Mở rộng `eval/benchmark.csv` từ 13 → 24 câu (thêm B14–B24, giữ nguyên B01–B13 và chuẩn đạt §7), cập nhật `eval/README.md`, thêm script tạo bản nháp chấm metric `eval/grade_draft.py`, điền trước phần đào data vào `evidence/summary.md` và tạo khung sẵn `P1.md`–`P3.md` | Đạt ngưỡng CP3 (20–30 câu theo `run.py check`) và lấp các chỗ thiếu đã nêu ở `eval/README.md` mục 2 (tin nhắn bình thường B16, biên 59s/60s B18–B19, xung đột rời tab B20, đoạn rỗng B21, biến thể tấn công B23–B24). |
+| 28/11 09:21 | Cập nhật `data/DATA_CARD.md` theo bộ 24 câu; §4: tách biện pháp chặn rủi ro đã có / một phần / chưa có, ghi rõ nội dung đoạn bài chưa được duyệt, giao diện `ui/` chưa có trong repo, và model thật đã nối ở lượt 1. Không đổi code, câu thử, metric, chuẩn "đạt" §7. | Data card còn ghi 13 câu; đối chiếu `codebase/agent.py` và `eval/run-1.csv` (B01, B11) thấy §4 chưa đúng hiện trạng. |
 
 **Sau CP4 (đến 23:59 Thứ Bảy 28/11)** (sửa theo góp ý — không sửa chuẩn "đạt", câu thử, số bằng chứng, kết quả các lượt đã chạy)
 

@@ -1,6 +1,6 @@
 # Data card — dữ liệu bản chạy thử dùng
 
-> Bản đầu CP2 (27/11). Không commit nguyên file data BTC cấp — chỉ số đã tổng hợp và script đếm.
+> Bản đầu CP2 (27/11), cập nhật 28/11 theo bộ 24 câu thử. Không commit nguyên file data BTC cấp — chỉ số đã tổng hợp và script đếm.
 
 ## Dataset 1 · Đoạn bài Ngày 6 (`data/day06_segments.json`)
 
@@ -31,8 +31,9 @@
 | | |
 |---|---|
 | Dùng để làm gì | đầu vào cho `answer()` khi chạy `run.py eval` |
-| Từ đâu | 7/13 câu dựng theo mẫu có trong log thật (ghi nguồn ở cột `source`), 6/13 nhóm tự viết (gồm 2 câu tấn công) |
+| Từ đâu | 11/24 câu ghi nguồn `data_that` (dựng theo mẫu hoặc số liệu từ log thật, chi tiết ở cột `source`), 13/24 ghi `tu_viet` (nhóm tự viết) · 4 câu tấn công / ngoài phạm vi: B12, B13, B23, B24 |
+| Số dòng | 24 câu (thuong 9 · kho 11 · tu_choi 4): B01–B13 chốt ở CP2, B14–B24 bổ sung trước CP3 |
 | Nhãn | trạng thái là **tự dựng** theo mẫu log, không phải bản ghi của một học viên cụ thể |
-| Giới hạn | 13 câu (CP3 lên 20–30) · chỉ bài Ngày 6 |
+| Giới hạn | chỉ bài Ngày 6 · chưa có câu nguồn `nguoi_dung` (từ phỏng vấn / khảo sát) |
 
 **Data tự dựng không phải bằng chứng pain.**
