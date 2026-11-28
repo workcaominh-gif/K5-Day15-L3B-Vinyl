@@ -3,49 +3,47 @@
 # Mọi số phải có nguồn (data / phỏng vấn / khảo sát / quy mô khoá có nguồn) hoặc ghi rõ "(tự ước tính)".
 # Chạy: python run.py simulate --try   (10 phiên, kiểm khung — làm trước CP3)
 #       python run.py simulate         (đủ số phiên dưới đây — bản nộp CP4)
-# Thay mọi dòng "(ví dụ)" bằng số và nguồn của nhóm; simulate nhắc nếu còn sót.
+# Đã thay toàn bộ dòng mẫu bằng số và nguồn của nhóm (28/11).
 
 sessions: 50        # số phiên mô phỏng — bản nộp ≥50
 seed: 42            # giữ cố định để chạy lại ra cùng chuỗi phiên
 
-users:              # số người dùng thật nếu đưa vào dùng — 3 kịch bản, ở quy mô thật của sản phẩm
-                    # track A: khoá học · track B–F: người dùng của sản phẩm / nhóm nhắm tới, nguồn công khai có link
-  low: 300
-  base: 700
-  high: 1000
-  source: "(ví dụ) track A — thay bằng số của nhóm. Cơ sở: lớp L3 hơn 700 học viên (README hackathon); thấp, cao: (tự ước tính)"
+users:              # số học viên dùng lớp học AI trong một khoá (~1 tháng) — 3 kịch bản
+  low: 102
+  base: 436
+  high: 721
+  source: "data pre-class 05–25/11 (evidence/data-mining.md): thấp = 102 học viên mở bài Ngày 6 (bài của lát cắt); cơ sở = 436 học viên có hoạt động; cao = 721 tài khoản trên trang"
 
+# 1 phiên = 1 học viên học 1 bài. 1 lượt = 1 lần bộ điều phối quyết định ở 1 đoạn bài
+# (gọi answer() một lần; lượt bị chặn bằng code không gọi model nên tốn 0 token).
+# share chia theo đường rơi số học viên mở bài: Ngày 1 415 → Ngày 6 102 → Ngày 12 25, trên 436 học viên hoạt động.
 personas:           # ≥3 kiểu người dùng; share cộng lại = 1
-  - name: dung_it
-    share: 0.5              # tỉ lệ người dùng kiểu này
-    uses_per_month: 4       # số phiên / người / tháng
-    turns_per_session: 1    # số lượt hỏi trong một phiên
-    source: "(ví dụ) phỏng vấn P1, P3 — thay bằng nguồn của nhóm"
-  - name: dung_vua
-    share: 0.3
-    uses_per_month: 10
-    turns_per_session: 3
-    source: "(ví dụ) khảo sát n = 24, câu 3"
-  - name: dung_nhieu
-    share: 0.2
-    uses_per_month: 20
-    turns_per_session: 5
-    source: "(ví dụ) data/preclass: đếm số lượt / người — cách đếm ở evidence/data-mining.md"
+  - name: bo_som            # bỏ trước Ngày 6
+    share: 0.76
+    uses_per_month: 3
+    turns_per_session: 6
+    source: "share = (436 − 102) / 436 ≈ 0,76 (evidence/data-mining.md, lecture_opened theo ngày). uses = 3 bài: bỏ trước Ngày 6 nên học 1–5 bài, lấy giữa (tự ước tính). turns = 6 ≈ 10% của 58 đoạn / bài: chỉ 26% lượt mở video xem tới cuối, nhóm này phần lớn mở vài phút rồi tắt (tự ước tính)"
+  - name: hoc_giua_chung    # tới Ngày 6 nhưng không tới Ngày 12
+    share: 0.18
+    uses_per_month: 8
+    turns_per_session: 29
+    source: "share = (102 − 25) / 436 ≈ 0,18 (evidence/data-mining.md). uses = 8 bài: dừng trong khoảng Ngày 6–11 (tự ước tính). turns = 29 = nửa bài, 58 đoạn / bài × 50% (tự ước tính)"
+  - name: hoc_het           # còn học tới Ngày 12
+    share: 0.06
+    uses_per_month: 13
+    turns_per_session: 58
+    source: "share = 25 / 436 ≈ 0,06 (evidence/data-mining.md). uses = 13 = đủ 13 bài của khoá 05–25/11. turns = 58 ≈ 761 đoạn / 13 bài (director_decided, evidence/data-mining.md mục 3b), xem hết bài"
 # Mỗi lượt hỏi lấy ngẫu nhiên một đầu vào trong eval/benchmark.csv (type thuong và kho).
-# Persona hỏi kiểu riêng: thêm vào persona đó
-#     types: [thuong, kho, tu_choi]
-# hoặc
-#     inputs: ["câu hỏi kiểu 1", "câu hỏi kiểu 2"]
 
-prices:             # USD / 1 triệu token — chép từ further-reading/model-prices.md của repo đề. ≥2 mức model
-  - model: gemini-3.1-flash-lite
-    input: 0.25
-    output: 1.50
-    source: "(ví dụ) https://ai.google.dev/gemini-api/docs/pricing · xem 25/11/2026"
-  - model: gemini-4-hydrogen
-    input: 1.50
-    output: 7.50
-    source: "(ví dụ) https://ai.google.dev/gemini-api/docs/pricing · xem 25/11/2026"
+prices:             # USD / 1 triệu token — giá chuẩn Claude API (không batch, không cache), prompt < 100K token. ≥2 mức model
+  - model: claude-haiku-5-5
+    input: 0.10
+    output: 0.50
+    source: "https://platform.claude.com/docs/en/about-claude/pricing · xem 28/11/2026 · model nhóm đang dùng (eval/run-1, run-2)"
+  - model: claude-sonnet-5-5
+    input: 2.00
+    output: 10.00
+    source: "https://platform.claude.com/docs/en/about-claude/pricing · xem 28/11/2026 · mức model đắt hơn để so sánh"
 
 usd_to_vnd:         # tuỳ chọn: điền thì bản tóm tắt in thêm tiền Việt
   rate:
