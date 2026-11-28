@@ -35,7 +35,7 @@ type State = {
   // tín hiệu học viên — đo thật trên trang
   lastActionAt: number; typingAt: number; draft: string; hidden: boolean;
   quote: string; pop: { x: number; y: number; text: string } | null; thinking: boolean;
-  pins: { id: string; ai: Who; text: string; doan: string; line: number; open: boolean }[];
+  pins: { id: string; ai: Who; text: string; doan: string; line: number; open: boolean }[]; digestOpen: boolean;
   lastXenAt: number; lastXenKieu: string; lastXenReplied: boolean; vuaSai: boolean;
   // bộ điều phối
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
@@ -64,7 +64,7 @@ export const useClass = create<State>(() => ({
   mode: 'moi', phien: newPhien(), showDirector: false, muted: false, speed: 1,
   phase: 'welcome', segIdx: 0, sentIdx: 0, hold: null, caption: null,
   messages: [], pending: null, replyDeadline: 0,
-  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [],
+  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [], digestOpen: false,
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },

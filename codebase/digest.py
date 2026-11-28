@@ -163,7 +163,7 @@ def run_digest(load_lessons, state_get, state_set, send, to, force=False, summar
         else:
             loi.append(r.get("loi") or ("chưa cấu hình gửi mail" if r.get("cach") == "none" else "gửi thất bại"))
     if gui:
-        state_set({"sent": sent[-MAX_SENT:], "last_run": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+        state_set(dict(state, sent=sent[-MAX_SENT:], last_run=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))  # giữ cài đặt
     out = {"moi": moi, "gui": gui, "bo_qua": bo_qua}
     if loi:
         out["loi"] = loi[0]
@@ -269,6 +269,39 @@ def digest_with_defaults(to, force=False):
     from mailer import send_summary
     g, s = default_state_io()
     return run_digest(discover_lessons, g, s, send_summary, to, force=force)
+
+
+def get_settings():
+    """Cài đặt tự động gửi: {"bat": bool, "to": email hoặc ""} (lưu cùng trạng thái digest)."""
+    g, _ = default_state_io()
+    st = (g() or {}).get("cai_dat") or {}
+    return {"bat": bool(st.get("bat", True)), "to": str(st.get("to") or "")}
+
+
+def save_settings(bat, to):
+    g, s = default_state_io()
+    st = g() or {}
+    st["cai_dat"] = {"bat": bool(bat), "to": str(to or "")[:200]}
+    s(st)
+    return st["cai_dat"]
+
+
+def digest_route(b):
+    """Dùng chung cho /api/digest_now (Vercel và máy): action settings_get / settings_save / gửi ngay. Trả (status, dict)."""
+    from mailer import valid_email
+    act = b.get("action") or "send"
+    if act == "settings_get":
+        return 200, get_settings()
+    if act == "settings_save":
+        to = (b.get("to") or "").strip()
+        if to and not valid_email(to):
+            return 400, {"loi": "email không hợp lệ"}
+        return 200, save_settings(b.get("bat", True), to)
+    cfg = get_settings()
+    to = (b.get("to") or "").strip() or cfg["to"] or os.environ.get("DIGEST_EMAIL", "")
+    if not valid_email(to):
+        return 400, {"loi": "chưa có email nhận (đặt DIGEST_EMAIL hoặc nhập email)"}
+    return 200, digest_with_defaults(to, force=bool(b.get("force")))
 
 
 # ---------- cron ----------

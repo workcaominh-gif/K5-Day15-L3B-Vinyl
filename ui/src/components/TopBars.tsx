@@ -1,4 +1,3 @@
-import { digestNow } from '../digest';
 import { useEffect, useRef, useState } from 'react';
 import { IconChartBar, IconDots, IconHelpCircle, IconMail, IconRefresh, IconTestPipe, IconUserPlus } from '@tabler/icons-react';
 import { CameraToggle } from './CameraToggle';
@@ -56,7 +55,7 @@ export function Header() {
               <input type="checkbox" checked={showDirector} onChange={(e) => useClass.setState({ showDirector: e.target.checked })} />
               Hiện bộ điều phối
             </label>
-            <button role="menuitem" onClick={act(async () => { const r: any = await digestNow({ force: true }).catch(() => null); alert(r?.gui?.length ? 'Đã gửi tóm tắt bài qua email.' : (r?.loi || 'Chưa gửi được (máy chủ chưa cấu hình gửi mail?).')); })}><IconMail size={16} /> Gửi tóm tắt bài qua email</button>
+            <button role="menuitem" onClick={act(() => useClass.setState({ digestOpen: true }))}><IconMail size={16} /> Tự động gửi tóm tắt</button>
             <button role="menuitem" onClick={act(() => useClass.setState({ guideOpen: true }))}><IconHelpCircle size={16} /> Hướng dẫn</button>
           </div>
         </div>

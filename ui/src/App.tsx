@@ -7,6 +7,7 @@ import { Guide, Results } from './components/Modals';
 import { Sandbox } from './components/Sandbox';
 import { Login } from './components/Login';
 import { Header } from './components/TopBars';
+import { DigestSettings } from './components/DigestSettings';
 
 export default function App() {
   const error = useClass((s) => s.error);
@@ -39,6 +40,7 @@ export default function App() {
       </main>
       <ExplorePanel />
       <QuotePop />
+      <DigestSettings />
       <Results />
       <Guide />
       <Sandbox />
