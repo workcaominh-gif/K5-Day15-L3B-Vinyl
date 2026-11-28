@@ -280,3 +280,14 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 .dots i { width: 6px; height: 6px; border-radius: 50%; background: #9aa5b1; animation: dotb 1.2s infinite ease-in-out; }
 .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes dotb { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+/* bong bóng của bạn học ngay trên slide */
+.pins { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: middle; position: relative; }
+.pin { position: relative; display: inline-flex; }
+.pin-dot { border: 0; background: none; padding: 0; cursor: pointer; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(15,23,42,.18); animation: pinIn .25s ease-out; }
+.pin-bubble { position: absolute; left: 30px; top: -6px; z-index: 30; width: 300px; background: #fff; color: #1f2933; border: 1px solid #e3e7ea; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.45; font-weight: 400; box-shadow: 0 8px 24px rgba(15,23,42,.14); animation: pinIn .2s ease-out; }
+.pin-bubble b { color: var(--teal, #0d9488); margin-right: 4px; }
+.pin-actions { display: flex; gap: 6px; margin-top: 8px; }
+.pin-actions button { border: 1px solid #e3e7ea; background: #f6f8f9; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.pin-actions button:first-child { background: var(--teal, #0d9488); color: #fff; border-color: transparent; }
+@keyframes pinIn { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: none; } }

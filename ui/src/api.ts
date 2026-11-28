@@ -65,7 +65,7 @@ export const api = {
   ask: (doan: string, cau_hoi: string, ctx?: AskCtx) => post<AskResult>('/api/ask', { doan, cau_hoi, ctx }),
   explore: (term: string, doan: string, history: { hoi: string; tra_loi: string }[] = []) =>
     post<ExplorePage & ExploreFollow>('/api/explore', { term, doan, history }),
-  live: (doan: string, ctx: AskCtx & { re_chuot?: string; hoat_dong?: string; camera?: string; cau_tiep?: string[]; da_giang?: string[]; da_noi?: { ai: string; text: string }[]; dong_slide?: string[] }) => post<{ dong?: { ai: string; loi: string }[] }>('/api/live', { doan, ctx }),
+  live: (doan: string, ctx: AskCtx & { re_chuot?: string; hoat_dong?: string; camera?: string; cau_tiep?: string[]; da_giang?: string[]; da_noi?: { ai: string; text: string }[]; dong_slide?: string[] }) => post<{ dong?: { ai: string; loi: string; so?: number | string | null }[] }>('/api/live', { doan, ctx }),
   look: (image: string, ctx: { tieu_de?: string; cau?: string }) => post<{ comments?: { ai: string; loi: string }[] }>('/api/look', { image, ctx }),
   log: (phien: string, events: unknown[]) => post<{ ok: boolean }>('/api/log', { phien, events }),
   results: () => call<any>('/api/results'),

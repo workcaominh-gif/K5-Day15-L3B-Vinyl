@@ -353,9 +353,9 @@ def live_comments(ctx: dict) -> list:
         if not nudge:
             slide = [t for t in (ctx.get("dong_slide") or []) if isinstance(t, str)][:8]
             cands = slide or ([str(ctx.get("cau") or "")] + [t for t in (ctx.get("cau_tiep") or [])[:1] if isinstance(t, str)])
-            for line in cands:
+            for i, line in enumerate(cands, 1):  # "so" = vị trí dòng trên slide (1 = dòng đầu) để giao diện gắn bong bóng
                 if line.strip() and _line_terms(line):
-                    targets[len(targets) + 1] = line.strip()
+                    targets[i] = line.strip()
             if not targets:
                 return []  # dòng đang giảng không có khái niệm nào để giải thích → các bạn im
             data["dong_can_giai_thich"] = [{"so": k, "noi_dung": _clip(v, 300)} for k, v in targets.items()]
@@ -400,7 +400,7 @@ def live_comments(ctx: dict) -> list:
                         continue  # phải giải thích đúng một dòng slide (nhắc thuật ngữ của chính dòng đó), mỗi dòng một lời
                 seen.add(key)
                 order.append(key)
-            out.append({"ai": x["ai"], "loi": loi})
+            out.append({"ai": x["ai"], "loi": loi, "so": x.get("so") if not nudge else None})
             chat.append(loi)  # các dòng trong cùng đợt cũng không được lặp nhau
         if order and not nudge:  # đúng thứ tự dòng slide, so sánh ở cuối
             rank = {k: (k if k != "so_sanh" else 99) for k in order}

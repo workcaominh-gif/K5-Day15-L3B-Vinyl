@@ -4,7 +4,7 @@ import {
   IconPlayerTrackPrevFilled, IconVolume, IconVolumeOff,
 } from '@tabler/icons-react';
 import {
-  afterCheck, NAMES, nextSeg, pause, play, prevSeg, send, sentences, skipCheck, submitCheck, useClass,
+  afterCheck, NAMES, togglePin, nextSeg, pause, play, prevSeg, send, sentences, skipCheck, submitCheck, useClass,
 } from '../classroom';
 import { hasVietnameseVoice } from '../tts';
 import { Avatar, Robot } from './Avatar';
@@ -63,6 +63,31 @@ function Words({ text }: { text: string }) {
   );
 }
 
+/** Avatar nhỏ cạnh dòng slide; bấm để mở lại lời giải thích; "Hỏi tiếp" trích lời đó vào ô chat. */
+function Pins({ line }: { line: number }) {
+  const segCode = useClass((s) => s.lesson?.segments[s.segIdx]?.code);
+  const pins = useClass((s) => s.pins).filter((p) => p.doan === segCode && p.line === line);
+  if (!pins.length) return null;
+  return (
+    <span className="pins">
+      {pins.map((p) => (
+        <span key={p.id} className="pin">
+          <button className="pin-dot" title={NAMES[p.ai]} onClick={(e) => { e.stopPropagation(); togglePin(p.id); }}><Avatar who={p.ai} size={22} /></button>
+          {p.open && (
+            <span className="pin-bubble" onClick={(e) => e.stopPropagation()}>
+              <b>{NAMES[p.ai]}</b> {p.text}
+              <span className="pin-actions">
+                <button onClick={() => { useClass.setState({ quote: p.text }); togglePin(p.id); setTimeout(() => (document.querySelector('.composer input') as HTMLInputElement | null)?.focus(), 0); }}>Hỏi tiếp</button>
+                <button onClick={() => togglePin(p.id)}>Đóng</button>
+              </span>
+            </span>
+          )}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function Lecture() {
   const lesson = useClass((s) => s.lesson);
   const segIdx = useClass((s) => s.segIdx);
@@ -107,10 +132,10 @@ export function Lecture() {
 
         {phase !== 'welcome' && phase !== 'done' && (
           <div className="slide">
-            <h2><Words text={s.tieu_de} /></h2>
+            <h2><Words text={s.tieu_de} /><Pins line={0} /></h2>
             <ul className="sents">
               {sents.slice(1).map((t, i) => (
-                <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}><Words text={t} /></li>
+                <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}><Words text={t} /><Pins line={i + 1} /></li>
               ))}
             </ul>
             {hold === 'xen' && <div className="hold-tag">Trợ giảng dừng đọc để nghe bạn học</div>}

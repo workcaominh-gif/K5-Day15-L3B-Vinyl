@@ -35,6 +35,7 @@ type State = {
   // tín hiệu học viên — đo thật trên trang
   lastActionAt: number; typingAt: number; draft: string; hidden: boolean;
   quote: string; pop: { x: number; y: number; text: string } | null; thinking: boolean;
+  pins: { id: string; ai: Who; text: string; doan: string; line: number; open: boolean }[];
   lastXenAt: number; lastXenKieu: string; lastXenReplied: boolean; vuaSai: boolean;
   // bộ điều phối
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
@@ -63,7 +64,7 @@ export const useClass = create<State>(() => ({
   mode: 'moi', phien: newPhien(), showDirector: false, muted: false, speed: 1,
   phase: 'welcome', segIdx: 0, sentIdx: 0, hold: null, caption: null,
   messages: [], pending: null, replyDeadline: 0,
-  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false,
+  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [],
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
@@ -498,7 +499,7 @@ let lastLiveAt = 0, lastModelAt = 0, liveBusy = false, lastLiveAi = '';
 let slideKey = '', slideDone = '', ladderAsked = false;
 /** Chế độ Mới: chỉ cho bạn học hỏi khi khung chat đã giải thích xong mọi dòng của slide hiện tại (học viên đủ thông tin để trả lời). */
 export const slideExplained = () => S().mode !== 'moi' || slideDone === S().phien + ':' + S().segIdx;
-let liveQ: { ai: Who; loi: string; idx?: number }[] = [];
+let liveQ: { ai: Who; loi: string; idx?: number; so?: number }[] = [];
 let lastLiveSent = -1;
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
@@ -509,6 +510,14 @@ function liveOk(gap = curGap) {
   const st = S();
   return st.mode === 'moi' && !st.pending && st.hold !== 'xen' && st.phase !== 'welcome' && st.phase !== 'done' && Date.now() - lastLiveAt >= gap;
 }
+/** Bong bóng trên slide cạnh dòng được giải thích (line: 1 = dòng đầu, 0 = tiêu đề / so sánh): mở ~6 s rồi thu lại thành avatar. */
+function pinOnSlide(ai: Who, text: string, line: number) {
+  const doan = seg()?.code ?? '', id = uid();
+  set((s) => ({ pins: [...s.pins.map((p) => ({ ...p, open: false })), { id, ai, text, doan, line, open: true }] }));
+  window.setTimeout(() => set((s) => ({ pins: s.pins.map((p) => (p.id === id ? { ...p, open: false } : p)) })), 6000);
+}
+export const togglePin = (id: string) => set((s) => ({ pins: s.pins.map((p) => ({ ...p, open: p.id === id ? !p.open : false })) }));
+
 function liveSay(ai: Who, loi: string, nguon: string) {
   lastLiveAt = Date.now(); lastLiveAi = ai; curGap = dripGap();
   logEv('live', { nguon, ai });
@@ -610,7 +619,7 @@ async function liveModel() {
     const lines = (r.dong || []).filter((x) => LIVE_ALL.includes(x.ai as Who) && x.loi).slice(0, 5);
     // bỏ kết quả cũ nếu phiên đổi, hoặc đã rời giai đoạn lúc gọi / học viên đã nộp bài
     if (S().phien === st.phien && S().phase === ph && (!nud || nudging()) && lines.length) {
-      liveQ = (nud ? [] : liveQ).concat(lines.map((x) => ({ ai: x.ai as Who, loi: x.loi, idx: nud ? undefined : sent0 }))).slice(-8);
+      liveQ = (nud ? [] : liveQ).concat(lines.map((x) => ({ ai: x.ai as Who, loi: x.loi, idx: nud ? undefined : sent0, so: typeof x.so === 'number' ? x.so : x.so === 'so_sanh' ? 0 : undefined }))).slice(-8);
       logEv('live_lo', { n: lines.length, nhac: nud });
     }
   } catch { /* không có bình luận mô hình thì vẫn còn mẫu */ }
@@ -657,7 +666,7 @@ export function liveTick() {
 
   // Đang giảng: mỗi slide gọi mô hình MỘT lần → các bạn giải thích lần lượt từng dòng slide theo thứ tự, rồi một bạn so sánh.
   if (st.phase === 'playing' && slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); return; }
-  if (liveQ.length && liveOk(10000)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'giai_thich_slide'); return; }
+  if (liveQ.length && liveOk(10000)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'giai_thich_slide'); if (x.so !== undefined) pinOnSlide(x.ai, x.loi, x.so); return; }
   if (!liveQ.length && !liveBusy && slideKey === key) slideDone = key;
 }
 
