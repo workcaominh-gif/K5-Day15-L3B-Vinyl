@@ -231,3 +231,7 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 .so-sec ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.45; }
 .so-who { font-weight: 600; }
 .so-q { color: var(--muted, #667); font-size: 12.5px; }
+
+/* bấm chữ trên slide để hỏi */
+.ask-word { cursor: help; border-radius: 3px; transition: background .12s; }
+.ask-word:hover { background: rgba(13, 148, 136, .14); text-decoration: underline dotted; text-underline-offset: 3px; }

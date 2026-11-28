@@ -294,7 +294,7 @@ export async function tick() {
 }
 
 // ---------- học viên gửi tin trong khung Trao đổi ----------
-export async function send(text: string) {
+export async function send(text: string, opts: { hoiTu?: boolean } = {}) {
   text = text.trim();
   if (!text) return;
   const st = S();
@@ -303,7 +303,7 @@ export async function send(text: string) {
   const p = st.pending;
   logEv('nhan', { do_dai: text.split(/\s+/).length, tra_loi_xen: p?.id ?? null, noi_dung: text.slice(0, 300) });
 
-  if (p) {
+  if (p && !opts.hoiTu) { // bấm chữ để hỏi không tính là trả lời bạn học
     clearTimeout(replyTimer);
     logEv('dap_xen', { xen_id: p.id, kieu: p.kieu });
     saveHoSo((h) => { h.xen_dap += 1; });
@@ -330,7 +330,7 @@ export async function send(text: string) {
   }
 
   const mentioned = st.mode === 'moi' && MENTION_UI.test(norm(text));
-  if (st.mode === 'moi' && st.phase === 'playing' && !mentioned) {
+  if (st.mode === 'moi' && st.phase === 'playing' && !mentioned && !opts.hoiTu) { // bấm chữ trên slide → hỏi thẳng trợ giảng
     const d = await askDirector(text);
     if (d?.xen && !S().pending && !S().hold) { await interject(d as never); return; }
     if (d?.cach === 'chan' && /ngoài phạm vi/.test(d.ly_do)) {

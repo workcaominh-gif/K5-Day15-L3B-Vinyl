@@ -4,10 +4,31 @@ import {
   IconPlayerTrackPrevFilled, IconVolume, IconVolumeOff,
 } from '@tabler/icons-react';
 import {
-  afterCheck, NAMES, nextSeg, pause, play, prevSeg, sentences, skipCheck, submitCheck, useClass,
+  afterCheck, NAMES, nextSeg, pause, play, prevSeg, send, sentences, skipCheck, submitCheck, useClass,
 } from '../classroom';
 import { hasVietnameseVoice } from '../tts';
 import { Avatar, Robot } from './Avatar';
+
+/** Chữ trên slide: bấm một từ (hoặc bôi đen một cụm) để hỏi trợ giảng "… là gì?". */
+const askTerm = (w: string) => {
+  const t = w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
+  if (t.length >= 2) void send(`"${t}" là gì?`, { hoiTu: true });
+};
+function onSlideMouseUp() {
+  const sel = window.getSelection();
+  const t = sel?.toString().trim() ?? '';
+  if (t.length >= 2 && /\s/.test(t) && t.length <= 60) { sel?.removeAllRanges(); askTerm(t); }
+}
+function Words({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) || !w ? w : (
+        <span key={i} className="ask-word" title="Bấm để hỏi từ này là gì"
+          onClick={() => { if (!(window.getSelection()?.toString().trim())) askTerm(w); }}>{w}</span>
+      )))}
+    </>
+  );
+}
 
 const LOAI: Record<string, string> = { passive: 'nghe', active: 'làm', constructive: 'tự kiến tạo' };
 
@@ -61,10 +82,10 @@ export function Lecture() {
               <span className="chip">Đoạn {segIdx === 0 ? 'mở bài' : segIdx + '/' + (total - 1)}</span>
               <span className="chip ghost">Học viên {LOAI[s.loai_doan] ?? s.loai_doan}</span>
             </div>
-            <h2>{s.tieu_de}</h2>
-            <ul className="sents">
+            <h2 onMouseUp={onSlideMouseUp}><Words text={s.tieu_de} /></h2>
+            <ul className="sents" onMouseUp={onSlideMouseUp}>
               {sents.slice(1).map((t, i) => (
-                <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}>{t}</li>
+                <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}><Words text={t} /></li>
               ))}
             </ul>
             <div className="slide-robot"><Robot size={86} mood={caption?.who === 'tro_giang' ? 'talk' : hold ? 'think' : 'smile'} /></div>
