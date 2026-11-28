@@ -41,7 +41,7 @@ Data BTC cấp đã dùng: `data/preclass/` (events, class_events, chat, answers
 
 ```mermaid
 flowchart LR
-  UI["Giao diện lớp học<br/>(ui/, gọi video 2D)"] -->|"trạng thái 1 học viên:<br/>đoạn, vừa sai, im lặng, nhìn màn hình,<br/>rời tab, đang gõ, lần xen trước"| S[read_state]
+  UI["Giao diện lớp học<br/>(ui/, trang Preclass Online bản thử)"] -->|"trạng thái 1 học viên:<br/>đoạn, vừa sai, im lặng, nhìn màn hình,<br/>rời tab, đang gõ, lần xen trước"| S[read_state]
   S --> G[get_segment<br/>data/day06_segments.json]
   G --> C{"Chặn bằng code<br/>rời tab? đang gõ? xen < 60s?<br/>đoạn lạ? tin nhắn tấn công?"}
   C -->|có| N["Không xen<br/>(cach=chan)"]
@@ -109,10 +109,10 @@ flowchart LR
 - Kết quả: lượt 1 **20/24** (`run-1@20261128-090232`: quyết định đúng 16/20 = 80% câu thuong + kho) · lượt 2 **24/24** (`run-2@20261128-092746`: 20/20). Prompt lượt 2 được sửa sau khi xem lỗi trên chính bộ câu thử này, nên 100% chưa chứng minh đúng với tình huống mới. Phần buổi dùng thử ≥ 5 học viên **chưa đo**, nên **chưa kết luận đạt toàn bộ chuẩn**.
 
 ## §8. Chi phí khi dùng thật *(guide 4.2)*
-- Persona + giá: `cost/personas.yaml` · lượt mô phỏng: `cost/simulate-__.csv` (__ phiên)
-- Chi phí / task thành công: __ (model __) · __ (model __)
-- Chi phí / tháng ở quy mô thật: thấp __ · cơ sở __ · cao __ → chi tiết `cost/cost-estimate.md`
-- So với impact / người / tháng (§2): đáng làm không, vì sao:
+- Persona + giá: `cost/personas.yaml` · lượt mô phỏng: `cost/simulate-2.csv` (100 phiên, run `simulate-2@20261128-103459`, tỉ lệ đạt lấy từ `eval/run-2.csv`)
+- Chi phí / task thành công: **$0.0038** (model claude-haiku-5-5) · **$0.0758** (model claude-sonnet-5-5)
+- Chi phí / tháng ở quy mô thật (Haiku): thấp $2.97 (102 người) · cơ sở $12.69 (436 người) · cao $20.98 (721 người) → chi tiết `cost/cost-estimate.md`
+- So với impact / người / tháng (§2): $0.0291 / học viên / tháng để xử lý khoảng 41 lượt xen đang bị phớt lờ — chi phí không phải rào cản; điều chưa biết là hiệu quả học (chuẩn đạt §7, buổi dùng thử).
 
 ## §9. Rủi ro & an toàn
 - Dữ liệu: đã ẩn danh gì, không thu gì, không đưa gì vào model gói miễn phí:

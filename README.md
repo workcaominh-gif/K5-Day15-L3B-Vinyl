@@ -74,6 +74,8 @@ Bản thử cải tiến trang **Preclass Online**: giữ bố cục trang (bài
 python ui/server.py        →  mở http://localhost:8790   (cần .env có model thật; xem docs/connect-model.md)
 ```
 
+**Bản trên mạng (cho buổi dùng thử):** https://vinyl-preclass-ban-thu.vercel.app — cần mật khẩu buổi thử (hỏi đội trưởng; đặt ở biến `APP_PASSWORD` trên Vercel). Hàm Vercel: `api/*.py` gọi đúng `codebase/agent.py`, `api/log.js` / `api/results.js` lưu log vào Vercel Blob (không lưu nội dung tin nhắn). Video demo dự phòng (có thuyết minh): https://youtu.be/4PwmJ2COBHQ
+
 - Thanh **Bản thử**: chọn bộ điều phối **A · Mới** (theo từng học viên) hoặc **B · Cũ** (mô phỏng trang hiện tại: chung cả lớp, xen giữa đoạn, có tóm tắt). Mỗi học viên = một **Phiên mới**.
 - Trang đo trạng thái thật của học viên (im lặng, rời tab, đang gõ, vừa sai) → `POST /api/decide` → bạn học An / Bình / Chi xen (hỏi kiểm tra · nói sai để bạn sửa · kéo chú ý). Mỗi lúc một giọng: trợ giảng dừng đọc khi bạn học nói.
 - Cuối mỗi đoạn: câu kiểm tra (không tính điểm), chấm bằng `codebase/classroom.py` `check_answer()`; trả lời đúng mà quá ngắn → hỏi thêm "vì sao".

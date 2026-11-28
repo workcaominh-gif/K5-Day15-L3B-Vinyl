@@ -76,7 +76,7 @@ ul.pts li { margin-bottom: 8px; }
   <h1>Học viên pre-class <em>phớt lờ</em> bạn học AI: chỉ 1,1% lời xen được đáp</h1>
   <div class="grid g4">
     <div class="card navy"><div class="big">1,1%</div><div class="lbl">lời bạn học AI được học viên đáp</div><div class="sub">89 / 8.000 cặp (học viên, lượt xen) · chỉ 31 / 276 học viên từng đáp</div></div>
-    <div class="card"><div class="big">0 / 2.670</div><div class="lbl">lời <b>tóm tắt</b> của bạn ghi chép được đáp</div><div class="sub">một phần ba số lời xen không ai đáp</div></div>
+    <div class="card"><div class="big" style="font-size:52px">0 / 2.670</div><div class="lbl">lời <b>tóm tắt</b> của bạn ghi chép được đáp</div><div class="sub">một phần ba số lời xen không ai đáp</div></div>
     <div class="card"><div class="big">761</div><div class="lbl">đoạn bài quyết định <b>chung cả lớp</b></div><div class="sub">không có cột học viên · đoạn thụ động 367/369 không xen, còn lại 383/392 đều xen</div></div>
     <div class="card"><div class="big">56%</div><div class="lbl">câu ôn tập Ngày 6 đúng ngay lần đầu</div><div class="sub">98% học viên từng rời tab giữa video · 26% lượt mở video xem tới cuối</div></div>
   </div>
@@ -147,7 +147,7 @@ ul.pts li { margin-bottom: 8px; }
       <div class="card cream" style="margin-top:22px"><b style="font-size:20px">So sánh trong cùng trang</b><div class="sub" style="font-size:18px">Nút <b>A · Mới</b> (theo từng học viên) ↔ <b>B · Cũ</b> (chung cả lớp, xen giữa đoạn, có tóm tắt, bài giảng không dừng). Mỗi phiên ghi log → bảng "Kết quả buổi thử".</div></div>
     </div>
   </div>
-  <div class="src">Chạy: <code>python ui/server.py</code> → localhost:8790 · mất mạng → video dự phòng · câu thử: <code>eval/benchmark.csv</code></div>
+  <div class="src">Bản trên mạng: <b>vinyl-preclass-ban-thu.vercel.app</b> (cần mật khẩu) · trên máy: <code>python ui/server.py</code> · mất mạng → video dự phòng <b>youtu.be/4PwmJ2COBHQ</b> · câu thử: <code>eval/benchmark.csv</code></div>
 </section>
 
 <!-- 5 · đánh giá -->
@@ -177,9 +177,19 @@ ul.pts li { margin-bottom: 8px; }
 <!-- 6 · chi phí -->
 <section class="s">
   <div class="top"><span><b>6 · Chi phí khi dùng thật</b></span><span>Vinyl · A4</span></div>
-  <h1>{{COST_H1}}</h1>
-  {{COST_BODY}}
-  <div class="src">Nguồn: <code>cost/personas.yaml</code> · <code>{{COST_SRC}}</code> · <code>cost/cost-estimate.md</code> · giá platform.claude.com/docs/en/about-claude/pricing (xem 28/11/2026)</div>
+  <h1>Chi phí model <em>$0.0038 / task thành công</em> — $12.69 / tháng cho 436 học viên</h1>
+  <div class="grid g3" style="margin-bottom:26px">
+    <div class="card navy"><div class="big">$0.0038</div><div class="lbl">chi phí / task thành công (claude-haiku-5-5)</div><div class="sub">1 task = 1 học viên học 1 bài · tỉ lệ đạt lượt 2</div></div>
+    <div class="card"><div class="big">$0.0291</div><div class="lbl">chi phí / học viên / tháng (cơ sở)</div><div class="sub">so với ~41 lượt xen đang bị phớt lờ / học viên / tháng</div></div>
+    <div class="card"><div class="big">$0.0758</div><div class="lbl">nếu dùng claude-sonnet-5-5</div><div class="sub">đắt hơn ~20 lần mà không cần: Haiku đã đạt bộ câu thử</div></div>
+  </div>
+  <table>
+    <tr><th>Model</th><th>/ phiên</th><th>/ task thành công</th><th>/ tháng · thấp (102)</th><th>/ tháng · cơ sở (436)</th><th>/ tháng · cao (721)</th></tr>
+    <tr class="pick"><td>claude-haiku-5-5</td><td>$0.0038</td><td>$0.0038</td><td>$2.97</td><td>$12.69</td><td>$20.98</td></tr>
+    <tr><td>claude-sonnet-5-5</td><td>$0.0758</td><td>$0.0758</td><td>$59.36</td><td>$253.75</td><td>$419.62</td></tr>
+  </table>
+  <div class="sub" style="font-size:17px;margin-top:16px">Mô phỏng 100 phiên thật qua bộ điều phối (run <code>simulate-2@20261128-103459</code>), 3 persona theo đường rơi số học viên mở bài (415 → 102 → 25). Tỉ lệ đạt lượt 2 = 100% là lạc quan; theo lượt 1 (83%) chi phí / task cao hơn ~1,2 lần.</div>
+  <div class="src">Nguồn: <code>cost/personas.yaml</code> · <code>cost/simulate-2-summary.md</code> · <code>cost/cost-estimate.md</code> · giá platform.claude.com/docs/en/about-claude/pricing (xem 28/11/2026)</div>
 </section>
 
 <!-- 7 · kết luận -->
@@ -190,7 +200,7 @@ ul.pts li { margin-bottom: 8px; }
     <ul class="pts" style="font-size:25px">
       <li><b>Pain có thật, đo được:</b> 1,1% lời xen được đáp; tóm tắt 0 / 2.670 (trang 1).</li>
       <li><b>Quyết định đúng trên bộ câu thử:</b> 20/24 → 24/24, an toàn 4/4 (trang 5).</li>
-      <li><b>Rẻ:</b> {{COST_CONCL}} (trang 6).</li>
+      <li><b>Rẻ:</b> $0.0038 / task thành công, $12.69 / tháng cho 436 học viên với Haiku (trang 6).</li>
       <li><b>Chưa biết điều quan trọng nhất:</b> học viên thật có đáp nhiều hơn và hiểu bài hơn không — chỉ số học chưa đo, nên chưa thể nói "go".</li>
     </ul>
   </div>
