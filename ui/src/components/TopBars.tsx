@@ -40,6 +40,7 @@ export function Header() {
             <button key={m} className={m === mode ? 'on' : ''} aria-pressed={m === mode} onClick={() => pick(m)}>{MODE_TEXT[m]}</button>
           ))}
         </div>
+        <div className="hdr-cam"><CameraToggle /></div>  {/* camera ở ngoài menu: đóng menu không làm mất camera */}
         <div className="menu-wrap" ref={wrap}>
           <button className="icon-btn" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><IconDots size={20} /></button>
           {/* luôn được gắn vào cây để camera không bị tắt khi đóng menu; chỉ ẩn bằng CSS */}
@@ -50,7 +51,6 @@ export function Header() {
             <button role="menuitem" onClick={act(() => newSession(mode))}><IconRefresh size={16} /> Phiên mới</button>
             <button role="menuitem" onClick={act(() => { if (confirm('Xoá lịch sử học viên trong trình duyệt này (dùng khi đổi sang học viên khác)?')) { resetHoSo(); newSession(mode); } })}><IconUserPlus size={16} /> Học viên mới</button>
             <hr />
-            <div className="menu-cam"><CameraToggle /></div>
             <label className="menu-chk">
               <input type="checkbox" checked={showDirector} onChange={(e) => useClass.setState({ showDirector: e.target.checked })} />
               Hiện bộ điều phối

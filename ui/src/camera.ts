@@ -1,21 +1,25 @@
 // Camera opt-in: theo dõi nét mặt/ánh mắt ngay trong trình duyệt (MediaPipe). Không lưu, không gửi hình trừ khi snapshot() được gọi.
 // Không tính tuổi, giới tính, danh tính hay độ hấp dẫn.
-import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision'
+import { FaceLandmarker, FilesetResolver, GestureRecognizer } from '@mediapipe/tasks-vision'
 
 export type Gaze = 'man_hinh' | 'trai' | 'phai' | 'len' | 'xuong'
 export type CamEvent = {
-  type: 'present' | 'absent' | 'look_away' | 'look_back' | 'smile' | 'yawn' | 'frown' | 'eyes_closed' | 'head_tilt'
+  type: 'present' | 'absent' | 'look_away' | 'look_back' | 'smile' | 'yawn' | 'frown' | 'eyes_closed' | 'head_tilt' | 'raise_hand' | 'thumbs_up'
   detail?: string
 }
-export type CamState = { on: boolean; present: boolean; gaze: Gaze; smiling: boolean; yawning: boolean; frowning: boolean; eyesClosed: boolean }
+export type CamState = { on: boolean; present: boolean; gaze: Gaze; smiling: boolean; yawning: boolean; frowning: boolean; eyesClosed: boolean; hand?: string }
 
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3/wasm'
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
-const FRAME_MS = 125 // ~8 fps
+const GESTURE_MODEL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task'
+const FRAME_MS = 125 // ~8 fps (mặt và tay xen kẽ → mỗi loại ~4 fps khi có model tay)
 const HOLD_MS = 1200 // trạng thái phải giữ ngần này mới bắn sự kiện
 const MIN_GAP_MS = 8000 // cùng loại sự kiện cách nhau tối thiểu
 
 let landmarker: FaceLandmarker | null = null
+let gesturer: GestureRecognizer | null = null
+let frameN = 0
+let handUntil = 0
 let stream: MediaStream | null = null
 let vid: HTMLVideoElement | null = null
 let raf = 0
@@ -32,10 +36,11 @@ export function onCameraEvent(cb: (e: CamEvent) => void): () => void {
   listeners.add(cb)
   return () => { listeners.delete(cb) }
 }
-export function cameraState(): CamState { return { ...state } }
+export function cameraState(): CamState { return { ...state, hand: performance.now() < handUntil ? state.hand : undefined } }
 
+const GAP: Record<string, number> = { raise_hand: 6000, thumbs_up: 5000 }
 function emit(e: CamEvent, now: number) {
-  if (now - (lastFire[e.type] ?? -1e9) < MIN_GAP_MS) return
+  if (now - (lastFire[e.type] ?? -1e9) < (GAP[e.type] ?? MIN_GAP_MS)) return
   lastFire[e.type] = now
   listeners.forEach((cb) => { try { cb(e) } catch { /* bỏ qua lỗi của người nghe */ } })
 }
@@ -54,7 +59,22 @@ function bs(cats: { categoryName: string; score: number }[]) {
   return (k: string) => m[k] ?? 0
 }
 
+// cử chỉ tay (~4 fps, xen kẽ với khuôn mặt): giơ tay = bàn tay mở/ngón trỏ lên, cổ tay ở nửa trên khung ≥ 0,8 s; ngón cái = Thumb_Up ≥ 0,6 s
+function stepHand(now: number) {
+  if (!gesturer || !vid || vid.readyState < 2) return
+  const r = gesturer.recognizeForVideo(vid, now)
+  const g = r.gestures?.[0]?.[0]
+  const name = g && g.score > 0.6 ? g.categoryName : ''
+  const wristY = r.landmarks?.[0]?.[0]?.y ?? 1
+  const raised = (name === 'Open_Palm' || name === 'Pointing_Up') && wristY < 0.45
+  state.hand = raised ? 'raise' : name === 'Thumb_Up' ? 'thumb' : undefined
+  if (state.hand) handUntil = now + 1500
+  if (held('hand_raise', raised, now, 800)) emit({ type: 'raise_hand' }, now)
+  if (held('hand_thumb', name === 'Thumb_Up', now, 600)) emit({ type: 'thumbs_up' }, now)
+}
+
 function step(now: number) {
+  if (gesturer && ++frameN % 2 === 0) { stepHand(now); return }
   if (!landmarker || !vid || vid.readyState < 2) return
   const res = landmarker.detectForVideo(vid, now)
   const lm = res.faceLandmarks?.[0]
@@ -135,6 +155,12 @@ export async function startCamera(video: HTMLVideoElement): Promise<void> {
       numFaces: 1,
     })
   }
+  if (!gesturer) {
+    try {
+      const fs2 = await FilesetResolver.forVisionTasks(WASM)
+      gesturer = await GestureRecognizer.createFromOptions(fs2, { baseOptions: { modelAssetPath: GESTURE_MODEL }, runningMode: 'VIDEO', numHands: 1 })
+    } catch { gesturer = null /* không tải được model tay: các sự kiện mặt vẫn chạy */ }
+  }
   baseYaw = basePitch = baseN = 0
   for (const k in since) delete since[k]
   state.on = true
@@ -148,7 +174,7 @@ export function stopCamera() {
   stream = null
   if (vid) vid.srcObject = null
   vid = null
-  Object.assign(state, { on: false, present: false, gaze: 'man_hinh', smiling: false, yawning: false, frowning: false, eyesClosed: false })
+  Object.assign(state, { on: false, present: false, gaze: 'man_hinh', smiling: false, yawning: false, frowning: false, eyesClosed: false, hand: undefined })
 }
 
 /** Ảnh JPEG nhỏ (data URL, chất lượng 0.6) của khung hiện tại, hoặc null nếu camera tắt. Gọi chỉ khi người học đã đồng ý chia sẻ phòng. */

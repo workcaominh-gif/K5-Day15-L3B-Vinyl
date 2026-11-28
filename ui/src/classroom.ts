@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { api, getToken, type AskCtx, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type RefImage, type RefLink, type Segment } from './api';
 import { cameraState, onCameraEvent, snapshot, type CamEvent } from './camera';
 import { roomSharingEnabled } from './components/CameraToggle';
+import { listen } from './voiceInput';
 import { speak, stopSpeaking, type Who, prefetchTTS } from './tts';
 
 export type Mode = 'moi' | 'cu';
@@ -583,6 +584,65 @@ export function liveEvent(kind: keyof typeof LIVE_T, p = '') { sayTemplate(kind,
 // sự kiện camera → phản ứng tức thì (camera.ts đã giới hạn tần suất; đây giới hạn thêm theo nhịp chung)
 const CAM_KIND: Record<string, string> = { present: 'present', look_away: 'look_away', smile: 'smile', yawn: 'yawn', frown: 'frown', eyes_closed: 'eyes_closed', absent: 'absent', look_back: 'look_back' };
 onCameraEvent((e: CamEvent) => { const k = CAM_KIND[e.type]; if (k) sayTemplate(k, '', LIVE_GAP_MS); });
+
+// ---------- giơ tay để hỏi / giơ ngón cái khi đã hiểu (camera, cục bộ) ----------
+let handBusy = false;
+async function raiseHandFlow() {
+  const st = S();
+  if (handBusy || st.phase === 'welcome' || st.phase === 'done' || st.thinking) return;
+  if (st.draft.trim() && Date.now() - st.typingAt < 4000) return;
+  handBusy = true;
+  logEv('gio_tay', { phase: st.phase, co_xen: !!st.pending });
+  const ownHold = st.phase === 'playing' && !st.hold;
+  if (ownHold) { stopLecture(); set({ hold: 'xen' }); } else voiceCtl?.abort();
+  const finish = () => { handBusy = false; if (ownHold && S().hold === 'xen' && !S().pending) releaseHold(); };
+  try {
+    const invite = 'Mời bạn, bạn muốn hỏi gì?';
+    addMsg('tro_giang', invite);
+    await say('tro_giang', invite);
+    let got = '', done = false, stop = () => {};
+    const text = await new Promise<string>((resolve) => {
+      const to = window.setTimeout(() => { if (!got) { stop(); resolve(''); } }, 8000);
+      stop = listen((t, fin) => { got = t; noteTyping(t); if (fin) { clearTimeout(to); done = true; resolve(t); } },
+        () => { clearTimeout(to); if (!done) resolve(got); });
+    });
+    set({ draft: '' });
+    if (!text.trim()) {
+      const t = 'Không sao, khi nào cần cứ giơ tay nhé.';
+      addMsg('tro_giang', t); await say('tro_giang', t);
+    } else if (S().pending) await send(text);
+    else await send(text, { hoiTu: true });
+  } catch { /* bỏ qua */ }
+  finish();
+}
+async function thumbsUpFlow() {
+  const st = S();
+  if (st.phase === 'welcome' || st.phase === 'done' || handBusy) return;
+  logEv('hieu_roi', { phase: st.phase, co_xen: !!st.pending });
+  const p = st.pending;
+  if (p) {
+    if (p.kieu === 'tra_loi_sai_de_sua') { await skipReply(); return; } // đừng gật đầu theo ý sai
+    clearTimeout(replyTimer);
+    set({ pending: null, lastXenReplied: true });
+    const t = 'Tuyệt, bạn hiểu rồi thì mình đi tiếp nhé!';
+    addMsg('tro_giang', t); await say('tro_giang', t);
+    if (S().hold) releaseHold();
+    return;
+  }
+  if (st.phase === 'check' && st.check.lan !== 'xong') {
+    const t = 'Bạn hiểu rồi thì thử trả lời câu này bằng lời của mình nhé!';
+    addMsg('tro_giang', t); await say('tro_giang', t);
+    return;
+  }
+  const title = seg()?.tieu_de ?? 'đoạn này';
+  addMsg('an', 'Bạn ra dấu hiểu rồi 👍 — mình ghi vào Sổ hiểu bài nhé.', { kieu: 'phan_ung' });
+  addMsg('hoc_vien', `Đã hiểu: ${title} 👍`, { so: true });
+}
+onCameraEvent((e: CamEvent) => {
+  if (e.type === 'raise_hand') void raiseHandFlow();
+  else if (e.type === 'thumbs_up') void thumbsUpFlow();
+});
+
 function cameraSummary() {
   const c = cameraState();
   if (!c.on) return '';
@@ -676,7 +736,7 @@ export function liveTick() {
     if (nudgeKey !== nk) { nudgeKey = nk; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; ladderAsked = false; }
     if (!liveBusy && !ladderAsked) { ladderAsked = true; void liveModel(); } // thang gợi ý: gọi MỘT lần cho mỗi câu hỏi, không gọi lặp
     const typing = !!st.draft.trim() && now - st.typingAt < 4000;
-    const gap = nudgeN === 0 ? 5000 : nudgeN < 6 ? 12000 + Math.random() * 3000 : 30000; // im 5 s thì bắt đầu nhắc
+    const gap = nudgeN === 0 ? 2000 : nudgeN < 6 ? 12000 + Math.random() * 3000 : 30000; // im 2 s thì bắt đầu nhắc
     if (!typing && now - Math.max(lastNudgeAt, st.lastActionAt) >= gap && liveOk(LIVE_GAP_MS)) {
       lastNudgeAt = now; nudgeN++;
       if (liveQ.length) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'nhac_mo_hinh'); }

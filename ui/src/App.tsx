@@ -9,6 +9,7 @@ import { Login } from './components/Login';
 import { Header } from './components/TopBars';
 import { DigestSettings } from './components/DigestSettings';
 import { PetBuddy } from './components/PetBuddy';
+import { FocusPlant } from './components/FocusPlant';
 
 export default function App() {
   const error = useClass((s) => s.error);
@@ -43,6 +44,7 @@ export default function App() {
       <QuotePop />
       <DigestSettings />
       <PetBuddy />
+      <FocusPlant />
       <Results />
       <Guide />
       <Sandbox />

@@ -22,6 +22,15 @@ export function PetBuddy() {
     return () => clearTimeout(t);
   }, [last]);
   useEffect(() => { if (thinking && state === 'nghi') setBubble('Để mình nghĩ chút…'); }, [thinking, state]);
+  // tới câu hỏi mà học viên chưa trả lời: thú cưng cũng nhắc (lời nhắc của các bạn hiện trong bong bóng)
+  const phase = useClass((s) => s.phase);
+  const pending = useClass((s) => s.pending);
+  useEffect(() => {
+    if (state !== 'idle' || !last || last.kieu !== 'live' || !(phase === 'check' || pending)) return;
+    setBubble(last.text.length > 140 ? last.text.slice(0, 137) + '…' : last.text);
+    const t = setTimeout(() => setBubble(''), 7000);
+    return () => clearTimeout(t);
+  }, [last, phase, pending, state]);
 
   const click = () => {
     if (state === 'nghe') { stopRef.current(); return; }
