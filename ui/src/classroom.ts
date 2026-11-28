@@ -22,7 +22,7 @@ export const KIEU_LABEL: Record<string, string> = {
 };
 const NEEDS_REPLY = new Set(['hoi_kiem_tra', 'tra_loi_sai_de_sua']);
 const REPLY_WAIT_MS = 45000; // đủ chỗ cho bạn học nhắc dần (sau 5 s im lặng)
-const DECIDE_EVERY_MS = 12000;
+const DECIDE_EVERY_MS = 30000; // hỏi bộ điều phối 30 s một lần (trước 12 s) để tiết kiệm token
 
 type State = {
   lesson: Lesson | null; error: string;
@@ -288,6 +288,7 @@ export async function tick() {
   }
   if (!slideExplained()) return; // chưa giải thích xong slide → chưa hỏi
   if (Date.now() - st.lastDecideAt < DECIDE_EVERY_MS) return;
+  if (!st.vuaSai && silenceSeconds() < 30) return; // dưới mọi ngưỡng xen (30 / 45 / 150 s) → không gọi mô hình
   const d = await askDirector();
   if (d?.xen && S().phase === 'playing' && !S().hold && !S().pending) await interject(d as never);
 }
@@ -628,7 +629,7 @@ export function liveTick() {
     if (nudgeKey !== nk) { nudgeKey = nk; nudgeN = 0; lastNudgeAt = now; liveQ = []; lastModelAt = 0; ladderAsked = false; }
     if (!liveBusy && !ladderAsked) { ladderAsked = true; void liveModel(); } // thang gợi ý: gọi MỘT lần cho mỗi câu hỏi, không gọi lặp
     const typing = !!st.draft.trim() && now - st.typingAt < 4000;
-    const gap = nudgeN === 0 ? 5000 : nudgeN < 6 ? 8000 + Math.random() * 2000 : 25000; // im 5 s thì bắt đầu nhắc
+    const gap = nudgeN === 0 ? 5000 : nudgeN < 6 ? 12000 + Math.random() * 3000 : 30000; // im 5 s thì bắt đầu nhắc
     if (!typing && now - Math.max(lastNudgeAt, st.lastActionAt) >= gap && liveOk(LIVE_GAP_MS)) {
       lastNudgeAt = now; nudgeN++;
       if (liveQ.length) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'nhac_mo_hinh'); }
@@ -641,7 +642,7 @@ export function liveTick() {
 
   // Đang giảng: mỗi slide gọi mô hình MỘT lần → các bạn giải thích lần lượt từng dòng slide theo thứ tự, rồi một bạn so sánh.
   if (st.phase === 'playing' && slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); return; }
-  if (liveQ.length && liveOk(6500)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'giai_thich_slide'); return; }
+  if (liveQ.length && liveOk(10000)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'giai_thich_slide'); return; }
   if (!liveQ.length && !liveBusy && slideKey === key) slideDone = key;
 }
 

@@ -64,3 +64,12 @@ class TestSlide(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNoSpill(unittest.TestCase):
+    def test_hint_quoting_answer_line_dropped(self):
+        ctx = {"dong_slide": SLIDE + ["Có lỗi thì sửa logic xử lý rồi chạy lại từ raw, không sửa tay ở clean hay serve."]}
+        bad = "Dòng slide 4: 'Có lỗi thì sửa logic xử lý rồi chạy lại từ raw' nêu cách xử lý."
+        ok = "Bảng phí mất do raw thiếu dữ liệu, hay do bước parse ở giữa làm rơi?"
+        self.assertTrue(classroom._echoes_answer(bad, SEG, ctx))
+        self.assertFalse(classroom._echoes_answer(ok, SEG, ctx))
