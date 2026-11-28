@@ -8,6 +8,7 @@ import {
 } from '../classroom';
 import { hasVietnameseVoice } from '../tts';
 import { Avatar, Robot } from './Avatar';
+import { SummaryModal } from './SummaryModal';
 
 /** Chữ trên slide: bấm một từ, hoặc bôi đen nhiều từ (kể cả qua nhiều dòng), để hỏi trợ giảng "… là gì?". */
 let lastAsk = { t: '', at: 0 }, selectedAt = 0;
@@ -25,7 +26,15 @@ if (typeof document !== 'undefined') {
     const t = sel?.toString().trim() ?? '';
     const node = sel?.anchorNode instanceof Element ? sel.anchorNode : sel?.anchorNode?.parentElement;
     if (!t || !node?.closest('.slide')) return;
-    if (/\s/.test(t)) { selectedAt = Date.now(); sel?.removeAllRanges(); askTerm(t); }
+    if (!/\s/.test(t) || !sel || !sel.rangeCount) return;
+    // nở vùng chọn ra trọn từ: lấy nguyên chữ của các ô .ask-word từ ô đầu tới ô cuối (tránh "ài Ngày 6 v")
+    const r = sel.getRangeAt(0);
+    const host = (n: Node) => (n instanceof Element ? n : n.parentElement)?.closest('.ask-word');
+    const a = host(r.startContainer), b = host(r.endContainer);
+    const all = [...document.querySelectorAll('.slide .ask-word')];
+    const i = a ? all.indexOf(a) : -1, j = b ? all.indexOf(b) : -1;
+    const full = i >= 0 && j >= i ? all.slice(i, j + 1).map((e) => e.textContent ?? '').join(' ') : t;
+    selectedAt = Date.now(); sel.removeAllRanges(); askTerm(full);
   });
 }
 function Words({ text }: { text: string }) {
@@ -171,12 +180,17 @@ function CheckCard() {
 }
 
 function DoneCard() {
+  const [open, setOpen] = useState(true);
   return (
+    <>
+    <SummaryModal open={open} onClose={() => setOpen(false)} />
     <div className="check done">
       <Robot size={90} />
       <div className="check-q">Xong bài Ngày 6. Cảm ơn bạn đã học thử!</div>
       <p>Người chạy buổi thử: bấm <b>Kết quả buổi thử</b> để xem chỉ số, hoặc <b>Phiên mới</b> cho học viên tiếp theo.</p>
+      <button className="btn-teal" onClick={() => setOpen(true)}>Tổng kết &amp; gửi email</button>
       <button className="btn-red" onClick={() => useClass.setState({ resultsOpen: true })}>Kết quả buổi thử</button>
     </div>
+    </>
   );
 }

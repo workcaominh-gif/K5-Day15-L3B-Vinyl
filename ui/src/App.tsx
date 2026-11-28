@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { flushBeacon, flushLog, liveTick, loadLesson, onVisibility, tick, trackMouse, trackScroll, useClass } from './classroom';
 import { ChatPanel } from './components/ChatPanel';
+import { ExplorePanel } from './components/ExplorePanel';
 import { Lecture } from './components/Lecture';
 import { Guide, Results } from './components/Modals';
 import { Sandbox } from './components/Sandbox';
@@ -38,6 +39,7 @@ export default function App() {
         <Lecture />
         <ChatPanel />
       </main>
+      <ExplorePanel />
       <Results />
       <Guide />
       <Sandbox />

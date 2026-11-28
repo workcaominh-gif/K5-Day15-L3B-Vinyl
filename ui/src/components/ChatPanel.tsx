@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconMessageCircle, IconMicrophone, IconNotebook, IconInfoCircle, IconSend } from '@tabler/icons-react';
+import { IconMessageCircle, IconMicrophone, IconNotebook, IconInfoCircle, IconSend, IconBook2 } from '@tabler/icons-react';
 import { directorState, getHoSo, KIEU_LABEL, NAMES, noteTyping, ROLE, send, skipReply, useClass } from '../classroom';
 import { Avatar } from './Avatar';
+import { Refs } from './ExplorePanel';
+import { openTopic } from '../explore';
+import { FlowMessage } from './MermaidView';
+import '../mermaid.css';
 
 export function ChatPanel() {
   const [tab, setTab] = useState<'chat' | 'so'>('chat');
@@ -50,7 +54,11 @@ function Chat() {
             <Avatar who={m.who} size={30} />
             <div>
               <div className="msg-name">{NAMES[m.who]} <span>{ROLE[m.who]}</span>{m.kieu && m.kieu !== 'live' && m.kieu !== 'phan_ung' && <em className={'kieu k-' + m.kieu}>{KIEU_LABEL[m.kieu] ?? m.kieu}</em>}</div>
-              <div className={'bubble' + (m.note === 'chưa đúng' ? ' warn' : m.note === 'đúng' ? ' good' : '')}>{m.text}</div>
+              {m.flow ? <FlowMessage code={m.flow} title={m.text} /> : <div className={'bubble' + (m.note === 'chưa đúng' ? ' warn' : m.note === 'đúng' ? ' good' : '')}>{m.text}</div>}
+              {(m.anh || m.links?.length) && <Refs links={m.links} anh={m.anh} />}
+              {m.moRong && m.term && (
+                <button className="xp-open" onClick={() => void openTopic(m.term!, m.doan ?? '')}><IconBook2 size={14} /> Mở trang tìm hiểu: {m.term}</button>
+              )}
             </div>
           </div>
         ))}
@@ -126,6 +134,7 @@ function Notebook() {
               <li key={m.id}>
                 {m.hoi && <div className="so-q">Bạn hỏi: {m.hoi}</div>}
                 <span className="so-who">{NAMES[m.who]}:</span> {m.text}
+                {m.links?.length && m.term ? <button className="so-more" onClick={() => void openTopic(m.term!, m.doan ?? '')}><IconBook2 size={12} /> Tìm hiểu</button> : null}
               </li>
             ))}
           </ul>

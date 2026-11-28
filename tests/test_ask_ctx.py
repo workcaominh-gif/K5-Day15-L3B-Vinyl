@@ -8,6 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
 import classroom  # noqa: E402
+import research  # noqa: E402
 import tools  # noqa: E402
 
 CODE = "d06-c3"
@@ -19,10 +20,13 @@ CTX = {"cau": "Câu đang giảng.", "cau_stt": 2, "cau_tong": 5, "phase": "chec
 class TestCtx(unittest.TestCase):
     def setUp(self):
         self._orig = classroom.call_model
+        self._web = research.web_refs
+        research.web_refs = lambda *a, **k: {"links": [], "anh": None}  # không gọi mạng
         self.sent = []
 
     def tearDown(self):
         classroom.call_model = self._orig
+        research.web_refs = self._web
 
     def use(self, obj):
         def f(system, user):
@@ -37,10 +41,10 @@ class TestCtx(unittest.TestCase):
         self.assertEqual(r["nguoi"], "tro_giang")
         self.assertIn(SEG["cau_kiem_tra"][:20], self.sent[0])
 
-    def test_leaking_hint_replaced(self):
+    def test_full_answer_not_replaced(self):
         self.use({"tra_loi": SEG["dap_an"], "co_trong_bai": True, "nguon": []})
         r = classroom.answer_question(CODE, "gợi ý đi", CTX)
-        self.assertFalse(classroom.leaks_answer(r["tra_loi"], SEG["dap_an"]))
+        self.assertEqual(r["tra_loi"], SEG["dap_an"][:500])
 
     def test_reaction_kept(self):
         self.use({"tra_loi": "Ok.", "nguon": [], "ban_hoc": {"ai": "chi", "loi": "Raw là bản gốc, như ảnh chụp chưa chỉnh."}})

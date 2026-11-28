@@ -1,14 +1,16 @@
 // Trạng thái + luồng của buổi học bản thử. Một học viên · đoạn bài Ngày 6 · bộ điều phối quyết định có cho bạn học
 // AI xen không, ai, kiểu gì · câu kiểm tra sau đoạn. Mọi sự kiện được ghi để đo chỉ số học (metric thứ 4).
+import { lessonFlow } from './flow';
 import { create } from 'zustand';
-import { api, getToken, type AskCtx, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type Segment } from './api';
+import { api, getToken, type AskCtx, Locked, setOnLocked, type CheckResult, type Decision, type DirectorState, type Lesson, type RefImage, type RefLink, type Segment } from './api';
 import { cameraState, onCameraEvent, snapshot, type CamEvent } from './camera';
 import { roomSharingEnabled } from './components/CameraToggle';
 import { speak, stopSpeaking, type Who } from './tts';
 
 export type Mode = 'moi' | 'cu';
 export type Speaker = Who | 'hoc_vien';
-export type Msg = { id: string; who: Speaker; text: string; kieu?: string; note?: string; t: number; doan?: string; so?: boolean; hoi?: string };
+export type Msg = { flow?: string; id: string; who: Speaker; text: string; kieu?: string; note?: string; t: number; doan?: string; so?: boolean; hoi?: string;
+  links?: RefLink[]; anh?: RefImage | null; moRong?: boolean; term?: string };
 export type Phase = 'welcome' | 'playing' | 'paused' | 'check' | 'done';
 type Pending = { id: string; ai: Who; kieu: string; doan: string; at: number };
 
@@ -169,6 +171,7 @@ export function play() {
     logEv('phien_bat_dau', { giong: !st.muted, so_phien_truoc: hoso.so_phien });
     saveHoSo((h) => { h.so_phien += 1; });
     addMsg('tro_giang', 'Chào bạn! Hôm nay mình học Ngày 6 · Data engineering for agents. Cứ trả lời các bạn trong khung này khi được hỏi nhé.');
+    if (st.lesson) addMsg('tro_giang', 'Sơ đồ buổi học hôm nay', { flow: lessonFlow(st.lesson) });
     set({ lastActionAt: Date.now() });
   }
   if (st.phase === 'check' || st.phase === 'done') return;
@@ -346,7 +349,11 @@ export async function send(text: string, opts: { hoiTu?: boolean } = {}) {
     const nguoi: Speaker = moi && a.nguoi && a.nguoi !== 'tro_giang' && a.nguoi in NAMES ? (a.nguoi as Speaker) : 'tro_giang';
     const react = moi && nguoi === 'tro_giang' ? a.ban_hoc : null;
     logEv('hoi_dap', { co_trong_bai: a.co_trong_bai, cach: a.cach, do_dai: a.tra_loi.length, nguoi, phan_ung: react?.ai ?? null });
-    addMsg(nguoi, a.tra_loi, a.co_trong_bai ? { so: true, hoi: text } : { note: 'ngoài bài' });
+    addMsg(nguoi, a.tra_loi, {
+      ...(a.co_trong_bai ? { so: true, hoi: text } : { note: 'ngoài bài' }),
+      ...(a.links?.length ? { links: a.links } : {}), ...(a.anh ? { anh: a.anh } : {}),
+      ...(a.mo_rong && a.term ? { moRong: true } : {}), ...(a.term ? { term: a.term } : {}),
+    });
     // đang giảng: giữ bài, trợ giảng trả lời xong thì giảng tiếp (nếu không, say() sẽ cắt giọng bài giảng và dừng bài)
     holdLecture = S().phase === 'playing' && !S().hold && !S().pending;
     if (holdLecture) { lectureCtl?.abort(); set({ hold: 'xen' }); }

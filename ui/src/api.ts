@@ -26,7 +26,15 @@ export type AskCtx = {
 export type AskResult = {
   tra_loi: string; co_trong_bai: boolean; nguon: string[]; cach: string; error?: string;
   nguoi?: string; ban_hoc?: { ai: string; loi: string } | null;
+  mo_rong?: boolean; term?: string; links?: RefLink[]; anh?: RefImage | null;
 };
+export type RefLink = { title: string; url: string };
+export type RefImage = { url: string; nguon: string; tieu_de: string };
+export type ExplorePage = {
+  tieu_de?: string; phan?: { tieu_de: string; noi_dung: string }[]; links?: RefLink[]; anh?: RefImage | null;
+  goi_y_hoi?: string[]; cach?: string; loi?: string; error?: string;
+};
+export type ExploreFollow = { tra_loi?: string; links?: RefLink[]; cach?: string; loi?: string; error?: string };
 
 const KEY = 'vinyl-token';
 export const getToken = () => localStorage.getItem(KEY) ?? '';
@@ -55,6 +63,8 @@ export const api = {
   check: (doan: string, tra_loi: string, loai: 'kiem_tra' | 'sua_sai' | 'giai_thich') =>
     post<CheckResult>('/api/check', { doan, tra_loi, loai }),
   ask: (doan: string, cau_hoi: string, ctx?: AskCtx) => post<AskResult>('/api/ask', { doan, cau_hoi, ctx }),
+  explore: (term: string, doan: string, history: { hoi: string; tra_loi: string }[] = []) =>
+    post<ExplorePage & ExploreFollow>('/api/explore', { term, doan, history }),
   live: (doan: string, ctx: AskCtx & { re_chuot?: string; hoat_dong?: string; camera?: string; cau_tiep?: string[]; da_giang?: string[]; da_noi?: { ai: string; text: string }[]; dong_slide?: string[] }) => post<{ dong?: { ai: string; loi: string }[] }>('/api/live', { doan, ctx }),
   look: (image: string, ctx: { tieu_de?: string; cau?: string }) => post<{ comments?: { ai: string; loi: string }[] }>('/api/look', { image, ctx }),
   log: (phien: string, events: unknown[]) => post<{ ok: boolean }>('/api/log', { phien, events }),

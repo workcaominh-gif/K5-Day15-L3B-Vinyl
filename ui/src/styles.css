@@ -235,3 +235,45 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 /* bấm chữ trên slide để hỏi */
 .ask-word { cursor: help; border-radius: 3px; transition: background .12s; }
 .ask-word:hover { background: rgba(13, 148, 136, .14); text-decoration: underline dotted; text-underline-offset: 3px; }
+
+/* ---------- nguồn tham khảo + trang "Tìm hiểu thêm" ---------- */
+.ref-img { margin: 6px 0 0; }
+.ref-img img { display: block; max-width: 160px; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--soft); }
+.ref-img.big img { max-width: 260px; }
+.ref-img figcaption { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.ref-img figcaption a { color: inherit; }
+.ref-src { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.ref-chip { display: inline-flex; align-items: center; gap: 3px; background: var(--soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; font-size: 11.5px; color: var(--teal); text-decoration: none; }
+.ref-chip:hover { background: #e8eef2; }
+.xp-open, .so-more { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; border: 1px solid var(--teal); color: var(--teal); background: #fff; border-radius: 8px; padding: 4px 9px; font-size: 12.5px; font-weight: 600; }
+.xp-open:hover, .so-more:hover { background: var(--teal); color: #fff; }
+.so-more { margin: 0 0 0 6px; padding: 1px 7px; font-size: 11.5px; }
+.xp { position: fixed; top: 54px; right: 0; bottom: 0; width: min(520px, 100vw); z-index: 40; background: #fff; border-left: 1px solid var(--line); box-shadow: -10px 0 30px rgba(15,59,82,.16); display: flex; flex-direction: column; min-height: 0; animation: xp-in .18s ease-out; }
+@keyframes xp-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.xp-h { display: flex; align-items: center; gap: 7px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line); color: var(--navy); }
+.xp-h b { flex: 1; font-size: 14px; }
+.xp-tabs { display: flex; gap: 4px; padding: 6px 10px 0; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.xp-tab { display: inline-flex; align-items: center; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--soft); white-space: nowrap; }
+.xp-tab.on { background: #fff; box-shadow: inset 0 2px 0 var(--teal); }
+.xp-tab > button:first-child { padding: 6px 4px 6px 10px; font-size: 12.5px; color: var(--muted); max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.xp-tab.on > button:first-child { color: var(--ink); font-weight: 600; }
+.xp-x { padding: 4px 6px; color: var(--muted); display: grid; place-items: center; }
+.xp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px 8px; }
+.xp-body h2 { margin: 0 0 8px; font-size: 21px; color: var(--navy); }
+.xp-sec { margin-top: 14px; }
+.xp-sec h3 { margin: 0 0 3px; font-size: 13px; color: var(--teal); }
+.xp-sec p { margin: 0; line-height: 1.55; font-size: 14px; }
+.xp-sug { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+.xp-sug button { border: 1px solid var(--cream-b); background: var(--cream); border-radius: 999px; padding: 5px 11px; font-size: 12.5px; text-align: left; }
+.xp-sug button:hover:not(:disabled) { background: var(--cream-b); }
+.xp-sug button:disabled { opacity: .5; }
+.xp-qa { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.xp-q { align-self: flex-end; background: var(--navy); color: #fff; border-radius: 12px 4px 12px 12px; padding: 7px 11px; font-size: 13.5px; max-width: 88%; }
+.xp-a { background: var(--soft); border-radius: 4px 12px 12px 12px; padding: 8px 11px; font-size: 13.5px; line-height: 1.5; max-width: 94%; white-space: pre-wrap; }
+.xp-err { background: #fdecea; color: var(--no); border-radius: 8px; padding: 8px 11px; font-size: 13px; }
+.xp-skel { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.xp-skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--soft), #e6ecf0, var(--soft)); background-size: 200% 100%; animation: xp-sh 1.2s linear infinite; }
+.xp-skel.small { margin: 0; }
+@keyframes xp-sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.xp-form { margin: 8px 14px 12px; }
+@media (max-width: 980px) { .xp { top: 0; } }

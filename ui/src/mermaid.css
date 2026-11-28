@@ -1,0 +1,16 @@
+.mmd-card { border: 1px solid #d7e3e8; border-radius: 10px; padding: 8px 10px; background: #fff; }
+.mmd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; }
+.mmd-zoom { display: inline-flex; gap: 4px; align-items: center; border: 1px solid #cdd; background: #f7fafb; border-radius: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; }
+.mmd-box { overflow: auto; }
+.mmd-box svg { max-width: none; height: auto; }
+.mmd-src { overflow: auto; max-height: 360px; font-size: 12px; background: #f4f6f8; padding: 8px; border-radius: 6px; }
+.mmd-load { font-size: 12px; color: #678; padding: 8px; }
+.sum h4 { margin: 14px 0 4px; font-size: 14px; }
+.sum ul { margin: 0; padding-left: 20px; line-height: 1.5; }
+.sum table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.sum td { border: 1px solid #dde; padding: 4px 8px; vertical-align: top; }
+.sum-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+.sum-actions input { flex: 1; min-width: 200px; padding: 6px 10px; border: 1px solid #bcc; border-radius: 8px; }
+.sum-actions button, .sum-btn { padding: 6px 12px; border-radius: 8px; border: 1px solid #9bb; background: #eef5f7; cursor: pointer; }
+.sum-msg { font-size: 13px; color: #456; margin: 4px 0; }
+.sum-msg.err { color: #b3261e; }

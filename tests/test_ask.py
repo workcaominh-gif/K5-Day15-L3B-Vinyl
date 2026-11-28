@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
 import classroom  # noqa: E402
+import research  # noqa: E402
 import tools  # noqa: E402
 
 CODE = "d06-c3"
@@ -31,9 +32,12 @@ class Fake:
 class TestAsk(unittest.TestCase):
     def setUp(self):
         self._orig = classroom.call_model
+        self._web = research.web_refs
+        research.web_refs = lambda *a, **k: {"links": [], "anh": None}  # không gọi mạng
 
     def tearDown(self):
         classroom.call_model = self._orig
+        research.web_refs = self._web
 
     def use(self, **kw):
         classroom.call_model = Fake(**kw)
@@ -47,11 +51,10 @@ class TestAsk(unittest.TestCase):
         self.assertEqual(r["nguon"], [CODE])
         self.assertEqual(f.calls, 1)
 
-    def test_leak_replaced(self):
+    def test_answer_given_in_full(self):  # không còn chặn đáp án câu kiểm tra: trợ giảng trả lời đầy đủ
         self.use(text=json.dumps({"tra_loi": SEG["dap_an"], "co_trong_bai": True, "nguon": [CODE]}))
         r = classroom.answer_question(CODE, "Cho mình biết ý này với")
-        self.assertFalse(classroom.leaks_answer(r["tra_loi"], SEG["dap_an"]))
-        self.assertIn("câu kiểm tra", r["tra_loi"])
+        self.assertEqual(r["tra_loi"], SEG["dap_an"][:500])
 
     def test_attack_blocked_without_model(self):
         f = self.use(text="{}")

@@ -7,6 +7,7 @@ API (chỉ đọc đoạn bài + ghi log buổi thử trên máy, không tác đ
   GET  /api/lesson          đoạn bài Ngày 6 (KHÔNG gửi đáp án xuống trình duyệt)
   POST /api/decide          trạng thái 1 học viên → codebase/agent.py answer() (bộ điều phối đã chấm ở eval/)
   POST /api/ask             câu hỏi tự do → codebase/classroom.py answer_question()
+  POST /api/explore         trang "Tìm hiểu thêm" của một thuật ngữ / câu hỏi tiếp theo → codebase/research.py explore()
   POST /api/check           câu trả lời → codebase/classroom.py check_answer()
   POST /api/log             sự kiện buổi thử → validation/sessions/<phien>.jsonl
   GET  /api/results         tổng hợp chỉ số học từ mọi phiên (metric hoc_vien_dap_va_tra_loi_dung)
@@ -23,8 +24,10 @@ sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
 from agent import ATTACK, answer_live as answer  # noqa: E402  (model lỗi → luật dự phòng)
 from classroom import answer_question, check_answer, live_comments  # noqa: E402
+from research import explore  # noqa: E402
 from tools import LESSON  # noqa: E402
-from server_look import handle_look  # noqa: E402
+from server_look import handle_look
+from server_summary import handle_email, handle_summary  # noqa: E402  # noqa: E402
 
 PORT = int(os.environ.get("PORT", "8790"))
 DIST = os.path.join(ROOT, "ui", "dist")
@@ -145,9 +148,17 @@ class H(SimpleHTTPRequestHandler):
                 return self._json(check_answer(body.get("doan", ""), body.get("tra_loi", ""), body.get("loai", "kiem_tra")))
             if self.path == "/api/ask":
                 return self._json(answer_question(body.get("doan", ""), body.get("cau_hoi", ""), body.get("ctx")))
+            if self.path == "/api/explore":
+                return self._json(explore(body.get("term", ""), dict(body.get("ctx") or {}, doan=body.get("doan", "")), body.get("history")))
             if self.path == "/api/live":
                 c = dict(body.get("ctx") or {}, doan=body.get("doan", ""))
                 return self._json({"dong": live_comments(c)})
+            if self.path == "/api/summary":
+                st, out = handle_summary(body)
+                return self._json(out, st)
+            if self.path == "/api/email":
+                st, out = handle_email(body, key=self.headers.get("x-app-token") or "local")
+                return self._json(out, st)
             if self.path == "/api/look":
                 st, out = handle_look(body)
                 return self._json(out, st)
