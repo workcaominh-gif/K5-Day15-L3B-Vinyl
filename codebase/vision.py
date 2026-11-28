@@ -5,13 +5,12 @@ import re
 from agent import PII
 from ai import API_KEY, MODEL_NAME, URL_CLAUDE, post_json
 
-AI_IDS = ("an", "binh", "chi", "khoa", "linh", "tu", "mai")
+AI_IDS = ("an", "chi", "khoa", "mai")
 
 SYSTEM = """Bạn viết 2-3 bình luận livestream ngắn, vui, thân thiện bằng tiếng Việt của các bạn cùng lớp, \
 dựa trên ẢNH phòng học của người học (đồ vật xung quanh, ánh sáng, cây cảnh, ly cà phê, bàn gọn/bừa, \
 và tâm trạng/biểu cảm nhìn thấy như cười, mệt). Nếu hợp thì gắn với bài đang học.
-Các bạn: an (hay hỏi), binh (hay đùa), chi (ghi chép kỹ), khoa (hỏi ví dụ thực tế), linh (hay động viên), \
-tu (hỏi ngớ ngẩn vui), mai (tóm tắt bằng emoji).
+Các bạn: an (giải thích bằng ví dụ), chi (định nghĩa chính xác), khoa (tình huống thực tế), mai (tóm gọn, so sánh).
 TUYỆT ĐỐI KHÔNG: chấm điểm/nhận xét ngoại hình hay độ hấp dẫn; đoán tuổi, giới tính, dân tộc, danh tính, \
 sức khoẻ; đọc tài liệu, màn hình hay chữ nhìn thấy trong phòng (nếu thấy màn hình có thông tin riêng tư thì bỏ qua); \
 nhắc đến khuôn mặt người khác. Mỗi lời tối đa 100 ký tự, không số điện thoại/email.

@@ -14,8 +14,8 @@ type Pending = { id: string; ai: Who; kieu: string; doan: string; at: number };
 
 export const NAMES: Record<Speaker, string> = { tro_giang: 'Trợ giảng AI', an: 'An', binh: 'Bình', chi: 'Chi', khoa: 'Khoa', linh: 'Linh', tu: 'Tú', mai: 'Mai', hoc_vien: 'Bạn' };
 export const ROLE: Record<Speaker, string> = {
-  tro_giang: 'trợ giảng', an: 'bạn học AI · hay hỏi', binh: 'bạn học AI · hay đùa', chi: 'bạn học AI · ghi chép kỹ', hoc_vien: 'học viên',
-  khoa: 'bạn học AI · hay hỏi ví dụ', linh: 'bạn học AI · hay động viên', tu: 'bạn học AI · hay hỏi ngớ ngẩn', mai: 'bạn học AI · tóm gọn bằng ví dụ',
+  tro_giang: 'trợ giảng', an: 'bạn học AI · giải thích bằng ví dụ', binh: 'bạn học AI', chi: 'bạn học AI · giải thích định nghĩa', hoc_vien: 'học viên',
+  khoa: 'bạn học AI · giải thích tình huống thực tế', linh: 'bạn học AI', tu: 'bạn học AI', mai: 'bạn học AI · tóm gọn, so sánh',
 };
 export const KIEU_LABEL: Record<string, string> = {
   hoi_kiem_tra: 'hỏi kiểm tra', tra_loi_sai_de_sua: 'nói sai để bạn sửa', dua_keo_chu_y: 'kéo chú ý', tom_tat: 'tóm tắt',
@@ -383,29 +383,12 @@ function buildCtx(_text: string): AskCtx {
 }
 
 // ---------- phản ứng nhẹ của bạn học (mẫu, không gọi mô hình, không đòi trả lời) ----------
-const REACT: Record<string, { ai: Who; loi: string }[]> = {
-  dung: [
-    { ai: 'binh', loi: 'Quá đỉnh! Bạn làm mình tỉnh ngủ luôn đó.' },
-    { ai: 'binh', loi: 'Hehe đúng rồi, mình định nói y chang mà bạn nhanh hơn!' },
-    { ai: 'chi', loi: 'Ghi lại nè: ý này bạn trả lời đúng.' },
-    { ai: 'chi', loi: 'Mình chép vào vở rồi, ý này chắc luôn.' },
-    { ai: 'an', loi: 'Hay quá! Mình cũng tính xung phong mà chậm một nhịp.' },
-  ],
-  sai: [
-    { ai: 'binh', loi: 'Không sao, mình cũng từng nhầm đúng chỗ này luôn.' },
-    { ai: 'chi', loi: 'Mình gạch chân ý này trong vở rồi, đọc lại là nhớ.' },
-    { ai: 'an', loi: 'Chỗ này dễ nhầm thật. Lát nữa mình hỏi thêm cho rõ nhé.' },
-  ],
-  doan: [
-    { ai: 'binh', loi: 'Sang phần mới rồi, tỉnh táo lên nào!' },
-    { ai: 'chi', loi: 'Mình mở trang mới trong vở rồi.' },
-    { ai: 'an', loi: 'Phần này nghe thú vị đó, mình háo hức ghê.' },
-  ],
-};
+const REACT: Record<string, { ai: Who; loi: string }[]> = { dung: [], sai: [], doan: [] }; // tắt: bạn học chỉ giải thích, không khen / an ủi
 let lastReactAi = '';
 async function reactTemplate(kind: 'dung' | 'sai' | 'doan', speakIt = true) {
   const st = S();
   if (st.mode !== 'moi' || st.pending || st.phase === 'done' || st.phase === 'welcome') return;
+  if (!REACT[kind].length) return;
   const pool = REACT[kind].filter((r) => r.ai !== lastReactAi);
   const r = (pool.length ? pool : REACT[kind])[Math.floor(Math.random() * (pool.length || REACT[kind].length))];
   lastReactAi = r.ai;
@@ -489,7 +472,7 @@ export function newSession(mode: Mode) {
 }
 
 // ---------- lớp "trực tiếp": các bạn xem cùng bình luận theo thao tác của học viên (chỉ chữ, không giọng) ----------
-const LIVE_ALL: Who[] = ['an', 'binh', 'chi', 'khoa', 'linh', 'tu', 'mai'];
+const LIVE_ALL: Who[] = ['an', 'chi', 'khoa', 'mai'];
 const LIVE_GAP_MS = 4000, LIVE_MODEL_EVERY_MS = 20000, LOOK_EVERY_MS = 60000;
 const dripGap = () => 5000 + Math.random() * 2000; // bình luận nhỏ giọt mỗi 5–7 s
 let curGap = dripGap(), lastLookAt = Date.now(), lastNudgeAt = 0, nudgeN = 0, nudgeKey = '';
@@ -526,11 +509,8 @@ const LIVE_T: Record<string, ((p: string) => Line | Line[])[]> = {
   pause: [],  // tắt: bạn học chỉ giải thích từng dòng slide
   // nhắc làm câu kiểm tra (p = câu kiểm tra); tuyệt đối không có đáp án
   nudge: [
-    (p) => ({ ai: 'linh', loi: `Đến câu kiểm tra rồi! Bạn làm được mà, cứ trả lời bằng lời của mình nha 💪` }),
     (p) => ({ ai: 'chi', loi: `Mình hiểu câu hỏi là: "${short(p, 90)}" — bạn thấy phần giảng vừa rồi trả lời ý đó thế nào?` }),
     () => ({ ai: 'an', loi: 'Thử nhớ lại câu giảng gần cuối đoạn xem, ý đó dính tới câu hỏi lắm đó.' }),
-        () => ({ ai: 'binh', loi: 'Sai cũng không sao, còn lượt giải thích mà! Gõ đại ý đầu tiên nghĩ ra đi 😎' }),
-    () => ({ ai: 'tu', loi: 'Câu hỏi này hỏi "cái gì" hay hỏi "vì sao" vậy ta? Đọc kỹ chữ đầu câu nè.' }),
         () => ({ ai: 'chi', loi: 'Gợi ý nhỏ: trong đoạn vừa giảng có đúng một câu nói thẳng về chuyện này. Câu nào nhỉ?' }),
   ],
   // camera (opt-in): trêu nhẹ theo nét mặt/ánh mắt

@@ -36,13 +36,13 @@ class TestSlide(unittest.TestCase):
             {"ai": "khoa", "so": "so_sanh", "loi": "Raw là kho gốc, clean là đồ đã rửa, serve là món bày sẵn cho agent."},
             {"ai": "chi", "so": 2, "loi": "Clean giống rau đã nhặt và rửa sạch, bỏ lá trùng."},
             {"ai": "an", "so": 1, "loi": "Raw giống cuốn nhật ký gốc: chỉ viết thêm, không ai sửa chữ cũ."},
-            {"ai": "linh", "so": 3, "loi": "Serve giống sách có mục lục, agent lật đúng trang thật nhanh."}]})
-        self.assertEqual([x["ai"] for x in r], ["an", "chi", "linh", "khoa"])
+            {"ai": "mai", "so": 3, "loi": "Serve giống sách có mục lục, agent lật đúng trang thật nhanh."}]})
+        self.assertEqual([x["ai"] for x in r], ["an", "chi", "mai", "khoa"])
         self.assertEqual([d["so"] for d in self.calls[-1]["dong_can_giai_thich"]], [1, 2, 3])
 
     def test_line_must_mention_its_own_term(self):
         r = self.run_live({"dong": [{"ai": "an", "so": 1, "loi": "Mục tiêu bài học giống danh sách đi chợ nhé mọi người."},
-                                    {"ai": "binh", "so": 2, "loi": "Raw giống hộp đồ chơi gốc, không ai được vẽ lên."}]})
+                                    {"ai": "khoa", "so": 2, "loi": "Raw giống hộp đồ chơi gốc, không ai được vẽ lên."}]})
         self.assertEqual(r, [])  # dòng 1 không nhắc raw; lời 2 nói raw chứ không phải clean
 
     def test_compare_needs_two_terms(self):

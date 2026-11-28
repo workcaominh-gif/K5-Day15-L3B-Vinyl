@@ -33,7 +33,7 @@ class TestNudge(unittest.TestCase):
         return classroom.live_comments(c)
 
     def test_nudge_context_reaches_model(self):
-        r = self.run_live({"dong": [{"ai": "linh", "loi": "Câu hỏi hỏi sửa ở đâu: nhớ raw là bản gốc, parser mới là chỗ biến raw thành clean."}]})
+        r = self.run_live({"dong": [{"ai": "mai", "loi": "Câu hỏi hỏi sửa ở đâu: nhớ raw là bản gốc, parser mới là chỗ biến raw thành clean."}]})
         self.assertEqual(len(r), 1)
         self.assertIn("cau_kiem_tra_dang_mo", self.sent[0][1])
         self.assertIn("Socratic", self.sent[0][0])

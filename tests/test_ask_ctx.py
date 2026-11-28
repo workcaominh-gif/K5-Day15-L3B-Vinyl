@@ -43,9 +43,9 @@ class TestCtx(unittest.TestCase):
         self.assertFalse(classroom.leaks_answer(r["tra_loi"], SEG["dap_an"]))
 
     def test_reaction_kept(self):
-        self.use({"tra_loi": "Ok.", "nguon": [], "ban_hoc": {"ai": "binh", "loi": "Raw nghe như đồ ăn sống ấy nhỉ!"}})
+        self.use({"tra_loi": "Ok.", "nguon": [], "ban_hoc": {"ai": "chi", "loi": "Raw là bản gốc, như ảnh chụp chưa chỉnh."}})
         r = classroom.answer_question(CODE, "raw là gì", CTX)
-        self.assertEqual(r["ban_hoc"], {"ai": "binh", "loi": "Raw nghe như đồ ăn sống ấy nhỉ!"})
+        self.assertEqual(r["ban_hoc"], {"ai": "chi", "loi": "Raw là bản gốc, như ảnh chụp chưa chỉnh."})
 
     def test_reaction_leak_dropped(self):
         self.use({"tra_loi": "Ok.", "nguon": [], "ban_hoc": {"ai": "chi", "loi": SEG["dap_an"]}})
@@ -57,10 +57,10 @@ class TestCtx(unittest.TestCase):
 
     def test_mention(self):
         self.use({"tra_loi": "Raw là dữ liệu gốc đó!", "nguon": [CODE], "ban_hoc": {"ai": "an", "loi": "x"}})
-        r = classroom.answer_question(CODE, "@Bình giải thích raw là gì", CTX)
-        self.assertEqual(r["nguoi"], "binh")
+        r = classroom.answer_question(CODE, "@Khoa giải thích raw là gì", CTX)
+        self.assertEqual(r["nguoi"], "khoa")
         self.assertIsNone(r["ban_hoc"])
-        self.assertIn('"ban_hoc_tra_loi": "binh"', self.sent[0])
+        self.assertIn('"ban_hoc_tra_loi": "khoa"', self.sent[0])
         self.assertNotIn("@", json.loads(self.sent[0])["cau_hoi_hoc_vien"])
 
     def test_mention_leak_goes_to_tro_giang(self):

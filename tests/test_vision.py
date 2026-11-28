@@ -31,8 +31,8 @@ class T(unittest.TestCase):
     def test_invalid_dropped(self):
         r = self.run_with(lambda *a, **k: reply([
             {"ai": "zzz", "loi": "ok"}, {"ai": "an", "loi": "x" * 101},
-            {"ai": "binh", "loi": "gọi 0912345678 nhé"}, {"ai": "linh", "loi": "Cố lên!"}]))
-        self.assertEqual(r, [{"ai": "linh", "loi": "Cố lên!"}])
+            {"ai": "khoa", "loi": "gọi 0912345678 nhé"}, {"ai": "mai", "loi": "Cố lên!"}]))
+        self.assertEqual(r, [{"ai": "mai", "loi": "Cố lên!"}])
 
     def test_exception(self):
         def boom(*a, **k):
