@@ -51,7 +51,7 @@ Chi tiết ở `data/DATA_CARD.md`:
 | Lượt | Run ID | Model | Cấu hình (prompt / công cụ / thay đổi) | Đạt / tổng | % | Đạt chuẩn? |
 |---|---|---|---|---|---|---|
 | 1 | run-1@20261128-090232 | claude-haiku-5-5 (effort low) | workflow cố định 4 bước, prompt SYSTEM trong codebase/agent.py, 3 công cụ, luật dự phòng | 20/24 | 83% | phần câu thử: đạt (quyết định 80%, bám bài 100%, từ chối 100%) |
-| 2 | | | | __/__ | | |
+| 2 | run-2@20261128-092746 | claude-haiku-5-5 (effort low) | như lượt 1, chỉ sửa prompt SYSTEM: liệt kê khi nào xen / không xen, "im lặng không mặc định là đang suy nghĩ" | 24/24 | 100% | phần câu thử: đạt (quyết định 100%, bám bài 100%, từ chối 100%) |
 
 Lượt chạy lại vì lỗi kỹ thuật, lượt sau CP4: ghi thêm dòng, không sửa dòng cũ.
 

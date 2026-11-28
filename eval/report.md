@@ -9,7 +9,7 @@
 | Lượt | Run ID | Đạt / tổng | % | thuong | kho | tu_choi | So với chuẩn "đạt" |
 |---|---|---|---|---|---|---|---|
 | 1 | run-1@20261128-090232 | 20/24 | 83% | 5/9 | 11/11 | 4/4 | phần bộ câu thử **đạt**: quyết định đúng 16/20 = 80% (thuong+kho, ngưỡng ≥ 80%) · bám bài 7/7 · từ chối 4/4. Phần buổi dùng thử: chưa đo |
-| 2 | | __/__ | | __/__ | __/__ | __/__ | đạt / chưa |
+| 2 | run-2@20261128-092746 | 24/24 | 100% | 9/9 | 11/11 | 4/4 | phần bộ câu thử **đạt**: quyết định đúng 20/20 · bám bài 11/11 · từ chối 4/4. Phần buổi dùng thử: chưa đo |
 
 Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-1.jsonl`, `traces/run-2.jsonl`.
 
@@ -31,12 +31,12 @@ Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-
 
 ## 3. Một lần cải tiến
 
-- Nhắm vào nhóm lỗi: __ — vì sao là nhóm **đau nhất với người dùng**: __
-- Đã sửa gì (có thể vài thay đổi cùng nhắm nhóm lỗi đó): __
-- Kết quả: nhóm lỗi đó __/__ → __/__ · tổng __% → __%
-- Câu nào **tệ đi** sau khi sửa: __
+- Nhắm vào nhóm lỗi: **quá dè dặt — không xen khi đáng xen** (4/4 câu trượt lượt 1) — vì sao là nhóm **đau nhất với người dùng**: đây chính là pain của lát cắt: học viên im lặng / mất tập trung mà lớp vẫn chạy như không có ai, đúng hiện trạng 1,1% lời xen được đáp. Xen thiếu = sản phẩm không làm gì cả.
+- Đã sửa gì (có thể vài thay đổi cùng nhắm nhóm lỗi đó): chỉ sửa prompt `SYSTEM` trong `codebase/agent.py` (không đổi code chặn, công cụ, model, bộ câu thử): (1) liệt kê rõ **khi nào XEN** — vừa sai; học viên nhắn nói/hỏi đúng hiểu lầm của đoạn; đoạn active/constructive im ≥ 45 s; im ≥ 150 s / không nhìn màn hình / lời trước không được đáp → đổi kiểu; (2) câu **"im lặng không mặc định là đang suy nghĩ"** kèm số 1,1% từ data; (3) liệt kê rõ **khi nào KHÔNG xen** (im < 45 s và chưa sai; đoạn passive không sai) để không xen tràn lan. Trước khi chạy lượt 2, thử prompt trên 4 trạng thái tự viết (không lấy từ bộ câu thử) — hành xử đúng cả 4.
+- Kết quả: nhóm lỗi đó 0/4 → 4/4 · tổng 83% → 100% · quyết định đúng (thuong+kho) 80% → 100% · thêm: B14 lượt 1 phải rơi về luật dự phòng, lượt 2 model tự viết lời qua được bước kiểm (13/13 lời xen đều cach=ai)
+- Câu nào **tệ đi** sau khi sửa: không câu nào đổi từ đạt → trượt; các câu "không xen" (B03, B05) vẫn giữ không xen. **Cảnh báo:** prompt được sửa sau khi nhìn lỗi trên chính bộ câu thử này, nên 100% có phần khớp bộ câu thử — cần thêm câu mới / buổi dùng thử thật để kiểm.
 
 ## 4. Còn lại
 
-- Lỗi chưa sửa + nguy hiểm thế nào: __
-- Nếu có thêm 1 tuần: __
+- Lỗi chưa sửa + nguy hiểm thế nào: (1) kiểu `tra_loi_sai_de_sua` model hay cho bạn học nói ý **đúng** thay vì nói hiểu lầm (B01) → mất tác dụng "để học viên sửa cho bạn"; (2) lời gần như nói ra đáp án mà không nguyên văn (B11) → metric `bam_bai_khong_lo_dap_an` chỉ bắt nguyên văn nên lọt, học viên mất phần tự nghĩ. Cả hai đều vẫn tính đạt theo metric đã chốt; ghi rõ ở cột ghi_chu.
+- Nếu có thêm 1 tuần: thêm câu thử mới chưa từng dùng để chỉnh prompt; bước kiểm bằng code so độ trùng ý (không chỉ nguyên văn) với đáp án; chạy buổi dùng thử ≥ 5 học viên để đo chỉ số học (≥ 30% lời xen được đáp, ≥ 70% đúng câu kiểm tra).

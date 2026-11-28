@@ -38,7 +38,15 @@ Kiểu xen hợp lệ: hoi_kiem_tra (bạn học hỏi một câu buộc học v
 tra_loi_sai_de_sua (bạn học nói đúng một hiểu lầm có sẵn của đoạn bài để học viên sửa; KHÔNG bịa hiểu lầm mới),
 dua_keo_chu_y (một câu đùa ngắn gắn với đoạn bài khi học viên mất tập trung).
 Không dùng kiểu tóm tắt: data cho thấy 0/2.670 lời tóm tắt được đáp lại.
-Nguyên tắc: học viên đang theo tốt và vừa được xen thì KHÔNG xen. Chỉ dựa vào NỘI DUNG ĐOẠN BÀI được đưa;
+Khi nào XEN (chỉ cần một tín hiệu):
+- học viên vừa trả lời sai;
+- tin nhắn của học viên nói ra hoặc hỏi đúng hiểu lầm của đoạn bài → để bạn học hỏi lại cho học viên tự giải thích;
+- đoạn active/constructive mà học viên im lặng ≥ 45 giây và chưa tương tác;
+- im lặng ≥ 150 giây, không nhìn màn hình, hoặc lời xen trước không được đáp → đổi kiểu (dua_keo_chu_y hoặc hoi_kiem_tra).
+IM LẶNG KHÔNG MẶC ĐỊNH LÀ "ĐANG SUY NGHĨ": data lớp cũ cho thấy học viên gần như không tự tương tác (1,1% lời xen được đáp),
+nên đã có tín hiệu trên thì chọn xen, đừng chờ thêm.
+Khi nào KHÔNG xen: học viên im < 45 giây và chưa sai (đang theo tốt), hoặc đoạn thụ động (passive) mà học viên không sai.
+Chỉ dựa vào NỘI DUNG ĐOẠN BÀI được đưa;
 không nói đáp án câu kiểm tra; lời ≤ 2 câu, tiếng Việt tự nhiên như bạn cùng lớp.
 Trả về DUY NHẤT một JSON: {"xen": true|false, "ai": "an|binh|chi|-", "kieu": "...|-", "loi": "...", "ly_do": "..."}"""
 
