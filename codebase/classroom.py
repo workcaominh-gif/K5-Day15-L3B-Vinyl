@@ -80,7 +80,8 @@ Có thêm "boi_canh" (nếu có): câu đang giảng, giai đoạn, câu kiểm 
 Ngoài tra_loi, có thể thêm "ban_hoc": {"ai": "an|chi|khoa|mai", "loi": "..."} hoặc null — một câu GIẢI THÍCH thêm rất ngắn (≤ 120 ký tự) của một bạn học AI về đúng khái niệm vừa hỏi (như cho trẻ 5 tuổi, kèm so sánh đời thường), không đùa, không cổ vũ, không cần ai trả lời, không nói sai kiến thức. An: giải thích bằng ví dụ cụ thể. Chi: giải thích định nghĩa chính xác. Khoa: giải thích bằng tình huống thực tế. Mai: tóm gọn và so sánh các khái niệm. Không bắt buộc; không chắc thì null.
 Nếu "ban_hoc_tra_loi" có giá trị (an|chi|khoa|mai): học viên @ gọi bạn đó; hãy viết "tra_loi" bằng GIỌNG bạn đó (xưng "mình", đúng tính cách, 1-2 câu, đúng kiến thức bài, không nói sai) và đặt "ban_hoc": null.
 "mo_rong": true khi thuật ngữ / câu hỏi quá lớn để giải thích trong 1–3 câu (khái niệm rộng như agent, index, lineage, kappa…) — khi đó vẫn trả lời ngắn và giao diện sẽ mở trang "Tìm hiểu thêm"; nếu không thì false. Khi mo_rong=true, "chu_de" là thuật ngữ chính (≤ 4 từ), ngược lại "".
-Trả về DUY NHẤT một JSON: {"tra_loi": "...", "co_trong_bai": true|false, "nguon": ["mã đoạn đã dùng"], "ban_hoc": null, "mo_rong": true|false, "chu_de": ""}"""
+"danh_sach_doan": là toàn bộ đoạn của bài (ma, tieu_de, dong = các dòng slide, dong 0 = tiêu đề, dong 1.. = các ý). Công cụ của thầy: "hanh_dong": {"doan": "mã đoạn cần chiếu", "to_sang": "cụm từ cần tô sáng", "dong": số thứ tự dòng}. Khi học viên hỏi về PHẦN KHÁC của bài (đoạn trước / sau), đặt "doan" = mã đoạn đó để thầy chuyển slide qua. Luôn đặt "to_sang" = đúng cụm (≤ 8 từ) CHÉP NGUYÊN VĂN từ dòng slide mà câu trả lời đang giải thích, và "dong" = số dòng chứa cụm đó. Không chắc thì hanh_dong = null.
+Trả về DUY NHẤT một JSON: {"tra_loi": "...", "co_trong_bai": true|false, "nguon": ["mã đoạn đã dùng"], "ban_hoc": null, "mo_rong": true|false, "chu_de": "", "hanh_dong": null}"""
 
 NOT_IN_LESSON = "Bài %s hôm nay không có phần này nên mình không trả lời chắc được. Mình quay lại nội dung bài nhé."
 MIN_OVERLAP = 2
@@ -178,6 +179,32 @@ def _valid_react(d, cur, exclude=None):
     return {"ai": d["ai"], "loi": loi}
 
 
+def seg_lines(seg: dict) -> list:
+    """Các dòng slide của một đoạn: [0] = tiêu đề, [1..] = các ý (khớp sentences() của UI)."""
+    return [str(seg.get("tieu_de") or "")] + [x for x in re.split(r"(?<=[.!?])\s+", str(seg.get("noi_dung") or "")) if x]
+
+
+def _valid_action(d, segs):
+    """Công cụ của thầy: chuyển slide + tô sáng. Mã đoạn phải có; cụm tô sáng phải chép nguyên văn từ đoạn đó; dòng sai thì suy từ vị trí cụm."""
+    if not isinstance(d, dict):
+        return None
+    code = d.get("doan")
+    if code not in segs:
+        return None
+    lines = seg_lines(segs[code])
+    phrase = re.sub(r"\s+", " ", str(d.get("to_sang") or "")).strip()
+    if not phrase:
+        return None
+    phrase = " ".join(phrase.split()[:8])  # quá dài thì cắt còn 8 từ đầu (vẫn là đoạn chép nguyên văn)
+    where = [i for i, t in enumerate(lines) if phrase in t]
+    if not where:
+        return None
+    dong = d.get("dong")
+    if not (isinstance(dong, int) and not isinstance(dong, bool) and dong in where):
+        dong = where[0]
+    return {"doan": code, "to_sang": phrase, "dong": dong}
+
+
 def answer_question(code: str, cau_hoi: str, ctx: dict = None) -> dict:
     cau_hoi = (cau_hoi or "").strip()[:500]
     if not cau_hoi:
@@ -194,6 +221,7 @@ def answer_question(code: str, cau_hoi: str, ctx: dict = None) -> dict:
     data = {"doan_dang_hoc": ({"ma": code, "tieu_de": cur.get("tieu_de"), "noi_dung": cur.get("noi_dung")} if cur else None),
             "cac_doan_khac": [{"ma": c2, "tieu_de": g.get("tieu_de"), "noi_dung": g.get("noi_dung")}
                               for c2, g in segs.items() if c2 != code],
+            "danh_sach_doan": [{"ma": c2, "tieu_de": g.get("tieu_de"), "dong": seg_lines(g)} for c2, g in segs.items()],
             "cau_hoi_hoc_vien": cau_hoi}
     if c:
         data["boi_canh"] = c
@@ -211,6 +239,9 @@ def answer_question(code: str, cau_hoi: str, ctx: dict = None) -> dict:
         out = {"tra_loi": reply, "co_trong_bai": bool(d.get("co_trong_bai", True)), "mo_rong": mo_rong, "chu_de": chu_de,
                "nguon": [x for x in (d.get("nguon") or []) if x in segs][:4], "cach": "ai",
                "nguoi": peer or "tro_giang", "ban_hoc": None if peer else _valid_react(d.get("ban_hoc"), cur)}
+        act = _valid_action(d.get("hanh_dong"), segs)
+        if act:
+            out["hanh_dong"] = act
     except Exception:
         fb_cur = dict(cur, _code=code) if cur else {}
         out = _ask_fallback(fb_cur, segs, cau_hoi)

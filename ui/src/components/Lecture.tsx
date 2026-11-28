@@ -4,7 +4,7 @@ import {
   IconPlayerTrackPrevFilled, IconVolume, IconVolumeOff,
 } from '@tabler/icons-react';
 import {
-  afterCheck, NAMES, togglePin, nextSeg, pause, play, prevSeg, send, sentences, skipCheck, submitCheck, useClass,
+  afterCheck, askAct, NAMES, togglePin, nextSeg, pause, play, prevSeg, send, sentences, skipCheck, submitCheck, useClass,
 } from '../classroom';
 import { hasVietnameseVoice } from '../tts';
 import { Avatar, Robot } from './Avatar';
@@ -12,6 +12,7 @@ import { SummaryModal } from './SummaryModal';
 
 /** Chữ trên slide: bấm một từ hoặc bôi đen nhiều từ → hiện thanh nhỏ "Trích dẫn" / "Hỏi là gì" (không tự gửi). */
 let selectedAt = 0;
+const QUOTABLE = '.slide, .check, .ask-slide';
 const clean = (w: string) => w.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim();
 const showPop = (text: string, rect: DOMRect) => {
   const t = clean(text);
@@ -25,12 +26,12 @@ if (typeof document !== 'undefined') {
     const sel = window.getSelection();
     const t = sel?.toString().trim() ?? '';
     const node = sel?.anchorNode instanceof Element ? sel.anchorNode : sel?.anchorNode?.parentElement;
-    if (!t || !node?.closest('.slide') || !/\s/.test(t) || !sel || !sel.rangeCount) return;
+    if (!t || !node?.closest(QUOTABLE) || !/\s/.test(t) || !sel || !sel.rangeCount) return;
     // nở vùng chọn ra trọn từ (tránh "ài Ngày 6 v")
     const r = sel.getRangeAt(0);
     const host = (n: Node) => (n instanceof Element ? n : n.parentElement)?.closest('.ask-word');
     const a = host(r.startContainer), b = host(r.endContainer);
-    const all = [...document.querySelectorAll('.slide .ask-word')];
+    const all = [...(node.closest(QUOTABLE)?.querySelectorAll('.ask-word') ?? [])];
     const i = a ? all.indexOf(a) : -1, j = b ? all.indexOf(b) : -1;
     const full = i >= 0 && j >= i ? all.slice(i, j + 1).map((x) => x.textContent ?? '').join(' ') : t;
     selectedAt = Date.now(); showPop(full, r.getBoundingClientRect());
@@ -48,11 +49,16 @@ export function QuotePop() {
     <div className="quote-pop" style={{ left: pop.x, top: Math.max(8, pop.y - 46) }}>
       <button onClick={() => { useClass.setState({ quote: pop.text }); done(); setTimeout(() => (document.querySelector('.composer input') as HTMLInputElement | null)?.focus(), 0); }}>Trích dẫn</button>
       <span className="qp-sep" />
-      <button onClick={() => { const t = pop.text; done(); void send(`"${t}" là gì?`, { hoiTu: true }); }}>Hỏi là gì</button>
+      <button onClick={() => { const t = pop.text; done(); if (useClass.getState().ask1) askAct({ k: 'text', t: `"${t}" là gì?` }); else void send(`"${t}" là gì?`, { hoiTu: true }); }}>Hỏi là gì</button>
     </div>
   );
 }
-function Words({ text }: { text: string }) {
+/** Chữ bấm / bôi đen được. `hl`: cụm cần tô sáng (bút dạ vàng) — thầy chỉ cho học viên. */
+export function Words({ text, hl }: { text: string; hl?: string }) {
+  const at = hl ? text.indexOf(hl) : -1;
+  if (hl && at >= 0) {
+    return <>{at > 0 && <Words text={text.slice(0, at)} />}<mark className="hl"><Words text={hl} /></mark>{at + hl.length < text.length && <Words text={text.slice(at + hl.length)} />}</>;
+  }
   return (
     <>
       {text.split(/(\s+)/).map((w, i) => (/^\s+$/.test(w) || !w ? w : (
@@ -60,6 +66,26 @@ function Words({ text }: { text: string }) {
           onClick={(e) => { if (Date.now() - selectedAt > 400 && !(window.getSelection()?.toString().trim().includes(' '))) showPop(w, (e.currentTarget as HTMLElement).getBoundingClientRect()); }}>{w}</span>
       )))}
     </>
+  );
+}
+
+/** 📝 cạnh dòng slide đã có ghi chú hỏi đáp với thầy; rê chuột (hoặc chạm) để xem lại cuộc trò chuyện. */
+export function NoteMark({ doan, line }: { doan: string; line: number }) {
+  const all = useClass((s) => s.notes);
+  const [open, setOpen] = useState(false);
+  const notes = all.filter((n) => n.doan === doan && n.dong === line);
+  if (!notes.length) return null;
+  return (
+    <span className="note-mark" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button className="note-dot" aria-label="Xem ghi chú hỏi đáp" onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>📝</button>
+      {open && (
+        <span className="note-card" onClick={(e) => e.stopPropagation()}>
+          {notes.map((n) => (
+            <span key={n.id} className="note-qa"><span className="note-q">Em hỏi: {n.q}</span><span className="note-a"><b>Thầy:</b> {n.a}</span></span>
+          ))}
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -132,10 +158,10 @@ export function Lecture() {
 
         {phase !== 'welcome' && phase !== 'done' && (
           <div className="slide">
-            <h2><Words text={s.tieu_de} /><Pins line={0} /></h2>
+            <h2><Words text={s.tieu_de} /><Pins line={0} /><NoteMark doan={s.code} line={0} /></h2>
             <ul className="sents">
               {sents.slice(1).map((t, i) => (
-                <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}><Words text={t} /><Pins line={i + 1} /></li>
+                <li key={i} className={i + 1 === sentIdx ? 'now' : i + 1 < sentIdx ? 'past' : ''}><Words text={t} /><Pins line={i + 1} /><NoteMark doan={s.code} line={i + 1} /></li>
               ))}
             </ul>
             {hold === 'xen' && <div className="hold-tag">Trợ giảng dừng đọc để nghe bạn học</div>}
@@ -179,7 +205,7 @@ function CheckCard() {
   return (
     <div className="check">
       <div className="check-k">Câu kiểm tra sau đoạn · không tính điểm</div>
-      <div className="check-q">{s.cau_kiem_tra}</div>
+      <div className="check-q"><Words text={s.cau_kiem_tra} /></div>
       {check.lan !== 'xong' && (
         <>
           {check.lan === 'vi_sao' && <div className="check-why">Đúng hướng rồi! Bạn giải thích ngắn <b>vì sao</b> nhé — một hai câu thôi.</div>}
@@ -199,8 +225,8 @@ function CheckCard() {
         <>
           {check.skipped ? <div className="check-res">Đã bỏ qua câu này.</div> : res && (
             <div className={'check-res ' + (res.dung ? 'ok' : 'no')}>
-              <b>{res.dung ? 'Đúng' : 'Chưa đúng'}</b>{check.res2 && !check.res2.dung ? ' (phần giải thích chưa đủ)' : ''} · {check.res1?.phan_hoi}
-              {check.res2 && <div className="check-res2">{check.res2.phan_hoi}</div>}
+              <b>{res.dung ? 'Đúng' : 'Chưa đúng'}</b>{check.res2 && !check.res2.dung ? ' (phần giải thích chưa đủ)' : ''} · <Words text={check.res1?.phan_hoi ?? ''} />
+              {check.res2 && <div className="check-res2"><Words text={check.res2.phan_hoi} /></div>}
             </div>
           )}
           <div className="check-act"><button className="btn-teal" onClick={afterCheck}>Đoạn tiếp <IconChevronRight size={15} /></button></div>

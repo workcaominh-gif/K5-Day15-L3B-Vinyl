@@ -12,6 +12,7 @@ export type Mode = 'moi' | 'cu';
 export type Speaker = Who | 'hoc_vien';
 export type Msg = { flow?: string; id: string; who: Speaker; text: string; kieu?: string; note?: string; t: number; doan?: string; so?: boolean; hoi?: string;
   links?: RefLink[]; anh?: RefImage | null; moRong?: boolean; term?: string };
+export type Note = { id: string; doan: string; dong: number; to_sang: string; q: string; a: string; at: number };
 export type Phase = 'welcome' | 'playing' | 'paused' | 'check' | 'done';
 type Pending = { id: string; ai: Who; kieu: string; doan: string; at: number };
 
@@ -25,6 +26,13 @@ export const KIEU_LABEL: Record<string, string> = {
 };
 const NEEDS_REPLY = new Set(['hoi_kiem_tra', 'tra_loi_sai_de_sua']);
 const REPLY_WAIT_MS = 45000; // đủ chỗ cho bạn học nhắc dần (sau 5 s im lặng)
+const NOTES_KEY = 'vinyl-notes';
+function loadNotes(): Note[] { try { const v = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } }
+function saveNote(n: Omit<Note, 'id' | 'at'>) {
+  const note: Note = { ...n, id: uid(), at: Date.now() };
+  set((st) => ({ notes: [...st.notes, note] }));
+  try { localStorage.setItem(NOTES_KEY, JSON.stringify(S().notes)); } catch { /* không lưu được thì thôi */ }
+}
 const DECIDE_EVERY_MS = 30000; // hỏi bộ điều phối 30 s một lần (trước 12 s) để tiết kiệm token
 
 type State = {
@@ -37,7 +45,8 @@ type State = {
   lastActionAt: number; typingAt: number; draft: string; hidden: boolean;
   quote: string; pop: { x: number; y: number; text: string } | null; thinking: boolean;
   pins: { id: string; ai: Who; text: string; doan: string; line: number; open: boolean }[]; digestOpen: boolean;
-  ask1: { stage: AskStage; heard: string; q: string; answer: string } | null;
+  ask1: { stage: AskStage; heard: string; q: string; answer: string; viewSeg: number; hl: { doan: string; dong: number; to_sang: string } | null } | null;
+  notes: Note[];
   lastXenAt: number; lastXenKieu: string; lastXenReplied: boolean; vuaSai: boolean;
   // bộ điều phối
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
@@ -66,7 +75,7 @@ export const useClass = create<State>(() => ({
   mode: 'moi', phien: newPhien(), showDirector: false, muted: false, speed: 1,
   phase: 'welcome', segIdx: 0, sentIdx: 0, hold: null, caption: null,
   messages: [], pending: null, replyDeadline: 0,
-  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [], digestOpen: false, ask1: null,
+  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [], digestOpen: false, ask1: null, notes: loadNotes(),
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
@@ -596,7 +605,9 @@ let actResolve: ((a: AskAct) => void) | null = null;
 let queuedAct: AskAct | null = null; // bấm lúc thầy đang nói → giữ lại, xử lý ngay khi thầy nói xong
 export const askAct = (a: AskAct) => { const r = actResolve; actResolve = null; if (r) r(a); else queuedAct = a; if (a.k === 'confirm') stopSpeakingNow(); };
 const waitAct = () => new Promise<AskAct>((r) => { if (queuedAct) { const q = queuedAct; queuedAct = null; r(q); } else actResolve = r; });
-const setAsk = (p: Partial<NonNullable<ReturnType<typeof S>['ask1']>>) => set((st) => ({ ask1: { ...(st.ask1 ?? { stage: 'moi', heard: '', q: '', answer: '' }), ...p } }));
+const setAsk = (p: Partial<NonNullable<ReturnType<typeof S>['ask1']>>) => set((st) => ({ ask1: { ...(st.ask1 ?? { stage: 'moi', heard: '', q: '', answer: '', viewSeg: st.segIdx, hl: null }), ...p } }));
+/** ◀ ▶ trong màn hình hỏi: chỉ đổi slide trong cửa sổ, không đổi bài giảng. */
+export const askView = (d: number) => set((st) => st.ask1 && st.lesson ? ({ ask1: { ...st.ask1, hl: null, viewSeg: Math.max(0, Math.min(st.lesson.segments.length - 1, st.ask1.viewSeg + d)) } }) : {});
 const YES = /(hiểu rồi|hieu roi|^rồi|^roi|vâng|vang|dạ|^da\b|ok|okay|có ạ|co a|em hiểu|hiểu)/i;
 const NO = /(chưa|chua|không|khong)/i;
 let stopListen: () => void = () => {};
@@ -620,7 +631,7 @@ async function raiseHandFlow() {
   logEv('gio_tay', { phase: st.phase, co_xen: !!st.pending });
   const ownHold = st.phase === 'playing' && !st.hold;
   if (ownHold) { stopLecture(); set({ hold: 'xen' }); } else voiceCtl?.abort();
-  set({ ask1: { stage: 'moi', heard: '', q: '', answer: '' } });
+  set({ ask1: { stage: 'moi', heard: '', q: '', answer: '', viewSeg: st.segIdx, hl: null } });
   queuedAct = null; actResolve = null;
   try {
     await teacher('Mời em, em muốn hỏi gì?', 'moi');
@@ -648,11 +659,25 @@ async function raiseHandFlow() {
       setAsk({ stage: 'nghi', q, heard: q, answer: '' });
       addMsg('hoc_vien', q);
       let ans = 'Xin lỗi, thầy chưa trả lời được câu này. Em hỏi lại nhé.';
+      let act: { doan: string; to_sang: string; dong: number } | null = null;
       try {
         const a = await api.ask(seg()?.code ?? '', q, buildCtx(q));
         if (a && typeof a.tra_loi === 'string') ans = a.tra_loi;
+        const h = a?.hanh_dong;
+        if (h && S().lesson?.segments.some((x) => x.code === h.doan)) act = h;
       } catch { /* giữ câu xin lỗi */ }
-      addMsg('tro_giang', ans, { so: true, hoi: q });
+      if (act) {
+        // thầy tự lật slide tới đoạn liên quan, tô sáng cụm đang giải thích, rồi ghi chú vào đúng dòng đó
+        const segs = S().lesson!.segments, to = segs.findIndex((x) => x.code === act!.doan);
+        if (to !== S().ask1?.viewSeg) {
+          setAsk({ viewSeg: to, hl: null });
+          await teacher(`Mình cùng xem lại slide “${segs[to].tieu_de}” nhé.`, 'tra_loi');
+          if ((queuedAct as AskAct | null)?.k === 'confirm') { queuedAct = null; break; }
+        }
+        setAsk({ hl: { doan: act.doan, dong: act.dong, to_sang: act.to_sang } });
+        saveNote({ doan: act.doan, dong: act.dong, to_sang: act.to_sang, q, a: ans });
+      } else setAsk({ hl: null });
+      addMsg('tro_giang', ans, { so: true, hoi: q, ...(act ? { doan: act.doan } : {}) });
       await teacher(ans, 'tra_loi');
       if ((queuedAct as AskAct | null)?.k === 'confirm') { queuedAct = null; break; }
       // 3) hỏi "em hiểu chưa?" — chỉ đóng khi học viên xác nhận

@@ -27,6 +27,7 @@ export type AskResult = {
   tra_loi: string; co_trong_bai: boolean; nguon: string[]; cach: string; error?: string;
   nguoi?: string; ban_hoc?: { ai: string; loi: string } | null;
   mo_rong?: boolean; term?: string; links?: RefLink[]; anh?: RefImage | null;
+  hanh_dong?: { doan: string; to_sang: string; dong: number } | null;
 };
 export type RefLink = { title: string; url: string };
 export type RefImage = { url: string; nguon: string; tieu_de: string };
