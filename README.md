@@ -66,6 +66,20 @@ Gói miễn phí báo hết lượt: thêm `--wait 4` sau `eval` hoặc `simulat
 
 **Lượt có lỗi kỹ thuật** (cột `error` có chữ): không sửa tay file đó, chạy lại thành lượt mới và ghi vào bảng các lượt ở `eval/README.md`. Không xoá file lượt nào.
 
+## Giao diện lớp học bản thử (cho buổi dùng thử với học viên)
+
+Bản thử cải tiến trang **Preclass Online**: giữ bố cục trang (bài giảng bên trái, khung "Tương tác lớp học" bên phải), chỉ thay phần **bạn học AI xen vào khung Trao đổi** bằng bộ điều phối theo từng học viên (`codebase/agent.py`, đúng bản đã chấm ở `eval/`).
+
+```
+python ui/server.py        →  mở http://localhost:8790   (cần .env có model thật; xem docs/connect-model.md)
+```
+
+- Thanh **Bản thử**: chọn bộ điều phối **A · Mới** (theo từng học viên) hoặc **B · Cũ** (mô phỏng trang hiện tại: chung cả lớp, xen giữa đoạn, có tóm tắt). Mỗi học viên = một **Phiên mới**.
+- Trang đo trạng thái thật của học viên (im lặng, rời tab, đang gõ, vừa sai) → `POST /api/decide` → bạn học An / Bình / Chi xen (hỏi kiểm tra · nói sai để bạn sửa · kéo chú ý). Mỗi lúc một giọng: trợ giảng dừng đọc khi bạn học nói.
+- Cuối mỗi đoạn: câu kiểm tra (không tính điểm), chấm bằng `codebase/classroom.py` `check_answer()`; trả lời đúng mà quá ngắn → hỏi thêm "vì sao".
+- Mọi sự kiện ghi vào `validation/sessions/*.jsonl` (không ghi tên, không commit). **Kết quả buổi thử** tính metric `hoc_vien_dap_va_tra_loi_dung`: % lời xen được đáp, % đúng câu kiểm tra lần đầu, theo từng bộ điều phối.
+- Sửa giao diện: `cd ui && npm install && npm run dev` (cổng 5181, cần `python ui/server.py` chạy song song), xong `npm run build` để cập nhật `ui/dist`.
+
 Nhóm dùng stack khác (Node, Streamlit, notebook…): sửa hàm `run_app()` trong `run.py` để `python run.py` vẫn chạy được bản chạy thử, và giữ `answer()` trong `codebase/agent.py` để `eval`, `simulate` chạy được.
 
 ## Bản chạy thử — viết ở đâu
