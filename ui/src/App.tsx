@@ -10,6 +10,7 @@ import { Header } from './components/TopBars';
 import { DigestSettings } from './components/DigestSettings';
 import { PetBuddy } from './components/PetBuddy';
 import { FocusPlant } from './components/FocusPlant';
+import { AskModal } from './components/AskModal';
 
 export default function App() {
   const error = useClass((s) => s.error);
@@ -45,6 +46,7 @@ export default function App() {
       <DigestSettings />
       <PetBuddy />
       <FocusPlant />
+      <AskModal />
       <Results />
       <Guide />
       <Sandbox />

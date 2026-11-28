@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Robot } from './Avatar';
 import { listen, micSupported } from '../voiceInput';
-import { send, useClass } from '../classroom';
+import { openAsk, send, useClass } from '../classroom';
 import { stopSpeaking } from '../tts';
 
 /** Thú cưng AI chạy ở đáy trang: bấm vào → nói câu hỏi → tự gửi → trợ giảng trả lời bằng giọng (bong bóng chữ trên đầu). */
@@ -33,6 +33,7 @@ export function PetBuddy() {
   }, [last, phase, pending, state]);
 
   const click = () => {
+    if (useClass.getState().phase !== 'welcome' && useClass.getState().phase !== 'done') { openAsk(); return; } // trong giờ học: mở màn hình hỏi trực tiếp
     if (state === 'nghe') { stopRef.current(); return; }
     if (!micSupported()) { setBubble('Trình duyệt này chưa nghe được giọng nói. Thử Chrome nhé!'); return; }
     stopSpeaking(); setHeard(''); setBubble('Mình đang nghe nè…'); setState('nghe');

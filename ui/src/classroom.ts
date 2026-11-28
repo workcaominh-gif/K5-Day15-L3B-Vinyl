@@ -37,6 +37,7 @@ type State = {
   lastActionAt: number; typingAt: number; draft: string; hidden: boolean;
   quote: string; pop: { x: number; y: number; text: string } | null; thinking: boolean;
   pins: { id: string; ai: Who; text: string; doan: string; line: number; open: boolean }[]; digestOpen: boolean;
+  ask1: { stage: AskStage; heard: string; q: string; answer: string } | null;
   lastXenAt: number; lastXenKieu: string; lastXenReplied: boolean; vuaSai: boolean;
   // bộ điều phối
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
@@ -65,7 +66,7 @@ export const useClass = create<State>(() => ({
   mode: 'moi', phien: newPhien(), showDirector: false, muted: false, speed: 1,
   phase: 'welcome', segIdx: 0, sentIdx: 0, hold: null, caption: null,
   messages: [], pending: null, replyDeadline: 0,
-  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [], digestOpen: false,
+  lastActionAt: Date.now(), typingAt: 0, draft: '', hidden: false, quote: '', pop: null, thinking: false, pins: [], digestOpen: false, ask1: null,
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
@@ -587,36 +588,108 @@ onCameraEvent((e: CamEvent) => { const k = CAM_KIND[e.type]; if (k) sayTemplate(
 
 // ---------- giơ tay để hỏi / giơ ngón cái khi đã hiểu (camera, cục bộ) ----------
 let handBusy = false;
+// ---------- giơ tay → màn hình hỏi trực tiếp (vòng lặp tới khi học viên xác nhận "em hiểu rồi") ----------
+export type AskStage = 'moi' | 'nghe' | 'nghi' | 'tra_loi' | 'hoi_hieu' | 'cho';
+type AskAct = { k: 'confirm' } | { k: 'again' } | { k: 'text'; t: string };
+let actResolve: ((a: AskAct) => void) | null = null;
+/** Nút trong màn hình hỏi: xác nhận hiểu / hỏi tiếp bằng giọng / gõ câu hỏi. */
+let queuedAct: AskAct | null = null; // bấm lúc thầy đang nói → giữ lại, xử lý ngay khi thầy nói xong
+export const askAct = (a: AskAct) => { const r = actResolve; actResolve = null; if (r) r(a); else queuedAct = a; if (a.k === 'confirm') stopSpeakingNow(); };
+const waitAct = () => new Promise<AskAct>((r) => { if (queuedAct) { const q = queuedAct; queuedAct = null; r(q); } else actResolve = r; });
+const setAsk = (p: Partial<NonNullable<ReturnType<typeof S>['ask1']>>) => set((st) => ({ ask1: { ...(st.ask1 ?? { stage: 'moi', heard: '', q: '', answer: '' }), ...p } }));
+const YES = /(hiểu rồi|hieu roi|^rồi|^roi|vâng|vang|dạ|^da\b|ok|okay|có ạ|co a|em hiểu|hiểu)/i;
+const NO = /(chưa|chua|không|khong)/i;
+let stopListen: () => void = () => {};
+/** Nghe một câu (tối đa ms); nút bấm trong lúc nghe thắng. */
+function listenOrAct(ms: number): Promise<{ t: string } | AskAct> {
+  return new Promise((resolve) => {
+    let got = '', settled = false;
+    const done = (v: { t: string } | AskAct) => { if (settled) return; settled = true; clearTimeout(to); stopListen(); resolve(v); };
+    const to = window.setTimeout(() => done({ t: got }), ms);
+    waitAct().then((a) => done(a));
+    stopListen = listen((t, fin) => { got = t; setAsk({ heard: t }); if (fin) done({ t }); }, () => done({ t: got }));
+  });
+}
+async function teacher(text: string, stage: AskStage) { setAsk({ stage, answer: text }); if (queuedAct?.k === 'confirm') return; await say('tro_giang', text); }
+const stopSpeakingNow = () => { voiceCtl?.abort(); };
+
 async function raiseHandFlow() {
   const st = S();
-  if (handBusy || st.phase === 'welcome' || st.phase === 'done' || st.thinking) return;
-  if (st.draft.trim() && Date.now() - st.typingAt < 4000) return;
+  if (handBusy || st.phase === 'welcome' || st.phase === 'done') return;
   handBusy = true;
   logEv('gio_tay', { phase: st.phase, co_xen: !!st.pending });
   const ownHold = st.phase === 'playing' && !st.hold;
   if (ownHold) { stopLecture(); set({ hold: 'xen' }); } else voiceCtl?.abort();
-  const finish = () => { handBusy = false; if (ownHold && S().hold === 'xen' && !S().pending) releaseHold(); };
+  set({ ask1: { stage: 'moi', heard: '', q: '', answer: '' } });
+  queuedAct = null; actResolve = null;
   try {
-    const invite = 'Mời bạn, bạn muốn hỏi gì?';
-    addMsg('tro_giang', invite);
-    await say('tro_giang', invite);
-    let got = '', done = false, stop = () => {};
-    const text = await new Promise<string>((resolve) => {
-      const to = window.setTimeout(() => { if (!got) { stop(); resolve(''); } }, 8000);
-      stop = listen((t, fin) => { got = t; noteTyping(t); if (fin) { clearTimeout(to); done = true; resolve(t); } },
-        () => { clearTimeout(to); if (!done) resolve(got); });
-    });
-    set({ draft: '' });
-    if (!text.trim()) {
-      const t = 'Không sao, khi nào cần cứ giơ tay nhé.';
-      addMsg('tro_giang', t); await say('tro_giang', t);
-    } else if (S().pending) await send(text);
-    else await send(text, { hoiTu: true });
+    await teacher('Mời em, em muốn hỏi gì?', 'moi');
+    let q = '', empty = 0;
+    for (;;) {
+      if ((queuedAct as AskAct | null)?.k === 'confirm') { queuedAct = null; break; }
+      // 1) nghe câu hỏi (hoặc đợi nút / gõ chữ)
+      if (!q) {
+        setAsk({ stage: 'nghe', heard: '' });
+        const r = await listenOrAct(12000);
+        if ('k' in r) {
+          if (r.k === 'confirm') break;
+          if (r.k === 'text') q = r.t.trim();
+          continue;
+        }
+        q = r.t.trim();
+        if (!q) {
+          empty += 1;
+          if (empty >= 2) { setAsk({ stage: 'cho' }); const a = await waitAct(); if (a.k === 'confirm') break; if (a.k === 'text') q = a.t.trim(); empty = 0; continue; }
+          await teacher('Em cứ nói câu hỏi nhé, thầy đang nghe.', 'moi');
+          continue;
+        }
+      }
+      // 2) trả lời
+      setAsk({ stage: 'nghi', q, heard: q, answer: '' });
+      addMsg('hoc_vien', q);
+      let ans = 'Xin lỗi, thầy chưa trả lời được câu này. Em hỏi lại nhé.';
+      try {
+        const a = await api.ask(seg()?.code ?? '', q, buildCtx(q));
+        if (a && typeof a.tra_loi === 'string') ans = a.tra_loi;
+      } catch { /* giữ câu xin lỗi */ }
+      addMsg('tro_giang', ans, { so: true, hoi: q });
+      await teacher(ans, 'tra_loi');
+      if ((queuedAct as AskAct | null)?.k === 'confirm') { queuedAct = null; break; }
+      // 3) hỏi "em hiểu chưa?" — chỉ đóng khi học viên xác nhận
+      q = '';
+      for (;;) {
+        await teacher('Em hiểu chưa?', 'hoi_hieu');
+        const r = await listenOrAct(9000);
+        if ('k' in r) {
+          if (r.k === 'confirm') { q = '\u0000ok'; break; }
+          if (r.k === 'text') { q = r.t.trim(); break; }
+          break; // 'again' → hỏi câu mới
+        }
+        const t = r.t.trim();
+        if (t && YES.test(t) && !NO.test(t)) { q = '\u0000ok'; break; }
+        if (t && !NO.test(t.slice(0, 6))) { q = t; break; } // nói câu khác → coi là câu hỏi tiếp
+        if (t) { await teacher('Không sao, em hỏi chỗ nào chưa rõ nhé.', 'moi'); break; }
+        setAsk({ stage: 'cho' }); // im lặng → đợi nút / ngón cái
+        const a = await waitAct();
+        if (a.k === 'confirm') { q = '\u0000ok'; break; }
+        if (a.k === 'text') { q = a.t.trim(); break; }
+        break;
+      }
+      if (q === '\u0000ok') break;
+    }
+    await teacher('Tuyệt, mình học tiếp nhé!', 'tra_loi');
+    logEv('hieu_roi', { tu: 'man_hinh_hoi' });
   } catch { /* bỏ qua */ }
-  finish();
+  stopListen();
+  set({ ask1: null, draft: '' });
+  handBusy = false;
+  if (ownHold && S().hold === 'xen' && !S().pending) releaseHold();
 }
+/** Mở màn hình hỏi trực tiếp không cần camera (nút / thú cưng). */
+export const openAsk = () => { void raiseHandFlow(); };
 async function thumbsUpFlow() {
   const st = S();
+  if (st.ask1) { askAct({ k: 'confirm' }); return; } // đang ở màn hình hỏi: ngón cái = em hiểu rồi
   if (st.phase === 'welcome' || st.phase === 'done' || handBusy) return;
   logEv('hieu_roi', { phase: st.phase, co_xen: !!st.pending });
   const p = st.pending;
