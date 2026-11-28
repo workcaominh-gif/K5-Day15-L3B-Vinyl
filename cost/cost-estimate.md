@@ -40,3 +40,19 @@ Chi phí / task thành công = chi phí trung bình mỗi phiên ÷ tỉ lệ đ
 - Model: Sonnet đắt hơn Haiku khoảng 20 lần mỗi phiên ($0.0758 so với $0.0038); lượt 1–2 đã đạt với Haiku nên không cần model đắt hơn cho quyết định này.
 - Cắt gọi model: các lượt bị chặn bằng code (rời tab, đang gõ, vừa xen < 60 s, tấn công) không tốn token — trong mô phỏng chỉ khoảng 2/3 lượt có gọi model.
 - Chi phí ngoài model: hosting Vercel (gói miễn phí đủ cho buổi thử) · Vercel Blob lưu log · chưa tính giờ công người viết đoạn bài.
+
+### Bảng độ nhạy *(ước lượng: nhân tuyến tính từ `simulate-2`, không chạy lại model)*
+
+Mốc: Haiku, cơ sở 436 học viên, **$12.69 / tháng**, $0.0038 / task thành công. Trong mô phỏng, model được gọi ở khoảng **64%** số lượt (3.9 / 6 · 18.5 / 29 · 37.2 / 58 theo persona); phần còn lại bị chặn bằng code nên 0 token.
+
+| Cần gạt | Đổi thế nào | Chi phí / tháng (cơ sở) | Chi phí / task thành công |
+|---|---|---:|---:|
+| Mốc | — | $12.69 | $0.0038 |
+| Bỏ chặn bằng code, lượt nào cũng gọi model | 64% → 100% lượt (×1,56) | ~$19.8 | ~$0.0059 |
+| Học viên học nhiều hơn | số lượt / phiên ×2 | ~$25.4 | ~$0.0076 |
+| Giá token tăng | ×2 | ~$25.4 | ~$0.0076 |
+| Tỉ lệ đạt thấp hơn | 100% (lượt 2) → 83% (lượt 1) | $12.69 | ~$0.0046 |
+| Đổi model | Haiku → Sonnet 5.5 | $253.75 | $0.0758 |
+| Quy mô | 436 → 721 học viên (kịch bản cao) | $20.98 | $0.0038 |
+
+Đọc: cần gạt lớn nhất là **chọn model** (×20); các cần gạt khác chỉ đổi chi phí tối đa ×2. Prompt hiện ~1.000 token / lượt nên chưa đủ dài để prompt caching giảm đáng kể.

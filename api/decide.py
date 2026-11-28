@@ -4,14 +4,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from http.server import BaseHTTPRequestHandler
 import time
 
-from common import body, guard, send
+from common import body, model_guard, send
 from agent import ATTACK, answer  # codebase/agent.py — bộ điều phối đã chấm ở eval/
 from server import parse_output, to_state_string
 
 
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        if not guard(self):
+        if not model_guard(self):
             return
         try:
             st = body(self).get("state", {})

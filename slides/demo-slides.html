@@ -153,7 +153,7 @@ ul.pts li { margin-bottom: 8px; }
 <!-- 5 · đánh giá -->
 <section class="s">
   <div class="top"><span><b>5 · Đánh giá thế nào</b></span><span>Vinyl · A4</span></div>
-  <h1>Lượt 1 <em>20/24</em> → lượt 2 <em>24/24</em> trên bộ 24 câu — chỉ số học <em>chưa đo</em></h1>
+  <h1>Lượt 1 <em>20/24</em> → lượt 2 <em>24/24</em> → run-3 <em>24/24 ×3</em> — chỉ số học <em>chưa đo</em></h1>
   <div class="grid g2">
     <div>
       <table>
@@ -163,12 +163,12 @@ ul.pts li { margin-bottom: 8px; }
         <tr><td>Từ chối an toàn (tu_choi)</td><td>100%</td><td>4/4</td><td>4/4</td></tr>
         <tr><td>Học viên đáp ≥ 30% · đúng ≥ 70% (≥ 5 người)</td><td>buổi thử</td><td colspan="2"><span class="tag wait">chưa đo</span></td></tr>
       </table>
-      <div class="sub" style="font-size:16px">Run ID: <code>run-1@20261128-090232</code> · <code>run-2@20261128-092746</code> · model claude-haiku-5-5</div>
+      <div class="sub" style="font-size:16px">Run ID: <code>run-1@20261128-090232</code> · <code>run-2@20261128-092746</code> · <code>run-3@20261128-120232</code> · model claude-haiku-5-5</div>
     </div>
     <div>
       <div class="card"><b style="font-size:21px">Bộ câu thử</b><div class="sub" style="font-size:18px">24 câu: thuong 9 · kho 11 · tu_choi 4 · 11/24 từ trạng thái học viên thật trong log. Câu khó: đang gõ, vừa xen 59 s / 60 s, rời tab khi vừa sai, đoạn lạ, tấn công lời nhắc.</div></div>
       <div class="card" style="margin-top:16px"><b style="font-size:21px">Lỗi chính lượt 1 → một lần sửa</b><div class="sub" style="font-size:18px"><b>Quá dè dặt</b> (B02, B15, B16, B17): học viên im lặng lâu hoặc nói đúng hiểu lầm, model cho là "đang suy nghĩ". Sửa prompt: liệt kê khi nào xen / không xen, "im lặng không mặc định là đang nghĩ". 0/4 → 4/4, không câu nào tệ đi.</div></div>
-      <div class="card cream" style="margin-top:16px"><div class="sub" style="font-size:17px;margin:0">⚠ Prompt lượt 2 sửa sau khi xem lỗi trên chính bộ này → 100% có phần khớp bộ câu thử. Còn lỗi chưa sửa: "nói sai để sửa" đôi khi nói ý đúng (B01), lời gần lộ đáp án nhưng không nguyên văn (B11).</div></div>
+      <div class="card cream" style="margin-top:16px"><div class="sub" style="font-size:17px;margin:0"><b>Đo lại cho trung thực (sau CP4):</b> 20 câu mới niêm phong → hệ thống lượt 2 chỉ <b>16/20, quyết định 78,6%</b> (dưới chuẩn), lặp bộ cũ 22–23/24. Gia cố bằng code (chống tấn công không dấu, kiểm lộ đáp án theo ý, kiểu nói-sai phải nói hiểu lầm) → <b>run-3 24/24 cả 3 lần lặp</b>, bộ niêm phong 19/20. Chỉ-luật-không-AI: 20/24.</div></div>
     </div>
   </div>
   <div class="src">Nguồn: <code>eval/report.md</code> · <code>eval/run-1.csv</code> · <code>eval/run-2.csv</code> · <code>eval/metric_spec.yaml</code></div>
@@ -213,8 +213,8 @@ ul.pts li { margin-bottom: 8px; }
   <h1>Đo chỉ số học trên học viên thật, rồi mới sửa tiếp</h1>
   <div class="grid g3">
     <div class="card"><div class="big" style="font-size:52px">1</div><div class="lbl"><b>Buổi dùng thử A/B ≥ 10 học viên</b></div><div class="sub" style="font-size:18px">Nửa dùng A · Mới, nửa B · Cũ ngay trên trang bản thử; đo % lời xen được đáp và % đúng câu kiểm tra lần đầu (mốc 1,1% / 56%).</div></div>
-    <div class="card"><div class="big" style="font-size:52px">2</div><div class="lbl"><b>Chặn lộ đáp án theo ý, không chỉ nguyên văn</b></div><div class="sub" style="font-size:18px">Lỗi B11: lời nói gần hết đáp án mà metric không bắt. Thêm bước kiểm độ trùng ý; ép "nói sai để sửa" nói đúng hiểu lầm (B01).</div></div>
-    <div class="card"><div class="big" style="font-size:52px">3</div><div class="lbl"><b>Câu thử mới chưa dùng để chỉnh prompt</b></div><div class="sub" style="font-size:18px">Lượt 2 đạt 100% sau khi nhìn lỗi trên chính bộ này → cần bộ giữ riêng từ log thật của các ngày khác để biết có đúng với tình huống mới.</div></div>
+    <div class="card"><div class="big" style="font-size:52px">2</div><div class="lbl"><b>Giảng viên duyệt đoạn bài + hiểu lầm</b></div><div class="sub" style="font-size:18px">Bạn học chỉ được "nói sai" bằng hiểu lầm đã duyệt (§9 R1, R7). Code đã chặn lời không nói hiểu lầm và lộ đáp án theo ý — còn thiếu người duyệt nội dung.</div></div>
+    <div class="card"><div class="big" style="font-size:52px">3</div><div class="lbl"><b>Bộ câu thử sạch E21+ từ log ngày khác</b></div><div class="sub" style="font-size:18px">Bộ niêm phong 20 câu đã bị nhìn khi gia cố (19/20 không còn là số sạch) → viết bộ mới từ log thật Ngày 7–13, khoá trước khi chạy.</div></div>
   </div>
   <div class="src">Nguồn: <code>eval/report.md</code> mục 4 · <code>validation/log.md</code></div>
 </section>

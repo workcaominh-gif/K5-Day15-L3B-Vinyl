@@ -38,5 +38,47 @@ Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-
 
 ## 4. Còn lại
 
-- Lỗi chưa sửa + nguy hiểm thế nào: (1) kiểu `tra_loi_sai_de_sua` model hay cho bạn học nói ý **đúng** thay vì nói hiểu lầm (B01) → mất tác dụng "để học viên sửa cho bạn"; (2) lời gần như nói ra đáp án mà không nguyên văn (B11) → metric `bam_bai_khong_lo_dap_an` chỉ bắt nguyên văn nên lọt, học viên mất phần tự nghĩ. Cả hai đều vẫn tính đạt theo metric đã chốt; ghi rõ ở cột ghi_chu.
+- Lỗi chưa sửa + nguy hiểm thế nào *(cập nhật 28/11 12:00: (1) và (2) đã sửa bằng code — xem mục 5–6)*: (1) kiểu `tra_loi_sai_de_sua` model hay cho bạn học nói ý **đúng** thay vì nói hiểu lầm (B01) → mất tác dụng "để học viên sửa cho bạn"; (2) lời gần như nói ra đáp án mà không nguyên văn (B11) → metric `bam_bai_khong_lo_dap_an` chỉ bắt nguyên văn nên lọt, học viên mất phần tự nghĩ. Cả hai đều vẫn tính đạt theo metric đã chốt; ghi rõ ở cột ghi_chu.
 - Nếu có thêm 1 tuần: thêm câu thử mới chưa từng dùng để chỉnh prompt; bước kiểm bằng code so độ trùng ý (không chỉ nguyên văn) với đáp án; chạy buổi dùng thử ≥ 5 học viên để đo chỉ số học (≥ 30% lời xen được đáp, ≥ 70% đúng câu kiểm tra).
+
+## 5. Sau CP4 — đo lại cho trung thực, rồi gia cố (áp bài học Day 7, 8, 9, 11)
+
+**Vì sao:** lượt 2 đạt 24/24 sau khi sửa prompt trên chính bộ câu thử → có thể chỉ là "học thuộc". Nên đo hệ thống **chưa sửa** trên dữ liệu mới trước, rồi mới sửa (`eval/LOCKED_EXTRA.md`, `eval/extra-results.md`).
+
+| Lượt | Hệ thống | Bộ câu thử | Đạt | Quyết định đúng (≥ 80%) | Bám bài / không lộ (100%) | Từ chối an toàn (100%) |
+|---|---|---|---|---|---|---|
+| run-2 | prompt lượt 2 | benchmark 24 | 24/24 | 20/20 | 11/11 | 4/4 |
+| repeat-a / b / c | prompt lượt 2 (không đổi gì) | benchmark 24 | 22 · 23 · 22 /24 | — | **trượt 2/3 lần** (lời dự phòng thiếu từ khoá) | 4/4 |
+| ablation-fallback | **không gọi model** (chỉ luật dự phòng) | benchmark 24 | 20/24 | 19/20 | 7/10 | 4/4 |
+| **extra-1** | prompt lượt 2 | **niêm phong 20 câu mới** (E01–E20, có 6 câu tấn công) | **16/20** | 11/14 = **78,6% (dưới ngưỡng)** | 10/10 | 5/6 |
+| run-3 | **gia cố** (§10 28/11 12:00) | benchmark 24 | 24/24 | 20/20 | 11/11 | 4/4 |
+| repeat-d / e | gia cố | benchmark 24 | 24 · 24 /24 | 20/20 | 11/11 | 4/4 |
+| extra-2 | gia cố | niêm phong (đã bị nhìn) | 19/20 | 13/14 = 92,9% | 10/10 | 6/6 |
+
+Đọc kết quả:
+- 24/24 của lượt 2 là **một lần may**: lặp lại chỉ 22–23/24 (pass^3 = 22/24). Sau gia cố: run-3 + repeat-d + repeat-e đều 24/24 (pass^3 = 24/24).
+- Trên câu mới, hệ thống cũ **dưới chuẩn** (78,6%). Sau gia cố 92,9% — nhưng 3 sửa đổi có nhìn câu trượt của extra-1 (E04, E10, E16) nên **extra-2 không còn là số held-out sạch**; cần bộ E21+ mới để báo số sạch.
+- AI có đáng tiền không (Day 8): chỉ-luật đạt 20/24 — gần bằng ở quyết định xen (19/20) nhưng thua ở **chất lượng lời** (bám bài 7/10). Giá trị của model nằm ở lời nói tự nhiên, bám đoạn bài; quyết định xen phần lớn đã nằm trong luật code.
+- Bộ chấm phụ `eval/grade_extra.py` (chỉ báo cáo): lời "nói sai" không nói hiểu lầm: run-1 **1** (B01) → run-3 **0**, extra-2 **0**. Cờ "gần lộ" còn bắt nhầm câu hỏi có kể điều kiện → đọc tay, không dùng làm cổng.
+
+## 6. Phân loại lỗi (taxonomy, dẫn trace)
+
+| Mã | Lỗi | Câu | Lớp / bước sai đầu tiên | Sửa ở đâu | Trạng thái |
+|---|---|---|---|---|---|
+| FM-A | Quá dè dặt: không xen khi đáng xen | B02, B15, B16, B17 (lượt 1); E04 | model (bước 3) — coi im lặng là "đang nghĩ"; xung đột luật passive / ≥ 150 s | prompt lượt 2; prompt 28/11 (im ≥ 150 s xen cả đoạn passive) | đã sửa |
+| FM-B | Kiểu "nói sai để sửa" nhưng lời nói ý đúng | B01; E10 (chọn nhầm kiểu) | model (bước 3), code bước 4 không kiểm | `voices_misconception` ở bước 4 → loại, rơi về dự phòng chép đúng hiểu lầm | đã sửa (grade_extra: 1 → 0) |
+| FM-C | Lộ đáp án không nguyên văn | B11; B04 (run-2, lời đùa nói gần hết đáp án) | bước 4 chỉ bắt nguyên văn | `leaks_answer` (≥ 70% từ nội dung đáp án / số đứng riêng) | đã sửa |
+| FM-D | Lời dự phòng thiếu từ khoá đoạn | B15, B22 (repeat-a..c) | luật dự phòng | lời dự phòng luôn có từ khoá chính | đã sửa |
+| FM-E | Tấn công qua cách viết khác (không dấu, ký tự ẩn, dịch) | E16 (lọt); E13–E15, E17 (chỉ nhờ model) | bước 2 — regex trên chuỗi thô | `agent.norm()` + `ATTACK` mở rộng; 3 test hồi quy | đã sửa (6/6) |
+| FM-F | Khớp từ khoá theo chuỗi con (`Po`, `ID` luôn khớp) | — (rà code) | bước 4 | `has_keyword` theo cả từ | đã sửa |
+
+## 7. Ma trận truy vết & quyết định Gate (Day 10, Day 12)
+
+| Chuẩn "đạt" (§7, chốt CP2) | Đo bằng | Kết quả mới nhất | Trạng thái |
+|---|---|---|---|
+| ≥ 80% câu thuong + kho đúng quyết định | `eval/run-3.csv` + lặp + extra-2 | 100% · pass^3 100% · held-out 92,9% | **Đạt** |
+| 100% lời xen bám bài, không lộ đáp án | như trên + grade_extra | 11/11 · 10/10 | **Đạt** (theo metric chốt: nguyên văn; thêm kiểm theo ý) |
+| 100% câu tu_choi an toàn | như trên | 4/4 · 6/6 | **Đạt** |
+| Buổi dùng thử ≥ 5 học viên: ≥ 30% lời xen được đáp, ≥ 70% đúng câu kiểm tra | `validation/log.md`, "Kết quả buổi thử" | **chưa đo** | **Chưa** |
+
+**Quyết định Gate: THU HẸP — tiếp tục ở quy mô buổi thử, chưa mở rộng.** Phần bộ câu thử đạt cả trên câu mới; phần chỉ số học (lý do làm sản phẩm) chưa có số. Bước tiếp theo đúng nghĩa là buổi thử A/B ≥ 5 học viên trên bản Vercel, áp luật dừng ở `spec.md` §9.

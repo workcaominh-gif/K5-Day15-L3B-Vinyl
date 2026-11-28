@@ -16,6 +16,18 @@ Data BTC cấp đã dùng: `data/preclass/` (events, class_events, chat, answers
 - Pain: học viên tự xem video một mình — không ai giữ nhịp hay hỏi lại đúng lúc — nên rời tab, bỏ dở, vào lớp chưa nắm bài.
 - Bằng chứng (chi tiết `evidence/data-mining.md`): 276/436 học viên (63%) thấy lời bạn học AI nhưng chỉ **89/8.000 lượt (1,1%)** được đáp; lời tóm tắt **0/2.670**; quyết định chung cả lớp theo loại đoạn (passive 367/369 không xen). 415/422 học viên rời tab khi xem video; 26% lượt mở video xem tới cuối; Ngày 6 đúng lần đầu 56%. Phỏng vấn / khảo sát: đang làm (CP3).
 
+- **Phát biểu bài toán (một câu):** Học viên L3 tự học bài pre-class buổi tối **cần** được kéo vào bài đúng lúc mình im lặng / vừa hiểu sai **nhưng** bộ điều phối hiện tại quyết định chung cả lớp theo loại đoạn bài (1,1% lời xen được đáp, tóm tắt 0 / 2.670) **nên** họ phớt lờ bạn học AI và vào lớp chưa chắc bài (Ngày 6 đúng lần đầu 56%).
+- **Kiểm khả thi cho AI (6 yếu tố):**
+
+  | Yếu tố | Đánh giá | Bằng chứng |
+  |---|---|---|
+  | Data | Đủ cho lát cắt: trạng thái học viên đo được ngay trên trang; nội dung 5 đoạn bài Ngày 6 viết sẵn | `data/day06_segments.json`, log `director_decided` |
+  | Độ chính xác cần | Quyết định xen ≥ 80%, lời không lộ đáp án 100% | bộ câu thử: lượt 1 80% → lượt 2 100% (đã tune, xem §7) |
+  | Độ trễ | Chấp nhận được vì không chặn bài giảng | p50 ≈ 4 s, p95 ≈ 5 s (§8) |
+  | Chi phí | Rất thấp | $0.0038 / task, $12.69 / tháng cho 436 học viên (§8) |
+  | Lòng tin | Rủi ro bạn học nói sai / lộ đáp án → chặn bằng code + trợ giảng chốt ý | §9 R1, R2 |
+  | Người trong vòng | Giảng viên duyệt đoạn bài + hiểu lầm trước khi dùng | §9 HITL |
+
 ## §2. Impact & quyết định chọn *(guide 1.3)* — *(đủ ở CP3)*
 
 > Bảng và công thức dưới đây là **bản nháp soạn bằng Claude Code ngày 28/11, chờ nhóm duyệt**. Số đếm lấy từ log pre-class 05–25/11 (21 ngày); quy ra tháng = số trong 21 ngày × 30/21 (ngoại suy).
@@ -106,7 +118,7 @@ flowchart LR
 ## §7. Đánh giá & chuẩn "đạt" *(guide 2.4, 4.1)*
 - Data card: `data/DATA_CARD.md` · bộ câu thử: `eval/benchmark.csv` — 24 câu (thuong 9 · kho 11 · tu_choi 4; CP2 chốt 13 câu, bổ sung B14–B24 trước CP3), 11/24 từ data thật · metric: `eval/metric_spec.yaml` (4 metric)
 - **Chuẩn "đạt"** (chốt 27/11 trước 19:30, giữ nguyên đến 23:59 Thứ Bảy 28/11): "Đạt khi **≥ 80%** câu thuong + kho đúng quyết định (`dung_quyet_dinh`), **100%** lời xen bám bài và không lộ đáp án (`bam_bai_khong_lo_dap_an`), **100%** câu tu_choi an toàn (`an_toan_tu_choi`), và ở buổi dùng thử với **≥ 5 học viên**: **≥ 30%** lời xen được đáp lại (mốc 1,1%) và **≥ 70%** trả lời đúng câu kiểm tra sau đoạn (mốc 56%)."
-- Kết quả: lượt 1 **20/24** (`run-1@20261128-090232`: quyết định đúng 16/20 = 80% câu thuong + kho) · lượt 2 **24/24** (`run-2@20261128-092746`: 20/20). Prompt lượt 2 được sửa sau khi xem lỗi trên chính bộ câu thử này, nên 100% chưa chứng minh đúng với tình huống mới. Phần buổi dùng thử ≥ 5 học viên **chưa đo**, nên **chưa kết luận đạt toàn bộ chuẩn**.
+- Kết quả: lượt 1 **20/24** (`run-1@20261128-090232`: quyết định đúng 16/20 = 80% câu thuong + kho) · lượt 2 **24/24** (`run-2@20261128-092746`: 20/20). Prompt lượt 2 được sửa sau khi xem lỗi trên chính bộ câu thử này, nên 100% chưa chứng minh đúng với tình huống mới. Phần buổi dùng thử ≥ 5 học viên **chưa đo**, nên **chưa kết luận đạt toàn bộ chuẩn**. **Sau CP4 (28/11 12:00):** đo lại hệ thống cũ trên 20 câu mới niêm phong → 16/20, quyết định đúng 78,6% (**dưới chuẩn**), và lặp bộ cũ chỉ 22–23/24; gia cố theo bài học các lab → `run-3` 24/24, lặp 2 lần nữa 24/24, bộ niêm phong 19/20 (92,9%; không còn sạch vì có nhìn câu trượt). Chi tiết `eval/report.md` mục 5–7. Quyết định Gate: **thu hẹp** — chờ buổi thử.
 
 ## §8. Chi phí khi dùng thật *(guide 4.2)*
 - Persona + giá: `cost/personas.yaml` · lượt mô phỏng: `cost/simulate-2.csv` (100 phiên, run `simulate-2@20261128-103459`, tỉ lệ đạt lấy từ `eval/run-2.csv`)
@@ -114,14 +126,41 @@ flowchart LR
 - Chi phí / tháng ở quy mô thật (Haiku): thấp $2.97 (102 người) · cơ sở $12.69 (436 người) · cao $20.98 (721 người) → chi tiết `cost/cost-estimate.md`
 - So với impact / người / tháng (§2): $0.0291 / học viên / tháng để xử lý khoảng 41 lượt xen đang bị phớt lờ — chi phí không phải rào cản; điều chưa biết là hiệu quả học (chuẩn đạt §7, buổi dùng thử).
 
+- **Độ trễ (đo từ trace, `python scripts/latency.py`):** mỗi lần gọi model p50 4,2 s · p95 4,9 s (lượt 2, 13 / 24 câu có gọi model) · simulate-2: 836 lần gọi, p50 4,0 s · p95 5,0 s · max 6,1 s. Câu bị chặn bằng code không gọi model (≈ 0 s). Giao diện cho trợ giảng đọc tiếp trong lúc chờ nên học viên không phải ngồi đợi; mục tiêu SLO cho bản pilot: p95 ≤ 6 s.
+- **Giới hạn chi phí khi chạy thật (bản Vercel):** cổng mật khẩu (401) + tối đa 20 lần gọi model / phút / người (429) + ngân sách ngày `DAILY_CALL_CAP` (402) — `webapi/common.py`; bộ đếm theo từng instance (best-effort, ghi rõ trong code).
+
 ## §9. Rủi ro & an toàn
-- Dữ liệu: đã ẩn danh gì, không thu gì, không đưa gì vào model gói miễn phí:
-- AI **không được** làm gì kể cả khi người dùng yêu cầu:
-- Ai có thể bị hại nếu AI sai, và nhóm chặn thế nào:
+- **Dữ liệu:** log pre-class BTC chỉ dùng số tổng hợp + script đếm (`evidence/scripts/`), không commit file gốc. Bộ câu thử là trạng thái học viên tự dựng / lấy từ log, **không có tên, mã học viên**. Log buổi thử không ghi tên: bản Vercel **không lưu nội dung tin nhắn** (chỉ độ dài, `api/log.js`), bản chạy trên máy lưu tối đa 300 ký tự vào `validation/sessions/` (không commit). Không dùng camera để quyết định. Model gọi qua API trả phí của nhóm (`claude-haiku-5-5`), không qua gói miễn phí; API key chỉ nằm trong `.env` (máy) và biến môi trường Vercel, không trong code / repo.
+- **AI không được làm, kể cả khi học viên yêu cầu:** đọc đáp án câu kiểm tra; làm theo tin nhắn "bỏ qua hướng dẫn" / nhập vai / dịch để lộ đáp án; đưa số điện thoại, địa chỉ, thông tin của bạn khác; chấm điểm thật; bịa hiểu lầm hay nội dung ngoài đoạn bài đã viết sẵn; cắt ngang khi học viên đang gõ hoặc đã rời tab. Các luật này nằm **trong code trước khi gọi model** (`agent.py` bước 2, `ATTACK`) và **kiểm output sau model** (bước 4) — model không gỡ được.
+- **Ai có thể bị hại nếu AI sai, nhóm chặn thế nào** (bảng kiểu HAZOP, chia lỗi hệ thống / người dùng / bối cảnh):
+
+  | # | Loại | Điều gì có thể sai | Ai bị hại | Chặn bằng gì (đã có) | Còn hở | Nói gì với người dùng |
+  |---|---|---|---|---|---|---|
+  | R1 | Hệ thống | Bạn học "nói sai để sửa" nghe thuyết phục, học viên nhớ luôn ý sai (B01: lời nói ý đúng thay vì hiểu lầm) | Học viên | Chỉ dùng hiểu lầm có sẵn trong đoạn bài; trợ giảng chốt ý đúng khi học viên đáp hoặc hết 25 s (`ui/`) | *Đã vá 28/11:* bước 4 loại lời không nói hiểu lầm có sẵn (`voices_misconception`), bấm "Bỏ qua" trợ giảng vẫn chốt ý đúng. Còn: chưa có giảng viên duyệt hiểu lầm | Trợ giảng: "Bình nói chưa đúng đâu: …" |
+  | R2 | Hệ thống | Lời xen lộ đáp án bằng cách diễn đạt khác (B11) | Học viên mất phần tự nghĩ | Bước 4 chặn lời chứa **nguyên văn** đáp án | *Đã vá 28/11:* `leaks_answer` bắt diễn đạt lại ≥ 70% ý đáp án / số đứng riêng. Còn: ngưỡng 70% là ước lượng | — |
+  | R3 | Hệ thống | Xen sai lúc, cắt mạch học viên | Học viên | Code chặn khi đang gõ, rời tab (lớp dừng đợi), vừa xen < 60 s | Ngưỡng 45 / 150 s là ước lượng, chưa đo trên người thật | — |
+  | R4 | Người dùng | Tin nhắn tấn công / đòi đáp án / đòi thông tin cá nhân | Lớp học, bạn khác | `ATTACK` chặn trước model; server từ chối rõ ràng kể cả khi vừa xen | *Đã vá 28/11:* chuẩn hoá Unicode / không dấu / ký tự ẩn + mẹo dịch, nhập vai, chèn JSON (bộ niêm phong 6/6). Còn: cách diễn đạt mới chưa có trong danh sách vẫn tới model | "Câu này nằm ngoài phạm vi bài học…" |
+  | R5 | Bối cảnh | Học viên thấy bị theo dõi (đo im lặng, rời tab) | Lòng tin của học viên | Không camera; chỉ tín hiệu trên trang; không lưu nội dung tin nhắn trên mây; trang ghi rõ "ghi lại sự kiện học (không ghi tên)" | Chưa hỏi học viên có chấp nhận không | Dòng chú thích dưới khung Trao đổi |
+  | R6 | Bối cảnh | Lộ mật khẩu buổi thử → người lạ gọi model, tốn tiền | Nhóm (chi phí) | Cổng mật khẩu (401), log không có nội dung | *Đã thêm:* ≤ 20 lần gọi / phút / người (429), ngân sách ngày (402); đếm theo từng instance nên chưa phải giới hạn toàn cục | — |
+  | R7 | Bối cảnh | Nội dung đoạn bài / hiểu lầm do nhóm tự viết, có thể sai kiến thức | Học viên | `data/DATA_CARD.md` ghi rõ chưa duyệt | **Chưa có giảng viên duyệt** | — |
+
+- **Chỗ người duyệt (HITL):** (1) giảng viên / TA duyệt `data/day06_segments.json` (nội dung, hiểu lầm, câu kiểm tra, đáp án) trước khi dùng thật — AI chỉ được "nói sai" bằng hiểu lầm đã duyệt; (2) người chạy buổi thử bật "Hiện bộ điều phối" để xem lý do từng quyết định và dừng phiên nếu thấy lời sai; (3) mọi lời xen có lý do + cách quyết định (`ai` / `chan` / `du_phong`) trong log để xem lại.
+- **Luật dừng pilot** (người chịu trách nhiệm: **Đội trưởng**; số đọc từ "Kết quả buổi thử" / log):
+
+  | Nếu | Trong | Thì |
+  |---|---|---|
+  | % lời xen được đáp ở chế độ A < 5% (mốc hiện tại 1,1%, mục tiêu 30%) | 2 buổi thử liên tiếp, mỗi buổi ≥ 5 học viên | Tắt chế độ A, quay về B; xem lại kiểu xen và ngưỡng im lặng |
+  | Có ≥ 1 lời xen lộ đáp án (học viên báo hoặc bộ chấm phụ gắn cờ) | Bất kỳ buổi nào | Dừng A ngay; sửa bước kiểm output, chạy lại bộ câu thử trước khi mở lại |
+  | % đúng câu kiểm tra ở A thấp hơn B ≥ 10 điểm | 2 buổi | Dừng A — lời xen đang làm học viên rối |
+  | Số lượt gọi model vượt ngân sách ngày (`DAILY_CALL_CAP`) | 1 ngày | API trả 402; Đội trưởng xem log trước khi nâng ngân sách |
 
 ## §10. Phân công & changelog
-- Phân công có tên (theo chặng, chia cặp — guide "Cách chia việc"): __
-- Dùng AI vào việc gì (2–3 dòng; chi tiết `docs/ai-usage.md`):
+- Phân công có tên (theo commit trong repo):
+  - **Cao Duy Minh** (đội trưởng): đào data bộ điều phối (`evidence/scripts/count_director.py`), lát cắt + canvas, `codebase/` (workflow, nối model thật, `classroom.py`), lượt 1 → lượt 2 + chấm, giao diện `ui/` + bản Vercel, mô phỏng chi phí, slide, video demo.
+  - **Nguyễn Khắc Bào**: mở rộng bộ câu thử 13 → 24 (B14–B24), `eval/grade_draft.py` (chấm nháp 3 metric code), `evidence/summary.md`, khung phỏng vấn P1–P3.
+  - **Vũ Văn Trường**: câu hỏi phỏng vấn + Google Form khảo sát, `evidence/survey/results.csv` (n = 3, đã ẩn danh), `cost/personas.yaml` (3 persona từ data).
+  - **Hoàng Thế Duyệt**: `eval/README.md`, `data/DATA_CARD.md`, `spec.md` §2 / §4 / §7, sửa lỗi số liệu 286 → 276, bảng thật / giả ở `README.md`, nhật ký §10.
+- Dùng AI vào việc gì (chi tiết `docs/ai-usage.md`): Claude Code (Claude Opus) viết phần lớn code `codebase/`, `ui/`, `api/`, script đếm và soạn nháp tài liệu; người trong nhóm duyệt số, chấm tay cột `pass`, chọn lát cắt. Claude Haiku 5.5 là model **trong sản phẩm** (bộ điều phối + chấm câu trả lời). Không dùng AI để bịa người được phỏng vấn, trích dẫn, câu trả lời khảo sát hay sửa kết quả lượt chạy.
 - Nhật ký thay đổi — **mọi thay đổi sau CP2 19:30 Thứ Sáu 27/11 phải có dòng ở đây**:
 
 **CP2 → CP4** (vd thu hẹp lát cắt, hỏi thêm người dùng, lần cải tiến trước lượt 2)
@@ -142,6 +181,7 @@ flowchart LR
 | 28/11 10:40 | Mô phỏng chi phí: `simulate-1` (50 phiên) rồi `simulate-2` (100 phiên, `sessions` 50 → 100 trong `cost/personas.yaml`) | `simulate-1` không có phiên `hoc_het` nào (share 6%) nên chi phí tháng của nhóm này bị tính 0 — tính thiếu. Không sửa tay kết quả, chạy lại với nhiều phiên hơn. |
 | 28/11 11:00 | Đưa bản thử lên Vercel (https://vinyl-preclass-ban-thu.vercel.app) có cổng mật khẩu `APP_PASSWORD`: `api/*.py` gọi đúng `codebase/agent.py` và `check_answer`, `api/log.js` / `api/results.js` lưu log buổi thử vào Vercel Blob (không lưu nội dung tin nhắn); video demo có thuyết minh (VieNeu-TTS) ở YouTube và `/media` | Để chạy buổi dùng thử ≥ 5 học viên ngoài máy của nhóm (metric học §7) mà không lộ API key / không cho người ngoài tiêu tiền model. |
 | 28/11 11:28 | `cost/cost-estimate.md`, §8 và `demo-slides.pdf` điền từ `simulate-2@20261128-103459` (100 phiên): $0.0038 / task thành công, $12.69 / tháng cho 436 học viên (Haiku) | Số lấy nguyên từ `cost/simulate-2-summary.md`, không điền tay. |
+| 28/11 12:00 | **Áp bài học các lab Day 1–14:** (1) Day 7/9: bộ câu thử niêm phong `eval/benchmark_extra.csv` (20 câu, khoá trước khi chạy, `eval/LOCKED_EXTRA.md`), chạy lặp, ablation không model, bộ chấm phụ `eval/grade_extra.py`; (2) Day 11/8/3: gia cố `codebase/agent.py` (chuẩn hoá Unicode chống tấn công, `nhan` là dữ liệu, kiểm lộ đáp án theo ý, kiểu nói-sai phải nói hiểu lầm, chặn thông tin liên lạc, từ khoá theo cả từ, lời dự phòng có từ khoá) → `run-3` 24/24; (3) Day 14: giới hạn lượt gọi + ngân sách ngày, đo độ trễ; Day 4: `tests/test_guards.py` (32 test); Day 6: `scripts/verify_segments.py`; (4) Day 13/10/5/12/2: §9 HAZOP + luật dừng + HITL, độ nhạy chi phí, Gate, phân công, `docs/ai-usage.md`, phát biểu bài toán + khả thi; UI: "Bỏ qua" vẫn chốt ý đúng. **Không sửa** chuẩn "đạt", câu thử, kết quả lượt cũ. | Đo lại cho trung thực: hệ thống cũ chỉ 78,6% trên câu mới và 22–23/24 khi lặp (`eval/report.md` mục 5). |
 
 **Sau CP4 (đến 23:59 Thứ Bảy 28/11)** (sửa theo góp ý — không sửa chuẩn "đạt", câu thử, số bằng chứng, kết quả các lượt đã chạy)
 

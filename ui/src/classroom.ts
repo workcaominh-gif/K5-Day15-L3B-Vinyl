@@ -308,12 +308,19 @@ export async function send(text: string) {
   addMsg('tro_giang', 'Mình đã ghi lại câu của bạn. Bản thử này chỉ thử phần bạn học AI xen vào, chưa trả lời câu hỏi tự do.');
 }
 
-export function skipReply() {
+export async function skipReply() {
   const p = S().pending;
   if (!p) return;
   clearTimeout(replyTimer);
   logEv('bo_qua_xen', { xen_id: p.id });
   set({ pending: null });
+  const s = seg();
+  if (S().mode === 'moi' && p.kieu === 'tra_loi_sai_de_sua' && s) {
+    // §9 R1: bạn học vừa nói sai — học viên bỏ qua thì trợ giảng vẫn chốt lại ý đúng, không để ý sai trôi qua
+    const t = `${NAMES[p.ai]} nói chưa đúng đâu nhé: ${lastSentence(s)}`;
+    addMsg('tro_giang', t);
+    await say('tro_giang', t);
+  }
   if (S().hold) releaseHold();
 }
 
