@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useRef, useState } from 'react'
 import { IconCamera, IconCameraOff } from '@tabler/icons-react'
 import { cameraState, onCameraEvent, startCamera, stopCamera, type CamEvent, type CamState } from '../camera'
@@ -71,12 +72,11 @@ export function CameraToggle() {
         </div>
       )}
       {err && <div className="cam-pop" role="alert">{err}</div>}
-      {on && (
+      {on && createPortal( // hiện ở góc trang, không bị ẩn theo menu ⋯
         <div className="cam-pip">
           <video ref={video} muted playsInline />
           <div className="cam-status">{statusLine(st)}</div>
-        </div>
-      )}
+        </div>, document.body)}
     </div>
   )
 }

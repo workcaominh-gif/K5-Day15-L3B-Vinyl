@@ -561,13 +561,14 @@ const LIVE_T: Record<string, ((p: string) => Line | Line[])[]> = {
         () => ({ ai: 'chi', loi: 'Gợi ý nhỏ: trong đoạn vừa giảng có đúng một câu nói thẳng về chuyện này. Câu nào nhỉ?' }),
   ],
   // camera (opt-in): trêu nhẹ theo nét mặt/ánh mắt
-  look_away: [],  // tắt: bạn học chỉ giải thích từng dòng slide
-  smile: [],  // tắt: bạn học chỉ giải thích từng dòng slide
-  yawn: [],  // tắt: bạn học chỉ giải thích từng dòng slide
-  frown: [],  // tắt: bạn học chỉ giải thích từng dòng slide
-  eyes_closed: [],  // tắt: bạn học chỉ giải thích từng dòng slide
-  absent: [],  // tắt: bạn học chỉ giải thích từng dòng slide
-  look_back: [],  // tắt: bạn học chỉ giải thích từng dòng slide
+  look_away: [() => ({ ai: 'an', loi: 'Ơ, bạn đang nhìn đi đâu đó? Bài đang tới chỗ hay nè.' }), () => ({ ai: 'khoa', loi: 'Mình thấy bạn quay đi, chỗ này quan trọng đó, nhìn lại slide nhé.' })],
+  smile: [() => ({ ai: 'an', loi: 'Thấy bạn cười rồi! Chắc chỗ này dễ hiểu ha.' }), () => ({ ai: 'mai', loi: 'Bạn cười tươi ghê, học vui là nhớ lâu đó.' })],
+  yawn: [() => ({ ai: 'chi', loi: 'Mình thấy bạn ngáp, đứng dậy vươn vai 10 giây rồi học tiếp nhé.' }), () => ({ ai: 'khoa', loi: 'Ngáp rồi kìa, uống ngụm nước cho tỉnh nha.' })],
+  frown: [() => ({ ai: 'chi', loi: 'Bạn nhíu mày, chỗ nào chưa rõ? Bôi đen chữ trên slide để hỏi mình nhé.' }), () => ({ ai: 'an', loi: 'Trông bạn đang suy nghĩ dữ lắm, cần mình giải thích lại không?' })],
+  eyes_closed: [() => ({ ai: 'khoa', loi: 'Bạn nhắm mắt lâu quá, buồn ngủ rồi hả? Nghỉ một chút cũng được.' })],
+  absent: [() => ({ ai: 'mai', loi: 'Không thấy bạn trước camera nữa, lớp chờ bạn nha.' })],
+  present: [() => ({ ai: 'an', loi: 'Chào bạn, mình thấy bạn rồi nè! Học cùng nhau nhé.' })],
+  look_back: [() => ({ ai: 'an', loi: 'A, bạn quay lại rồi! Mình học tiếp nhé.' })],
 };
 function sayTemplate(kind: string, p: string, gap: number) {
   if (!LIVE_T[kind]?.length || !liveOk(gap) || S().hold === 'xen') return false;
@@ -580,7 +581,7 @@ function sayTemplate(kind: string, p: string, gap: number) {
 export function liveEvent(kind: keyof typeof LIVE_T, p = '') { sayTemplate(kind, p, LIVE_GAP_MS); }
 
 // sự kiện camera → phản ứng tức thì (camera.ts đã giới hạn tần suất; đây giới hạn thêm theo nhịp chung)
-const CAM_KIND: Record<string, string> = { look_away: 'look_away', smile: 'smile', yawn: 'yawn', frown: 'frown', eyes_closed: 'eyes_closed', absent: 'absent', look_back: 'look_back' };
+const CAM_KIND: Record<string, string> = { present: 'present', look_away: 'look_away', smile: 'smile', yawn: 'yawn', frown: 'frown', eyes_closed: 'eyes_closed', absent: 'absent', look_back: 'look_back' };
 onCameraEvent((e: CamEvent) => { const k = CAM_KIND[e.type]; if (k) sayTemplate(k, '', LIVE_GAP_MS); });
 function cameraSummary() {
   const c = cameraState();
@@ -665,6 +666,7 @@ async function liveLook() {
 export function liveTick() {
   const st = S(), now = Date.now();
   if (st.mode !== 'moi' || st.phase === 'welcome' || st.phase === 'done' || st.hidden) return;
+  if (cameraState().on && roomSharingEnabled() && now - lastLookAt > LOOK_EVERY_MS) { lastLookAt = now; void liveLook(); } // bình luận khung cảnh (khi đã đồng ý)
   if ((st.hold === 'xen' || st.pending) && !nudging()) return;
 
   // Câu kiểm tra đang mở / bạn học đang chờ đáp: chuyển sang nhắc làm bài, dừng ngay khi học viên nộp.
