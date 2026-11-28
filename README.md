@@ -101,7 +101,7 @@ Nhóm dùng stack khác (Node, Streamlit, notebook…): sửa hàm `run_app()` t
 | Lời gọi AI ở quyết định trung tâm | **Thật** (bắt buộc từ CP3) | Model: `claude-haiku-5-5` (`eval/run-2.csv`) |
 | Chặn không xen (rời tab, đang gõ, giãn cách 60 giây, đoạn lạ, một số mẫu tấn công) | **Thật** (code) | `codebase/agent.py` |
 | Trạng thái học viên trong bộ câu thử | **Giả** (tự dựng) | `data/DATA_CARD.md` |
-| Giao diện lớp học, bước giáo viên AI sửa lời sai | **Chưa có** trong repo | `spec.md` §4 |
+| Giao diện lớp học `ui/`, bước trợ giảng sửa lời sai | **Thật**, gọi `agent.py`; bước sửa **còn hở** (bấm "bỏ qua" thì không sửa); chưa có buổi dùng thử | `spec.md` §4 |
 
 ## Dùng AI vào việc gì
 

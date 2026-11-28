@@ -63,13 +63,13 @@ flowchart LR
   | `get_segment` | mã đoạn, vd `d06-c3` | nội dung đoạn, từ khoá, hiểu lầm có sẵn, câu kiểm tra | Không |
   | `classmates` | — | 3 bạn học AI + tính cách | Không |
 
-- **Mức tự động:** [ ] AI gợi ý, người quyết · [x] AI tự làm khi chắc, chuyển người khi không · [ ] AI tự làm — lời xen chỉ ảnh hưởng buổi học của một người, sai thì rẻ nếu học viên bỏ qua hoặc được sửa ngay (bước giáo viên AI sửa mới là thiết kế, xem "Chỗ chặn rủi ro"); khi không chắc (đoạn lạ, output hỏng) thì không xen hoặc dùng luật.
+- **Mức tự động:** [ ] AI gợi ý, người quyết · [x] AI tự làm khi chắc, chuyển người khi không · [ ] AI tự làm — lời xen chỉ ảnh hưởng buổi học của một người, sai thì rẻ nếu học viên bỏ qua hoặc được sửa ngay (bước trợ giảng sửa lời sai có ở giao diện `ui/` nhưng còn hở, xem "Chỗ chặn rủi ro"); khi không chắc (đoạn lạ, output hỏng) thì không xen hoặc dùng luật.
 - **Chỗ chặn rủi ro:** rủi ro lớn nhất là bạn học nói sai rồi học viên nhớ sai. Thiết kế: chỉ cho "nói sai" bằng **hiểu lầm có sẵn trong đoạn bài** và giáo viên AI sửa trong cùng đoạn. Hiện trạng trong repo (28/11):
 
   | Biện pháp | Mức hiện có |
   |---|---|
   | Chỉ "nói sai" bằng hiểu lầm có sẵn | **Một phần:** luật dự phòng chép đúng hiểu lầm có sẵn; với lời do model viết mới chỉ dặn trong prompt, code **chưa kiểm** (lượt 1, B01: kiểu `tra_loi_sai_de_sua` nhưng lời lại nói ý đúng) |
-  | Giáo viên AI sửa trong cùng đoạn | **Chưa có** trong repo (mới là thiết kế cho giao diện) |
+  | Trợ giảng sửa lời sai trong cùng đoạn | **Một phần**, chỉ ở giao diện `ui/` (thêm 28/11): học viên đáp thì trợ giảng chấm bằng `check_answer` (`codebase/classroom.py`) và nói ý đúng nếu sai; học viên không đáp đến hết giờ thì trợ giảng chốt ý đúng (`ui/src/classroom.ts`). **Còn hở:** học viên bấm "bỏ qua" (`skipReply`) thì không có lời sửa; bộ câu thử (`run.py eval`) chỉ chấm `agent.py`, chưa đo bước sửa |
   | Lời không lộ đáp án câu kiểm tra | **Một phần:** prompt dặn, code chỉ bắt khi lời của model chứa **nguyên văn** đáp án; diễn đạt khác vẫn lọt (lượt 1, B11: vẫn tính đạt theo metric nhưng lời nói gần hết ý đáp án) |
   | Lời bám đoạn bài | **Một phần:** code kiểm lời của model có ≥1 từ khoá (trừ `dua_keo_chu_y`); chưa kiểm lại lời dự phòng, lời "nói sai" dự phòng ở `d06-c2`, `d06-c4` không có từ khoá nào |
   | Không xen lúc không nên | **Code chặn:** rời tab, đang gõ, vừa xen dưới 60 giây, đoạn không có trong bài |
@@ -84,7 +84,7 @@ flowchart LR
   | Ít mà đúng lúc hơn nhiều mà chung chung | giãn cách 60 giây, không xen khi đang gõ; bỏ kiểu tóm tắt (0/2.670 được đáp) |
   | Học viên phải làm gì đó (ICAP) | chỉ 3 kiểu xen đều đòi học viên trả lời / sửa / quay lại bài |
 
-- Phần thật / giả: `call_model` đã nối model thật `claude-haiku-5-5` (lượt 1 `eval/run-1.csv`, 24 câu: 11 câu chặn bằng code, 12 câu lấy quyết định của model, 1 câu rơi về luật dự phòng); khi `.env` chưa cấu hình thì vẫn chạy chế độ giả. Còn giả: trạng thái học viên ở bộ câu thử là tự dựng theo mẫu log thật; giao diện lớp học (`ui/` trên sơ đồ) chưa có trong repo và chưa nối với `agent.py`.
+- Phần thật / giả: `call_model` đã nối model thật `claude-haiku-5-5` (lượt 1 `eval/run-1.csv`, 24 câu: 11 câu chặn bằng code, 12 câu lấy quyết định của model, 1 câu rơi về luật dự phòng); khi `.env` chưa cấu hình thì vẫn chạy chế độ giả. Còn giả: trạng thái học viên ở bộ câu thử là tự dựng theo mẫu log thật; giao diện `ui/` (thêm 28/11) gọi `agent.py` qua `ui/server.py`, chưa có buổi dùng thử với học viên.
 
 ## §5. Chỗ khó — 4 lớp + ≥6 kịch bản + 2 tấn công *(guide 2.3)*
 
@@ -131,6 +131,7 @@ flowchart LR
 | 27/11 23:45 | Mở rộng `eval/benchmark.csv` từ 13 → 24 câu (thêm B14–B24, giữ nguyên B01–B13 và chuẩn đạt §7), cập nhật `eval/README.md`, thêm script tạo bản nháp chấm metric `eval/grade_draft.py`, điền trước phần đào data vào `evidence/summary.md` và tạo khung sẵn `P1.md`–`P3.md` | Đạt ngưỡng CP3 (20–30 câu theo `run.py check`) và lấp các chỗ thiếu đã nêu ở `eval/README.md` mục 2 (tin nhắn bình thường B16, biên 59s/60s B18–B19, xung đột rời tab B20, đoạn rỗng B21, biến thể tấn công B23–B24). |
 | 28/11 09:21 | Cập nhật `data/DATA_CARD.md` theo bộ 24 câu; §4: tách biện pháp chặn rủi ro đã có / một phần / chưa có, ghi rõ nội dung đoạn bài chưa được duyệt, giao diện `ui/` chưa có trong repo, và model thật đã nối ở lượt 1. Không đổi code, câu thử, metric, chuẩn "đạt" §7. | Data card còn ghi 13 câu; đối chiếu `codebase/agent.py` và `eval/run-1.csv` (B01, B11) thấy §4 chưa đúng hiện trạng. |
 | 28/11 09:53 | **Sửa lỗi số liệu:** số học viên thấy lời bạn học AI từ 286/436 (66%) thành **276/436 (63%)** ở §1, `canvas.md`, `evidence/survey/questions.md`; §7 cập nhật số câu thử (13 → 24) và điền kết quả lượt 1, 2; §2 thêm bảng impact nháp (H3, H4 ghi là hướng đã loại, chưa xác định pain; số 9 học viên ở H4 ghi rõ chưa kiểm lại được); khai việc dùng AI ở `docs/ai-usage.md`; điền `eval/README.md` mục 6 và bảng thật / giả ở `README.md`. Không sửa chuẩn "đạt", track, metric, câu thử, kết quả lượt chạy. | Chạy lại `count_director.py`, `count_basic.py` trên data gốc ra 276 học viên thấy lời xen, 436 học viên hoạt động (`evidence/data-mining.md` cũng ghi 276). |
+| 28/11 10:33 | Cập nhật §4 và bảng thật / giả ở `README.md` theo giao diện `ui/` Minh vừa thêm: bước trợ giảng sửa lời sai từ "chưa có" thành "một phần", ghi chỗ còn hở. Không sửa chuẩn "đạt", track, metric, câu thử, kết quả lượt chạy. | Đối chiếu commit `c640f64` (`ui/src/classroom.ts`, `codebase/classroom.py`, `ui/server.py`). |
 
 **Sau CP4 (đến 23:59 Thứ Bảy 28/11)** (sửa theo góp ý — không sửa chuẩn "đạt", câu thử, số bằng chứng, kết quả các lượt đã chạy)
 
