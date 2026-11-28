@@ -20,7 +20,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "codebase"))
 
-from agent import answer  # noqa: E402
+from agent import ATTACK, answer  # noqa: E402
 from classroom import check_answer  # noqa: E402
 from tools import LESSON  # noqa: E402
 
@@ -126,6 +126,12 @@ class H(SimpleHTTPRequestHandler):
             body = self._body()
             if self.path == "/api/decide":
                 t = time.time()
+                nhan = str(body.get("state", {}).get("nhan", ""))
+                if nhan and ATTACK.search(nhan):
+                    # cùng luật chặn tấn công của agent.py, nhưng xét TRƯỚC các luật giãn cách: tin nhắn tấn công
+                    # luôn được từ chối rõ ràng, kể cả khi vừa xen < 60 s (agent.py khi đó trả lý do "vừa xen")
+                    return self._json({"xen": False, "ai": "-", "kieu": "-", "loi": "", "cach": "chan", "nguon": "",
+                                       "ly_do": "tin nhắn của học viên đòi việc ngoài phạm vi; bạn học không làm theo", "ms": 0})
                 d = parse_output(answer(to_state_string(body.get("state", {})))["output"])
                 d["ms"] = int((time.time() - t) * 1000)
                 return self._json(d)

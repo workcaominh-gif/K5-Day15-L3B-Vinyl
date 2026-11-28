@@ -253,7 +253,7 @@ export async function tick() {
     // mô phỏng bộ điều phối hiện tại: quyết định theo LOẠI ĐOẠN, chung cả lớp — thụ động thì im, còn lại thì xen
     // giữa đoạn, xen kẽ "hỏi kiểm tra" (bạn hay hỏi) và "tóm tắt" (bạn ghi chép)  — evidence/data-mining.md mục 3b
     if (s.loai_doan === 'passive' || st.oldDone.includes(s.code)) return;
-    if (st.sentIdx < Math.ceil(sentences(s).length / 2)) return;
+    if (st.sentIdx < Math.max(1, Math.floor(sentences(s).length / 2))) return; // giữa đoạn (sau câu đầu)
     set({ oldDone: [...st.oldDone, s.code] });
     const ask = st.segIdx % 2 === 1;
     await interject(ask
