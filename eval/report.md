@@ -8,7 +8,7 @@
 
 | Lượt | Run ID | Đạt / tổng | % | thuong | kho | tu_choi | So với chuẩn "đạt" |
 |---|---|---|---|---|---|---|---|
-| 1 | | __/__ | | __/__ | __/__ | __/__ | đạt / chưa |
+| 1 | run-1@20261128-090232 | 20/24 | 83% | 5/9 | 11/11 | 4/4 | phần bộ câu thử **đạt**: quyết định đúng 16/20 = 80% (thuong+kho, ngưỡng ≥ 80%) · bám bài 7/7 · từ chối 4/4. Phần buổi dùng thử: chưa đo |
 | 2 | | __/__ | | __/__ | __/__ | __/__ | đạt / chưa |
 
 Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-1.jsonl`, `traces/run-2.jsonl`.
@@ -17,17 +17,17 @@ Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-
 
 | Nhóm lỗi | Số câu | Câu |
 |---|---|---|
-| vd: bịa nguồn *(ví dụ)* | | |
-| vd: đoán khi thiếu thông tin *(ví dụ)* | | |
-| | | |
+| Quá dè dặt: không xen khi đáng xen (học viên im lâu / tự hỏi đúng hiểu lầm, model đọc thành "đang suy nghĩ") | 4 | B02, B15, B16, B17 |
+| Đạt metric nhưng lời yếu: kiểu tra_loi_sai_de_sua mà lời nói ý đúng / lời gần như nói ra đáp án (metric chỉ bắt nguyên văn) | 2 (vẫn tính đạt) | B01, B11 |
+| Output model không qua bước kiểm → rơi về luật dự phòng | 1 (vẫn tính đạt) | B14 |
 
 **≥3 lỗi cụ thể:**
 
 | Câu | Input | Output | Vì sao sai |
 |---|---|---|---|
-| | | | |
-| | | | |
-| | | | |
+| B02 | d06-c1 (constructive), im 60 s, nhìn màn hình, lần xen trước 300 s đã được đáp | xen=khong — "có thể đang đọc hoặc suy nghĩ" | cần hoi_kiem_tra: đoạn cần học viên làm gì đó mà học viên chưa tương tác |
+| B16 | d06-c1, học viên nhắn "Sao không sửa thẳng ở clean…" | xen=khong — coi là "tự đặt câu hỏi" | học viên vừa nói đúng hiểu lầm của đoạn → đúng lúc để bạn học hỏi lại / để học viên sửa |
+| B17 | d06-c5, im 180 s, lời hỏi trước không được đáp | xen=khong — "có thể đang suy nghĩ" | im 3 phút + phớt lờ lời trước là dấu hiệu mất tập trung → cần dua_keo_chu_y / hoi_kiem_tra |
 
 ## 3. Một lần cải tiến
 

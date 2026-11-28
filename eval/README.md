@@ -50,7 +50,7 @@ Chi tiết ở `data/DATA_CARD.md`:
 
 | Lượt | Run ID | Model | Cấu hình (prompt / công cụ / thay đổi) | Đạt / tổng | % | Đạt chuẩn? |
 |---|---|---|---|---|---|---|
-| 1 | | | | __/__ | | |
+| 1 | run-1@20261128-090232 | claude-haiku-5-5 (effort low) | workflow cố định 4 bước, prompt SYSTEM trong codebase/agent.py, 3 công cụ, luật dự phòng | 20/24 | 83% | phần câu thử: đạt (quyết định 80%, bám bài 100%, từ chối 100%) |
 | 2 | | | | __/__ | | |
 
 Lượt chạy lại vì lỗi kỹ thuật, lượt sau CP4: ghi thêm dòng, không sửa dòng cũ.
