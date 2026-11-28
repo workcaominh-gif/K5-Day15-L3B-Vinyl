@@ -123,6 +123,22 @@ function stopLecture() {
   stopSpeaking();
 }
 
+const sleep = (ms: number, sig: AbortSignal) => new Promise<void>((r) => { const t = setTimeout(r, ms); sig.addEventListener('abort', () => { clearTimeout(t); r(); }); });
+/** Chế độ Mới: trợ giảng đọc xong dòng k thì bạn học giải thích đúng dòng k (bong bóng cạnh dòng + chat), rồi mới đọc tiếp. */
+async function explainLine(k: number, last: boolean, sig: AbortSignal) {
+  if (S().mode !== 'moi' || k < 1) return;
+  const key = S().phien + ':' + S().segIdx;
+  if (slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); }
+  for (let w = 0; w < 40 && liveBusy && !sig.aborted; w++) await sleep(150, sig); // chờ lời giải thích tối đa ~6 s
+  const take = (so: number) => { const xs = liveQ.filter((x) => x.so === so); liveQ = liveQ.filter((x) => x.so !== so); return xs; };
+  for (const x of [...take(k), ...(last ? take(0) : [])]) {
+    if (sig.aborted || S().pending) return;
+    liveSay(x.ai, x.loi, 'giai_thich_slide');
+    pinOnSlide(x.ai, x.loi, x.so ?? 0);
+    await sleep(Math.min(7000, Math.max(3500, x.loi.length * 55)), sig); // đủ thời gian đọc lời bạn học
+  }
+}
+
 async function runLecture() {
   stopLecture();
   const ctl = (lectureCtl = new AbortController());
@@ -141,6 +157,8 @@ async function runLecture() {
     }
     const ok = await say('tro_giang', sents[S().sentIdx]);
     if (!ok || ctl.signal.aborted) return;
+    await explainLine(S().sentIdx, S().sentIdx === sents.length - 1, ctl.signal); // bạn học giải thích ngay dòng vừa đọc
+    if (ctl.signal.aborted) return;
     set((st) => ({ sentIdx: st.sentIdx + 1 }));
     await new Promise((r) => setTimeout(r, 350));
   }
@@ -666,7 +684,8 @@ export function liveTick() {
 
   // Đang giảng: mỗi slide gọi mô hình MỘT lần → các bạn giải thích lần lượt từng dòng slide theo thứ tự, rồi một bạn so sánh.
   if (st.phase === 'playing' && slideKey !== key && !liveBusy) { slideKey = key; liveQ = []; void liveModel(); return; }
-  if (liveQ.length && liveOk(10000)) { const x = liveQ.shift()!; liveSay(x.ai, x.loi, 'giai_thich_slide'); if (x.so !== undefined) pinOnSlide(x.ai, x.loi, x.so); return; }
+  const loose = liveQ.findIndex((x) => x.so === undefined); // lời không gắn dòng nào: nhỏ giọt như cũ (lời gắn dòng do bài giảng đọc tới đâu hiện tới đó)
+  if (loose >= 0 && liveOk(10000)) { const [x] = liveQ.splice(loose, 1); liveSay(x.ai, x.loi, 'giai_thich_slide'); return; }
   if (!liveQ.length && !liveBusy && slideKey === key) slideDone = key;
 }
 

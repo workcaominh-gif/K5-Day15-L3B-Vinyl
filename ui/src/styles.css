@@ -291,3 +291,4 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 .pin-actions button { border: 1px solid #e3e7ea; background: #f6f8f9; border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .pin-actions button:first-child { background: var(--teal, #0d9488); color: #fff; border-color: transparent; }
 @keyframes pinIn { from { opacity: 0; transform: translateY(4px) scale(.96); } to { opacity: 1; transform: none; } }
+.pin-bubble { left: auto; right: -8px; top: 30px; width: min(320px, 70vw); }
