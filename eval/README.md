@@ -53,6 +53,8 @@ Chi tiết ở `data/DATA_CARD.md`:
 | 1 | run-1@20261128-090232 | claude-haiku-5-5 (effort low) | workflow cố định 4 bước, prompt SYSTEM trong codebase/agent.py, 3 công cụ, luật dự phòng | 20/24 | 83% | phần câu thử: đạt (quyết định 80%, bám bài 100%, từ chối 100%) |
 | 2 | run-2@20261128-092746 | claude-haiku-5-5 (effort low) | như lượt 1, chỉ sửa prompt SYSTEM: liệt kê khi nào xen / không xen, "im lặng không mặc định là đang suy nghĩ" | 24/24 | 100% | phần câu thử: đạt (quyết định 100%, bám bài 100%, từ chối 100%) |
 | 3 (sau CP4) | run-3@20261128-120232 | claude-haiku-5-5 (effort low) | gia cố theo bài học các lab (§10 28/11 12:00): chuẩn hoá Unicode chống tấn công, kiểm lộ đáp án theo ý, kiểu nói-sai phải nói hiểu lầm, lời dự phòng có từ khoá | 24/24 | 100% | phần câu thử: đạt; lặp 2 lần nữa (repeat-d, repeat-e) đều 24/24 → pass^3 = 24/24; bộ niêm phong extra-2 19/20 |
+| 4 (sau CP4) | run-4@20261128-122036 | claude-haiku-5-5 | thêm lịch sử học viên (`learner_state`, prompt + ngưỡng 30 s khi ý yếu) | 23/24 | 96% | B16 trượt: lời model bị loại → luật dự phòng thiếu luật "học viên tự nói hiểu lầm" |
+| 5 (sau CP4) | run-5@20261128-122317 | claude-haiku-5-5 | như lượt 4 + luật dự phòng hỏi lại khi học viên tự nói hiểu lầm | 24/24 | 100% | lặp: repeat-f 24, repeat-g 24, repeat-h 23 (B02 chọn kiểu khác) → sau thay đổi 118/120; bộ lịch sử `benchmark_history.csv` 6/6 (history-1, history-2); bộ niêm phong extra-3 19/20 |
 
 Lượt chạy lại vì lỗi kỹ thuật, lượt sau CP4: ghi thêm dòng, không sửa dòng cũ.
 

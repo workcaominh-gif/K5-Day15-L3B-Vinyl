@@ -82,3 +82,10 @@ Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-
 | Buổi dùng thử ≥ 5 học viên: ≥ 30% lời xen được đáp, ≥ 70% đúng câu kiểm tra | `validation/log.md`, "Kết quả buổi thử" | **chưa đo** | **Chưa** |
 
 **Quyết định Gate: THU HẸP — tiếp tục ở quy mô buổi thử, chưa mở rộng.** Phần bộ câu thử đạt cả trên câu mới; phần chỉ số học (lý do làm sản phẩm) chưa có số. Bước tiếp theo đúng nghĩa là buổi thử A/B ≥ 5 học viên trên bản Vercel, áp luật dừng ở `spec.md` §9.
+
+## 8. Lịch sử học viên + pipeline dữ liệu (sau CP4, 28/11 12:20)
+
+- **Pipeline raw → clean → serve** (`pipeline/build.py`, lab Day 6): từ log BTC → `data/serve/kc_stats.json` (160 ý kiến thức, % đúng lần đầu, độ khó) và `data/serve/segments.json` (5 đoạn Ngày 6 + truy vết nguồn sha256 + độ khó thật). Hồ sơ 436 học viên → `data/private/` (**không commit, không deploy**). Giới hạn: data BTC không có chữ bài giảng / câu trả lời → hiểu lầm vẫn do nhóm viết; 5 ý Ngày 6 chỉ 7–8 lượt trả lời / ý → nhãn "chưa đủ data".
+- **`learner_state`** (công cụ đề A4 gợi ý): ý học viên hay sai + tỉ lệ đáp lời xen, từ hồ sơ log BTC hoặc tóm tắt trong trình duyệt của chính học viên. Code tính "ý đoạn này là ý yếu" (không để model đoán); ý yếu → ngưỡng im lặng 45 → 30 s. Không có lịch sử → ngữ cảnh gửi model **y như cũ**.
+- **Đo:** bộ 6 câu `eval/benchmark_history.csv` (có câu đối chứng không lịch sử, ý yếu của đoạn khác, luật chặn thắng lịch sử) → 6/6 ở cả history-1, history-2. Bộ 24 câu: run-4 23/24 (lộ lỗ hổng luật dự phòng, đã sửa) → run-5 24/24; 5 lượt sau thay đổi 118/120. Bộ niêm phong extra-3 19/20 (không đổi).
+- **Ví dụ thật:** đoạn 1, im 35 s — không lịch sử: không xen; học viên từng sai ý `raw_clean_serve_layers`: Chi hỏi lại ngay.

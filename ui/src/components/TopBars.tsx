@@ -1,5 +1,5 @@
 import { IconBell, IconBroadcast, IconChartBar, IconFlask, IconHelpCircle, IconMenu2, IconMoon, IconRefresh } from '@tabler/icons-react';
-import { newSession, useClass, type Mode } from '../classroom';
+import { newSession, resetHoSo, useClass, type Mode } from '../classroom';
 
 export function Header() {
   return (
@@ -60,6 +60,7 @@ export function TrialBar() {
         ))}
         <button className="btn-red" onClick={() => useClass.setState({ resultsOpen: true })}><IconChartBar size={16} /> Kết quả buổi thử</button>
         <button className="btn-outline" onClick={() => newSession(mode)}><IconRefresh size={15} /> Phiên mới</button>
+        <button className="link-btn" onClick={() => { if (confirm('Xoá lịch sử học viên trong trình duyệt này (dùng khi đổi sang học viên khác)?')) { resetHoSo(); newSession(mode); } }}>Học viên mới</button>
         <label className="chk">
           <input type="checkbox" checked={showDirector} onChange={(e) => useClass.setState({ showDirector: e.target.checked })} />
           Hiện bộ điều phối

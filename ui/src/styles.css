@@ -190,3 +190,4 @@ code { font-size: 12px; background: var(--soft); padding: 1px 5px; border-radius
 .login-field input { border: 0; outline: none; font: inherit; flex: 1; font-size: 15px; }
 .login-err { color: var(--no); font-size: 13px; }
 .login .btn-teal { width: 100%; justify-content: center; padding: 11px; }
+.dir-hs { margin-top: 5px; color: var(--muted); font-size: 11px; }

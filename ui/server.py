@@ -29,14 +29,14 @@ DIST = os.path.join(ROOT, "ui", "dist")
 SESS = os.path.join(ROOT, "validation", "sessions")
 ORDER = ["d06-open", "d06-c1", "d06-c2", "d06-c3", "d06-c4", "d06-c5"]
 STATE_KEYS = ["doan", "vua_sai", "im_lang_giay", "nhin_man_hinh", "roi_tab", "dang_go",
-              "xen_truoc_giay", "kieu_truoc", "dap_xen_truoc", "nhan"]
+              "xen_truoc_giay", "kieu_truoc", "dap_xen_truoc", "nhan", "kc_yeu", "ti_le_dap_hs", "so_phien"]
 
 
 def lesson():
     segs = []
     for code in ORDER:
         s = LESSON["segments"][code]
-        segs.append({"code": code, **{k: s[k] for k in ("tieu_de", "noi_dung", "loai_doan", "cau_kiem_tra", "tu_khoa")}})
+        segs.append({"code": code, **{k: s[k] for k in ("tieu_de", "noi_dung", "loai_doan", "cau_kiem_tra", "tu_khoa", "kc_code")}})
     return {"bai": "Ngày 6 · Data engineering for agents", "segments": segs, "ban_hoc": LESSON["ban_hoc"]}
 
 
@@ -44,6 +44,10 @@ def to_state_string(st: dict) -> str:
     def v(x):
         if isinstance(x, bool):
             return "co" if x else "khong"
+        if isinstance(x, (list, tuple)):
+            return ",".join(re.sub(r"[^\w]", "", str(i)) for i in x)
+        if x is None:
+            return ""
         return re.sub(r"[;\n]", ",", str(x if x is not None else ""))[:300]
     return "; ".join("%s=%s" % (k, v(st.get(k, ""))) for k in STATE_KEYS)
 

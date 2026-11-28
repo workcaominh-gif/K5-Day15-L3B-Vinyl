@@ -6,3 +6,5 @@ traces
 cost/simulate-*
 validation/sessions
 .env
+
+data/private

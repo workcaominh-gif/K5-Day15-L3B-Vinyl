@@ -37,3 +37,16 @@
 | Giới hạn | chỉ bài Ngày 6 · chưa có câu nguồn `nguoi_dung` (từ phỏng vấn / khảo sát) |
 
 **Data tự dựng không phải bằng chứng pain.**
+
+
+## Pipeline raw → clean → serve (bổ sung 28/11)
+
+Script: `pipeline/build.py` (chỉ thư viện chuẩn; xem `pipeline/README.md`). Chạy `python pipeline/build.py --raw <data/preclass>`.
+
+- **Raw**: 4 file BTC (`answers.csv`, `events.csv`, `class_events.csv`, `chat.csv`), chỉ đọc, không nằm trong repo.
+- **Clean**: lấy dòng `lan_thu`=1 và `was_correct` là True/False (trống = không chấm, bỏ); ngày học lấy từ `lesson_id` (hoặc `transcript` với dòng chat); giờ UTC.
+- **Serve**: `data/serve/kc_stats.json` (tỉ lệ đúng lần đầu theo mã ý kiến thức, độ khó `kho/vua/de/chua_du_data`, phân bố ICAP theo ngày) và `data/serve/segments.json` (đoạn Ngày 6 + độ khó thật). Cả hai chỉ là số tổng hợp, được commit.
+- **Private**: `data/private/learner_profiles.json` (KC yếu, số lượt bạn học AI xen/đáp theo mã giả danh L####) — **không commit**, đã thêm vào `.gitignore` và `.vercelignore`.
+- **Lineage**: mỗi đầu ra ghi `_meta.raw_files` (sha256 + số dòng từng CSV nguồn), sha256 của `data/day06_segments.json`, `built_at`, phiên bản `pipeline/build.py v1`; `segments.json` còn có kết quả kiểm (`_meta.verify`) và danh sách KC không thấy trong `answers.csv`.
+- **Luật BTC**: repo chỉ chứa số tổng hợp và vài dòng ví dụ; không đoán danh tính, không xếp hạng học viên; mã học viên là mã giả danh.
+- **Giới hạn thật thà**: data BTC không có lời giảng và không có chữ học viên viết, nên **hiểu lầm (`hieu_lam`) không đào được từ data** — vẫn do nhóm tự viết, chờ giảng viên/TA duyệt. Chỉ **độ khó** là từ data thật. Các KC Ngày 6 đều có n_lan_dau < 10 (7–8 học viên mỗi KC) nên ở mức `chua_du_data`; tỉ lệ đúng (14%–43%) chỉ là tham khảo.

@@ -1,0 +1,1785 @@
+{
+ "_meta": {
+  "pipeline": "pipeline/build.py v1",
+  "built_at": "2026-11-28T05:16:50+00:00",
+  "raw_files": {
+   "answers.csv": {
+    "sha256": "e83a63726659ffcc9c6ec2adb6985c5a7e79fc0da5861a770fbed93c94c26781",
+    "rows": 3776
+   },
+   "events.csv": {
+    "sha256": "0abe334fe9b324f6dac84ab263596659d20cf45fd63080bfd542c6bcf807738e",
+    "rows": 107709
+   },
+   "class_events.csv": {
+    "sha256": "0c5a657e9eaa947c641c0c9bf97406e3bd5519ace62d5d2e219686f33a49eead",
+    "rows": 849
+   },
+   "chat.csv": {
+    "sha256": "ecf9e30f65804125a562c4d3d6cf4119d83dc6821779c0dec39d9331b8e0b09c",
+    "rows": 1260
+   }
+  },
+  "rules": "lan_thu=1, was_correct True/False only (trong = khong cham, bo), co kc_code; do_kho: n_lan_dau<10 chua_du_data, rate<0.5 kho, <0.75 vua, con lai de; ngay lay tu lesson_id program-dayNN; icap tu class_events director_decided (expected_icap); gio UTC; khong xep hang hoc vien"
+ },
+ "kc": {
+  "adoption_vs_outcome_metrics": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 0.3333,
+   "do_kho": "chua_du_data"
+  },
+  "agent_architecture_components": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 20,
+   "n_lan_dau": 20,
+   "dung_lan_dau": 16,
+   "ti_le_dung_lan_dau": 0.8,
+   "do_kho": "de"
+  },
+  "agent_boundary_condition": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 23,
+   "n_lan_dau": 23,
+   "dung_lan_dau": 21,
+   "ti_le_dung_lan_dau": 0.913,
+   "do_kho": "de"
+  },
+  "agent_cost_accuracy_tradeoff": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 17,
+   "n_lan_dau": 17,
+   "dung_lan_dau": 15,
+   "ti_le_dung_lan_dau": 0.8824,
+   "do_kho": "de"
+  },
+  "agent_loop_guardrails": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 17,
+   "n_lan_dau": 17,
+   "dung_lan_dau": 13,
+   "ti_le_dung_lan_dau": 0.7647,
+   "do_kho": "de"
+  },
+  "agent_shape_selection": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 22,
+   "n_lan_dau": 31,
+   "dung_lan_dau": 29,
+   "ti_le_dung_lan_dau": 0.9355,
+   "do_kho": "de"
+  },
+  "agent_tests_need_independent_oracle": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "agent_tools_and_loop": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 35,
+   "n_lan_dau": 35,
+   "dung_lan_dau": 33,
+   "ti_le_dung_lan_dau": 0.9429,
+   "do_kho": "de"
+  },
+  "agentic_fit_criteria": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 21,
+   "n_lan_dau": 21,
+   "dung_lan_dau": 17,
+   "ti_le_dung_lan_dau": 0.8095,
+   "do_kho": "de"
+  },
+  "agentic_fit_scoring_decision": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 31,
+   "n_lan_dau": 45,
+   "dung_lan_dau": 33,
+   "ti_le_dung_lan_dau": 0.7333,
+   "do_kho": "vua"
+  },
+  "ai_boom_data_architecture_hardware": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 40,
+   "n_lan_dau": 40,
+   "dung_lan_dau": 32,
+   "ti_le_dung_lan_dau": 0.8,
+   "do_kho": "de"
+  },
+  "ai_coding_bottleneck_shift": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "ai_eval_spec_from_prd": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 15,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "ai_four_path_behavior": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 12,
+   "ti_le_dung_lan_dau": 0.8,
+   "do_kho": "de"
+  },
+  "ai_product_canvas": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.2,
+   "do_kho": "kho"
+  },
+  "ai_requirement_outcome_threshold_fallback": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 14,
+   "ti_le_dung_lan_dau": 0.9333,
+   "do_kho": "de"
+  },
+  "ai_system_spectrum_classification": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 24,
+   "n_lan_dau": 24,
+   "dung_lan_dau": 20,
+   "ti_le_dung_lan_dau": 0.8333,
+   "do_kho": "de"
+  },
+  "ai_uncertainty_layers": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 8,
+   "ti_le_dung_lan_dau": 0.5333,
+   "do_kho": "vua"
+  },
+  "ai_vs_rule_software_behavior": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 11,
+   "ti_le_dung_lan_dau": 0.7333,
+   "do_kho": "vua"
+  },
+  "approval_screen_from_exact_action": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.75,
+   "do_kho": "chua_du_data"
+  },
+  "asr_utility_approval_metrics": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "attention_context_representation": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 36,
+   "n_lan_dau": 36,
+   "dung_lan_dau": 29,
+   "ti_le_dung_lan_dau": 0.8056,
+   "do_kho": "de"
+  },
+  "autonomy_by_confidence_and_error_cost": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 30,
+   "n_lan_dau": 43,
+   "dung_lan_dau": 43,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "batch_rules_beyond_schema": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.4286,
+   "do_kho": "chua_du_data"
+  },
+  "behavioral_assertion_over_string": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "chua_du_data"
+  },
+  "blast_radius_of_agent_actions": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "bounded_retry_cost": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "capability_tags_data_flow": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "chatbot_is_app_around_model": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 41,
+   "n_lan_dau": 41,
+   "dung_lan_dau": 25,
+   "ti_le_dung_lan_dau": 0.6098,
+   "do_kho": "vua"
+  },
+  "checkpoint_resume_semantics": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "chunk_context_before_indexing": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 11,
+   "n_lan_dau": 19,
+   "dung_lan_dau": 18,
+   "ti_le_dung_lan_dau": 0.9474,
+   "do_kho": "de"
+  },
+  "chunk_size_tradeoff": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 11,
+   "n_lan_dau": 11,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.8182,
+   "do_kho": "de"
+  },
+  "ci_eval_gate": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 4,
+   "n_lan_dau": 6,
+   "dung_lan_dau": 5,
+   "ti_le_dung_lan_dau": 0.8333,
+   "do_kho": "chua_du_data"
+  },
+  "cluster_design_effect": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 2,
+   "n_lan_dau": 2,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "coding_agent_threat_model": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "complete_ai_problem_statement": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 23,
+   "n_lan_dau": 23,
+   "dung_lan_dau": 15,
+   "ti_le_dung_lan_dau": 0.6522,
+   "do_kho": "vua"
+  },
+  "confidence_aware_presentation": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 14,
+   "ti_le_dung_lan_dau": 0.9333,
+   "do_kho": "de"
+  },
+  "confidence_interval_threshold": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "construct_eval_plan": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 23,
+   "n_lan_dau": 23,
+   "dung_lan_dau": 16,
+   "ti_le_dung_lan_dau": 0.6957,
+   "do_kho": "vua"
+  },
+  "context_budget_allocation": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 12,
+   "n_lan_dau": 16,
+   "dung_lan_dau": 15,
+   "ti_le_dung_lan_dau": 0.9375,
+   "do_kho": "de"
+  },
+  "context_keep_table_clean": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 35,
+   "n_lan_dau": 35,
+   "dung_lan_dau": 30,
+   "ti_le_dung_lan_dau": 0.8571,
+   "do_kho": "de"
+  },
+  "context_packaging_zones": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.9,
+   "do_kho": "de"
+  },
+  "context_window_budget_and_selection": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 41,
+   "n_lan_dau": 80,
+   "dung_lan_dau": 80,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "context_window_contents": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 11,
+   "n_lan_dau": 11,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.8182,
+   "do_kho": "de"
+  },
+  "context_window_management": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 26,
+   "n_lan_dau": 26,
+   "dung_lan_dau": 26,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "cost_lever_sensitivity": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 5,
+   "n_lan_dau": 5,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 0.8,
+   "do_kho": "chua_du_data"
+  },
+  "cost_per_successful_task": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 2,
+   "n_lan_dau": 2,
+   "dung_lan_dau": 0,
+   "ti_le_dung_lan_dau": 0.0,
+   "do_kho": "chua_du_data"
+  },
+  "cot_task_fit": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 27,
+   "n_lan_dau": 27,
+   "dung_lan_dau": 16,
+   "ti_le_dung_lan_dau": 0.5926,
+   "do_kho": "vua"
+  },
+  "crash_safe_side_effects": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 16,
+   "n_lan_dau": 20,
+   "dung_lan_dau": 18,
+   "ti_le_dung_lan_dau": 0.9,
+   "do_kho": "de"
+  },
+  "criteria_signed_before_measuring": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.75,
+   "do_kho": "chua_du_data"
+  },
+  "cutoff_and_hallucination": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 35,
+   "n_lan_dau": 35,
+   "dung_lan_dau": 33,
+   "ti_le_dung_lan_dau": 0.9429,
+   "do_kho": "de"
+  },
+  "define_scope_boundary_and_hitl": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 24,
+   "n_lan_dau": 24,
+   "dung_lan_dau": 24,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "demo_vs_production_gaps": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "design_ai_failure_resilience": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 23,
+   "n_lan_dau": 23,
+   "dung_lan_dau": 22,
+   "ti_le_dung_lan_dau": 0.9565,
+   "do_kho": "de"
+  },
+  "deterministic_decision_procedure": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 5,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 6,
+   "ti_le_dung_lan_dau": 0.8571,
+   "do_kho": "chua_du_data"
+  },
+  "deterministic_security_boundary": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "document_identity_and_effective_date": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 16,
+   "n_lan_dau": 21,
+   "dung_lan_dau": 20,
+   "ti_le_dung_lan_dau": 0.9524,
+   "do_kho": "de"
+  },
+  "double_diamond_problem_discovery": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 25,
+   "n_lan_dau": 25,
+   "dung_lan_dau": 21,
+   "ti_le_dung_lan_dau": 0.84,
+   "do_kho": "de"
+  },
+  "economic_risk_register_rows": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 1,
+   "n_lan_dau": 1,
+   "dung_lan_dau": 0,
+   "ti_le_dung_lan_dau": 0.0,
+   "do_kho": "chua_du_data"
+  },
+  "error_distribution_over_aggregate": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 12,
+   "ti_le_dung_lan_dau": 0.8,
+   "do_kho": "de"
+  },
+  "eval_number_evidence_checks": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "evaluate_ai_fit_and_alternatives": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 25,
+   "n_lan_dau": 25,
+   "dung_lan_dau": 21,
+   "ti_le_dung_lan_dau": 0.84,
+   "do_kho": "de"
+  },
+  "event_schema_before_metrics": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 2,
+   "n_lan_dau": 2,
+   "dung_lan_dau": 0,
+   "ti_le_dung_lan_dau": 0.0,
+   "do_kho": "chua_du_data"
+  },
+  "exfiltration_channels": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "fact_ledger_recall_by_doc_type": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 6,
+   "ti_le_dung_lan_dau": 0.8571,
+   "do_kho": "chua_du_data"
+  },
+  "failure_note_first_error": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "failure_taxonomy_process": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "falsifiable_control_evidence": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "feedback_signal_types": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 7,
+   "ti_le_dung_lan_dau": 0.4667,
+   "do_kho": "kho"
+  },
+  "final_state_grading": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "chua_du_data"
+  },
+  "full_cost_accounting": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "gap_to_gate_condition": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.75,
+   "do_kho": "chua_du_data"
+  },
+  "gate_before_side_effect": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 12,
+   "n_lan_dau": 12,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 0.8333,
+   "do_kho": "de"
+  },
+  "gate_components": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.75,
+   "do_kho": "chua_du_data"
+  },
+  "gate_decision_evidence": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 5,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 6,
+   "ti_le_dung_lan_dau": 0.8571,
+   "do_kho": "chua_du_data"
+  },
+  "gate_severity_and_strictness": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 10,
+   "n_lan_dau": 14,
+   "dung_lan_dau": 12,
+   "ti_le_dung_lan_dau": 0.8571,
+   "do_kho": "de"
+  },
+  "go_no_go_report": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "graceful_failure_recovery": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 1,
+   "n_lan_dau": 1,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "grader_needs_testing": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "grader_type_selection": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "harness_around_model": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "chua_du_data"
+  },
+  "hook_exit_code_fail_closed": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "chua_du_data"
+  },
+  "human_reviewer_role_design": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.6,
+   "do_kho": "vua"
+  },
+  "hybrid_chatbot_agent_routing": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 17,
+   "n_lan_dau": 17,
+   "dung_lan_dau": 15,
+   "ti_le_dung_lan_dau": 0.8824,
+   "do_kho": "de"
+  },
+  "hybrid_search_needs_validity_filter": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 5,
+   "ti_le_dung_lan_dau": 0.7143,
+   "do_kho": "chua_du_data"
+  },
+  "idempotent_resume_after_approval": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.75,
+   "do_kho": "chua_du_data"
+  },
+  "implicit_decisions_shared_context": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 11,
+   "n_lan_dau": 11,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 0.9091,
+   "do_kho": "de"
+  },
+  "instructions_vs_enforcement": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "label_agreement_beyond_raw_percent": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 0.1429,
+   "do_kho": "chua_du_data"
+  },
+  "launch_decision_go_conditions": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 1,
+   "n_lan_dau": 1,
+   "dung_lan_dau": 0,
+   "ti_le_dung_lan_dau": 0.0,
+   "do_kho": "chua_du_data"
+  },
+  "lethal_trifecta": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 6,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "lineage_trace_to_source": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 0.4286,
+   "do_kho": "chua_du_data"
+  },
+  "llm_judge_calibration": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 6,
+   "n_lan_dau": 8,
+   "dung_lan_dau": 7,
+   "ti_le_dung_lan_dau": 0.875,
+   "do_kho": "chua_du_data"
+  },
+  "long_session_context_management": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.9,
+   "do_kho": "de"
+  },
+  "make_go_not_yet_no_go_decision": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 24,
+   "n_lan_dau": 46,
+   "dung_lan_dau": 39,
+   "ti_le_dung_lan_dau": 0.8478,
+   "do_kho": "de"
+  },
+  "memory_injection": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 26,
+   "n_lan_dau": 26,
+   "dung_lan_dau": 23,
+   "ti_le_dung_lan_dau": 0.8846,
+   "do_kho": "de"
+  },
+  "memory_lives_in_the_app": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 35,
+   "n_lan_dau": 35,
+   "dung_lan_dau": 32,
+   "ti_le_dung_lan_dau": 0.9143,
+   "do_kho": "de"
+  },
+  "memory_supersession_policy": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 7,
+   "ti_le_dung_lan_dau": 0.7,
+   "do_kho": "vua"
+  },
+  "model_tier_selection": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 35,
+   "n_lan_dau": 35,
+   "dung_lan_dau": 27,
+   "ti_le_dung_lan_dau": 0.7714,
+   "do_kho": "de"
+  },
+  "more_data_amplifies_stale_copies": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 8,
+   "n_lan_dau": 8,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.25,
+   "do_kho": "chua_du_data"
+  },
+  "multi_agent_fit_signals": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 12,
+   "n_lan_dau": 12,
+   "dung_lan_dau": 11,
+   "ti_le_dung_lan_dau": 0.9167,
+   "do_kho": "de"
+  },
+  "multi_agent_task_type_evidence": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.9,
+   "do_kho": "de"
+  },
+  "multi_agent_token_cost": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 6,
+   "ti_le_dung_lan_dau": 0.6,
+   "do_kho": "vua"
+  },
+  "mutation_score_vs_coverage": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "obligation_control_evidence": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "chua_du_data"
+  },
+  "output_input_metric_design": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 25,
+   "n_lan_dau": 25,
+   "dung_lan_dau": 21,
+   "ti_le_dung_lan_dau": 0.84,
+   "do_kho": "de"
+  },
+  "pair_error_taxonomy": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "paired_bootstrap_interpretation": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 0,
+   "ti_le_dung_lan_dau": 0.0,
+   "do_kho": "chua_du_data"
+  },
+  "parallel_agents_review_bottleneck": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "pass_at_k_vs_pass_hat_k": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 0.3333,
+   "do_kho": "chua_du_data"
+  },
+  "pilot_ops_readiness": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 6,
+   "dung_lan_dau": 5,
+   "ti_le_dung_lan_dau": 0.8333,
+   "do_kho": "chua_du_data"
+  },
+  "pilot_with_control_group": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 1,
+   "n_lan_dau": 1,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "problem_first_discovery": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 25,
+   "n_lan_dau": 25,
+   "dung_lan_dau": 24,
+   "ti_le_dung_lan_dau": 0.96,
+   "do_kho": "de"
+  },
+  "prompt_evaluation_versioning": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 26,
+   "n_lan_dau": 26,
+   "dung_lan_dau": 22,
+   "ti_le_dung_lan_dau": 0.8462,
+   "do_kho": "de"
+  },
+  "prompt_quality_specificity": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 27,
+   "n_lan_dau": 27,
+   "dung_lan_dau": 26,
+   "ti_le_dung_lan_dau": 0.963,
+   "do_kho": "de"
+  },
+  "prompt_scope_types": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 27,
+   "n_lan_dau": 27,
+   "dung_lan_dau": 22,
+   "ti_le_dung_lan_dau": 0.8148,
+   "do_kho": "de"
+  },
+  "quality_beyond_accuracy": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "quantify_pain_baseline_target_measurement": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 25,
+   "n_lan_dau": 25,
+   "dung_lan_dau": 22,
+   "ti_le_dung_lan_dau": 0.88,
+   "do_kho": "de"
+  },
+  "quasi_identifier_reidentification": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.2857,
+   "do_kho": "chua_du_data"
+  },
+  "rag_failure_diagnosis_from_log": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.9,
+   "do_kho": "de"
+  },
+  "raw_clean_serve_layers": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 2,
+   "ti_le_dung_lan_dau": 0.2857,
+   "do_kho": "chua_du_data"
+  },
+  "react_reasoning_acting_pattern": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 18,
+   "n_lan_dau": 18,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "vua"
+  },
+  "react_trace_interpretation": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 28,
+   "n_lan_dau": 64,
+   "dung_lan_dau": 64,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "reading_productivity_claims": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 1,
+   "ti_le_dung_lan_dau": 0.3333,
+   "do_kho": "chua_du_data"
+  },
+  "recall_at_k_measurement": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 7,
+   "ti_le_dung_lan_dau": 0.7,
+   "do_kho": "vua"
+  },
+  "red_team_prompt_injection": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "reliable_tool_design_principles": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 23,
+   "n_lan_dau": 26,
+   "dung_lan_dau": 22,
+   "ti_le_dung_lan_dau": 0.8462,
+   "do_kho": "de"
+  },
+  "requirement_traceability": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "retrieval_pipeline_order": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "safety_vs_capability_metrics": {
+   "day": "day09",
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "select_rule_workflow_agent_level": {
+   "day": "day02",
+   "lesson_id": "program-day02:ai-problem-definition",
+   "n_hv": 31,
+   "n_lan_dau": 56,
+   "dung_lan_dau": 40,
+   "ti_le_dung_lan_dau": 0.7143,
+   "do_kho": "vua"
+  },
+  "silent_data_failure_cascade": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 8,
+   "n_lan_dau": 8,
+   "dung_lan_dau": 7,
+   "ti_le_dung_lan_dau": 0.875,
+   "do_kho": "chua_du_data"
+  },
+  "silent_extraction_failures": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 6,
+   "ti_le_dung_lan_dau": 0.8571,
+   "do_kho": "chua_du_data"
+  },
+  "simplest_solution_first": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 13,
+   "n_lan_dau": 13,
+   "dung_lan_dau": 12,
+   "ti_le_dung_lan_dau": 0.9231,
+   "do_kho": "de"
+  },
+  "skill_progressive_disclosure": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 5,
+   "ti_le_dung_lan_dau": 0.5,
+   "do_kho": "vua"
+  },
+  "software_factory_ci_decides": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "spec_as_contract": {
+   "day": "day12",
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "n_hv": 3,
+   "n_lan_dau": 3,
+   "dung_lan_dau": 3,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "stop_reason_output_limit": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 36,
+   "n_lan_dau": 36,
+   "dung_lan_dau": 33,
+   "ti_le_dung_lan_dau": 0.9167,
+   "do_kho": "de"
+  },
+  "storage_by_query_shape": {
+   "day": "day06",
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "n_hv": 7,
+   "n_lan_dau": 7,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 0.5714,
+   "do_kho": "chua_du_data"
+  },
+  "structured_prompting": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 26,
+   "n_lan_dau": 26,
+   "dung_lan_dau": 24,
+   "ti_le_dung_lan_dau": 0.9231,
+   "do_kho": "de"
+  },
+  "system_prompt_antipatterns": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 38,
+   "n_lan_dau": 66,
+   "dung_lan_dau": 59,
+   "ti_le_dung_lan_dau": 0.8939,
+   "do_kho": "de"
+  },
+  "system_prompt_contract": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 27,
+   "n_lan_dau": 27,
+   "dung_lan_dau": 18,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "vua"
+  },
+  "task_handoff_contract": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 11,
+   "n_lan_dau": 11,
+   "dung_lan_dau": 11,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "temperature_stability_not_truth": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 36,
+   "n_lan_dau": 36,
+   "dung_lan_dau": 29,
+   "ti_le_dung_lan_dau": 0.8056,
+   "do_kho": "de"
+  },
+  "threshold_by_error_cost": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "vua"
+  },
+  "token_cost_input_output": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 35,
+   "n_lan_dau": 35,
+   "dung_lan_dau": 33,
+   "ti_le_dung_lan_dau": 0.9429,
+   "do_kho": "de"
+  },
+  "token_generation_loop_and_temperature": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 54,
+   "n_lan_dau": 95,
+   "dung_lan_dau": 95,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "de"
+  },
+  "token_generation_loop_count": {
+   "day": "day01",
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "n_hv": 40,
+   "n_lan_dau": 40,
+   "dung_lan_dau": 32,
+   "ti_le_dung_lan_dau": 0.8,
+   "do_kho": "de"
+  },
+  "tool_calling_flow": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 26,
+   "n_lan_dau": 26,
+   "dung_lan_dau": 20,
+   "ti_le_dung_lan_dau": 0.7692,
+   "do_kho": "de"
+  },
+  "tool_definition_context_cost": {
+   "day": "day07",
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "n_hv": 10,
+   "n_lan_dau": 10,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 0.4,
+   "do_kho": "kho"
+  },
+  "tool_granularity": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 25,
+   "n_lan_dau": 25,
+   "dung_lan_dau": 22,
+   "ti_le_dung_lan_dau": 0.88,
+   "do_kho": "de"
+  },
+  "tool_write_permission": {
+   "day": "day10",
+   "lesson_id": "program-day10:poc-to-pilot",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "trace_based_agent_evaluation": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 17,
+   "n_lan_dau": 17,
+   "dung_lan_dau": 11,
+   "ti_le_dung_lan_dau": 0.6471,
+   "do_kho": "vua"
+  },
+  "trust_calibration_levers": {
+   "day": "day05",
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "n_hv": 15,
+   "n_lan_dau": 15,
+   "dung_lan_dau": 10,
+   "ti_le_dung_lan_dau": 0.6667,
+   "do_kho": "vua"
+  },
+  "untrusted_input_channels": {
+   "day": "day11",
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "value_case_baseline_pricing": {
+   "day": "day13",
+   "lesson_id": "program-day13:launch-economics",
+   "n_hv": 4,
+   "n_lan_dau": 4,
+   "dung_lan_dau": 4,
+   "ti_le_dung_lan_dau": 1.0,
+   "do_kho": "chua_du_data"
+  },
+  "well_defined_tool_specification": {
+   "day": "day03",
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "n_hv": 18,
+   "n_lan_dau": 18,
+   "dung_lan_dau": 15,
+   "ti_le_dung_lan_dau": 0.8333,
+   "do_kho": "de"
+  },
+  "workflow_pattern_selection": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 12,
+   "n_lan_dau": 12,
+   "dung_lan_dau": 9,
+   "ti_le_dung_lan_dau": 0.75,
+   "do_kho": "de"
+  },
+  "workflow_vs_agent_control": {
+   "day": "day08",
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "n_hv": 14,
+   "n_lan_dau": 14,
+   "dung_lan_dau": 11,
+   "ti_le_dung_lan_dau": 0.7857,
+   "do_kho": "de"
+  },
+  "zero_one_few_shot_selection": {
+   "day": "day04",
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "n_hv": 27,
+   "n_lan_dau": 27,
+   "dung_lan_dau": 21,
+   "ti_le_dung_lan_dau": 0.7778,
+   "do_kho": "de"
+  }
+ },
+ "bai": {
+  "day01": {
+   "lesson_id": "program-day01:ai-llm-foundation",
+   "kc": [
+    "agent_tools_and_loop",
+    "ai_boom_data_architecture_hardware",
+    "attention_context_representation",
+    "chatbot_is_app_around_model",
+    "context_keep_table_clean",
+    "context_window_budget_and_selection",
+    "cutoff_and_hallucination",
+    "memory_lives_in_the_app",
+    "model_tier_selection",
+    "stop_reason_output_limit",
+    "temperature_stability_not_truth",
+    "token_cost_input_output",
+    "token_generation_loop_and_temperature",
+    "token_generation_loop_count"
+   ],
+   "doan_quyet_dinh": 54,
+   "icap": {
+    "passive": 28,
+    "active": 11,
+    "constructive": 9,
+    "interactive": 6
+   }
+  },
+  "day02": {
+   "lesson_id": "program-day02:ai-problem-definition",
+   "kc": [
+    "complete_ai_problem_statement",
+    "construct_eval_plan",
+    "define_scope_boundary_and_hitl",
+    "design_ai_failure_resilience",
+    "double_diamond_problem_discovery",
+    "evaluate_ai_fit_and_alternatives",
+    "make_go_not_yet_no_go_decision",
+    "output_input_metric_design",
+    "problem_first_discovery",
+    "quantify_pain_baseline_target_measurement",
+    "select_rule_workflow_agent_level"
+   ],
+   "doan_quyet_dinh": 178,
+   "icap": {
+    "passive": 90,
+    "constructive": 42,
+    "active": 34,
+    "interactive": 12
+   }
+  },
+  "day03": {
+   "lesson_id": "program-day03:chatbot-to-agentic-agent",
+   "kc": [
+    "agent_architecture_components",
+    "agent_boundary_condition",
+    "agent_cost_accuracy_tradeoff",
+    "agent_loop_guardrails",
+    "agentic_fit_criteria",
+    "agentic_fit_scoring_decision",
+    "ai_system_spectrum_classification",
+    "hybrid_chatbot_agent_routing",
+    "react_reasoning_acting_pattern",
+    "react_trace_interpretation",
+    "trace_based_agent_evaluation",
+    "well_defined_tool_specification"
+   ],
+   "doan_quyet_dinh": 43,
+   "icap": {
+    "passive": 21,
+    "active": 10,
+    "constructive": 9,
+    "interactive": 3
+   }
+  },
+  "day04": {
+   "lesson_id": "program-day04:prompt-engineering-tool-calling",
+   "kc": [
+    "context_window_management",
+    "cot_task_fit",
+    "memory_injection",
+    "prompt_evaluation_versioning",
+    "prompt_quality_specificity",
+    "prompt_scope_types",
+    "reliable_tool_design_principles",
+    "structured_prompting",
+    "system_prompt_antipatterns",
+    "system_prompt_contract",
+    "tool_calling_flow",
+    "tool_granularity",
+    "zero_one_few_shot_selection"
+   ],
+   "doan_quyet_dinh": 41,
+   "icap": {
+    "passive": 19,
+    "active": 12,
+    "interactive": 3,
+    "constructive": 7
+   }
+  },
+  "day05": {
+   "lesson_id": "program-day05:ai-product-thinking-and-requirement",
+   "kc": [
+    "ai_eval_spec_from_prd",
+    "ai_four_path_behavior",
+    "ai_product_canvas",
+    "ai_requirement_outcome_threshold_fallback",
+    "ai_uncertainty_layers",
+    "ai_vs_rule_software_behavior",
+    "autonomy_by_confidence_and_error_cost",
+    "confidence_aware_presentation",
+    "error_distribution_over_aggregate",
+    "feedback_signal_types",
+    "human_reviewer_role_design",
+    "threshold_by_error_cost",
+    "trust_calibration_levers"
+   ],
+   "doan_quyet_dinh": 47,
+   "icap": {
+    "passive": 21,
+    "constructive": 13,
+    "active": 11,
+    "interactive": 2
+   }
+  },
+  "day06": {
+   "lesson_id": "program-day06:data-engineering-for-agents",
+   "kc": [
+    "batch_rules_beyond_schema",
+    "document_identity_and_effective_date",
+    "fact_ledger_recall_by_doc_type",
+    "gate_severity_and_strictness",
+    "hybrid_search_needs_validity_filter",
+    "label_agreement_beyond_raw_percent",
+    "lineage_trace_to_source",
+    "more_data_amplifies_stale_copies",
+    "quasi_identifier_reidentification",
+    "raw_clean_serve_layers",
+    "silent_data_failure_cascade",
+    "silent_extraction_failures",
+    "storage_by_query_shape"
+   ],
+   "doan_quyet_dinh": 51,
+   "icap": {
+    "passive": 22,
+    "active": 13,
+    "constructive": 14,
+    "interactive": 2
+   }
+  },
+  "day07": {
+   "lesson_id": "program-day07:retrieval-context-engineering",
+   "kc": [
+    "chunk_context_before_indexing",
+    "chunk_size_tradeoff",
+    "context_budget_allocation",
+    "context_packaging_zones",
+    "context_window_contents",
+    "long_session_context_management",
+    "memory_supersession_policy",
+    "rag_failure_diagnosis_from_log",
+    "recall_at_k_measurement",
+    "retrieval_pipeline_order",
+    "skill_progressive_disclosure",
+    "tool_definition_context_cost"
+   ],
+   "doan_quyet_dinh": 48,
+   "icap": {
+    "passive": 22,
+    "interactive": 3,
+    "active": 11,
+    "constructive": 12
+   }
+  },
+  "day08": {
+   "lesson_id": "program-day08:from-workflows-to-agents",
+   "kc": [
+    "agent_shape_selection",
+    "checkpoint_resume_semantics",
+    "crash_safe_side_effects",
+    "gate_before_side_effect",
+    "implicit_decisions_shared_context",
+    "multi_agent_fit_signals",
+    "multi_agent_task_type_evidence",
+    "multi_agent_token_cost",
+    "simplest_solution_first",
+    "task_handoff_contract",
+    "workflow_pattern_selection",
+    "workflow_vs_agent_control"
+   ],
+   "doan_quyet_dinh": 47,
+   "icap": {
+    "passive": 24,
+    "constructive": 13,
+    "active": 7,
+    "interactive": 3
+   }
+  },
+  "day09": {
+   "lesson_id": "program-day09:evaluation-failure-analysis",
+   "kc": [
+    "behavioral_assertion_over_string",
+    "ci_eval_gate",
+    "eval_number_evidence_checks",
+    "failure_note_first_error",
+    "failure_taxonomy_process",
+    "final_state_grading",
+    "grader_needs_testing",
+    "grader_type_selection",
+    "llm_judge_calibration",
+    "paired_bootstrap_interpretation",
+    "pass_at_k_vs_pass_hat_k",
+    "safety_vs_capability_metrics"
+   ],
+   "doan_quyet_dinh": 51,
+   "icap": {
+    "passive": 23,
+    "constructive": 14,
+    "active": 10,
+    "interactive": 4
+   }
+  },
+  "day10": {
+   "lesson_id": "program-day10:poc-to-pilot",
+   "kc": [
+    "confidence_interval_threshold",
+    "criteria_signed_before_measuring",
+    "demo_vs_production_gaps",
+    "full_cost_accounting",
+    "gap_to_gate_condition",
+    "gate_components",
+    "gate_decision_evidence",
+    "go_no_go_report",
+    "pilot_ops_readiness",
+    "quality_beyond_accuracy",
+    "red_team_prompt_injection",
+    "tool_write_permission"
+   ],
+   "doan_quyet_dinh": 50,
+   "icap": {
+    "passive": 24,
+    "constructive": 11,
+    "active": 12,
+    "interactive": 3
+   }
+  },
+  "day11": {
+   "lesson_id": "program-day11:guardrails-hitl-responsible-ai",
+   "kc": [
+    "approval_screen_from_exact_action",
+    "asr_utility_approval_metrics",
+    "blast_radius_of_agent_actions",
+    "capability_tags_data_flow",
+    "deterministic_decision_procedure",
+    "deterministic_security_boundary",
+    "exfiltration_channels",
+    "falsifiable_control_evidence",
+    "idempotent_resume_after_approval",
+    "lethal_trifecta",
+    "obligation_control_evidence",
+    "untrusted_input_channels"
+   ],
+   "doan_quyet_dinh": 48,
+   "icap": {
+    "passive": 24,
+    "interactive": 5,
+    "constructive": 10,
+    "active": 9
+   }
+  },
+  "day12": {
+   "lesson_id": "program-day12:ai-sdlc-coding-agent",
+   "kc": [
+    "agent_tests_need_independent_oracle",
+    "ai_coding_bottleneck_shift",
+    "coding_agent_threat_model",
+    "harness_around_model",
+    "hook_exit_code_fail_closed",
+    "instructions_vs_enforcement",
+    "mutation_score_vs_coverage",
+    "parallel_agents_review_bottleneck",
+    "reading_productivity_claims",
+    "requirement_traceability",
+    "software_factory_ci_decides",
+    "spec_as_contract"
+   ],
+   "doan_quyet_dinh": 51,
+   "icap": {
+    "passive": 26,
+    "interactive": 2,
+    "constructive": 14,
+    "active": 9
+   }
+  },
+  "day13": {
+   "lesson_id": "program-day13:launch-economics",
+   "kc": [
+    "adoption_vs_outcome_metrics",
+    "bounded_retry_cost",
+    "cluster_design_effect",
+    "cost_lever_sensitivity",
+    "cost_per_successful_task",
+    "economic_risk_register_rows",
+    "event_schema_before_metrics",
+    "graceful_failure_recovery",
+    "launch_decision_go_conditions",
+    "pair_error_taxonomy",
+    "pilot_with_control_group",
+    "value_case_baseline_pricing"
+   ],
+   "doan_quyet_dinh": 52,
+   "icap": {
+    "passive": 25,
+    "active": 11,
+    "interactive": 3,
+    "constructive": 13
+   }
+  }
+ }
+}

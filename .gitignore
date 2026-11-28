@@ -37,3 +37,6 @@ data-btc
 data-btc/
 validation/sessions/
 .vercel
+
+# Ho so hoc vien theo ma gia danh (pipeline/build.py): khong commit
+data/private/

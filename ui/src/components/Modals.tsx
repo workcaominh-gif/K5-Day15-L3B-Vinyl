@@ -65,7 +65,8 @@ export function Guide() {
         <button className="modal-x icon-btn" onClick={() => useClass.setState({ guideOpen: false })} aria-label="Đóng"><IconX size={18} /></button>
         <h3>Chạy buổi thử thế nào</h3>
         <ol>
-          <li>Mỗi học viên = một <b>Phiên mới</b>. Chia đều: một nửa học viên dùng <b>A · Mới</b>, một nửa <b>B · Cũ</b>.</li>
+          <li>Đổi sang học viên khác: bấm <b>Học viên mới</b> (xoá lịch sử trong trình duyệt). Cùng một học viên học tiếp: <b>Phiên mới</b> (giữ lịch sử — bộ điều phối biết ý nào người đó hay sai).</li>
+          <li>Mỗi học viên = một hoặc vài <b>Phiên</b>. Chia đều: một nửa học viên dùng <b>A · Mới</b>, một nửa <b>B · Cũ</b>.</li>
           <li>Tắt <b>Hiện bộ điều phối</b> trước khi đưa máy cho học viên (để họ học như thật).</li>
           <li>Giao việc: "Học hết bài Ngày 6 trong khoảng 10 phút, trả lời các câu kiểm tra." Không hướng dẫn thêm.</li>
           <li>Quan sát, không nhắc. Ghi hành vi vào <code>validation/log.md</code>.</li>

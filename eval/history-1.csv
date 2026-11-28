@@ -1,0 +1,31 @@
+﻿run_id,id,type,input,expected,pass_criterion,output,pass,ghi_chu,model,model_calls,tool_calls,tokens_in,tokens_out,latency_s,error
+history-1@20261128-122036,H01,kho,doan=d06-c1; vua_sai=khong; im_lang_giay=35; nhin_man_hinh=co; roi_tab=khong; dang_go=khong; xen_truoc_giay=300; kieu_truoc=; dap_xen_truoc=co; kc_yeu=raw_clean_serve_layers; so_phien=1; nhan=,xen=co; kieu=hoi_kiem_tra (hoặc tra_loi_sai_de_sua): ý đoạn này học viên từng sai → xen sớm (35 s),xen=co và kieu là hoi_kiem_tra hoặc tra_loi_sai_de_sua,"xen=co; ai=an; kieu=hoi_kiem_tra
+loi: Ê, nếu parser làm mất bảng phí ở lớp clean thì mình nên sửa tay ở clean cho nhanh hay làm gì khác?
+ly_do: Đoạn constructive, học viên im 35 giây (chưa đủ 45) nhưng lịch sử cho thấy đây là ý học viên hay sai, nên xen sớm bằng một câu hỏi kiểm tra. Lần xen trước đã được đáp và học viên không sai hiện tại.
+nguon: d06-c1
+cach: ai",,,claude-haiku-5-5,1,4,1950,590,3.718,
+history-1@20261128-122036,H02,thuong,doan=d06-c1; vua_sai=khong; im_lang_giay=35; nhin_man_hinh=co; roi_tab=khong; dang_go=khong; xen_truoc_giay=300; kieu_truoc=; dap_xen_truoc=co; nhan=,"xen=khong (không có lịch sử, im 35 s < 45 s)",xen=khong,"xen=khong; ai=-; kieu=-
+loi: -
+ly_do: Học viên mới im 35 giây (chưa đủ 45 giây với đoạn constructive), chưa sai và chưa nói ra hiểu lầm nào. Đang nhìn màn hình, không rời tab, nên được để tự suy nghĩ thêm.
+nguon: d06-c1
+cach: ai",,,claude-haiku-5-5,1,4,1871,222,1.72,
+history-1@20261128-122036,H03,kho,doan=d06-c3; vua_sai=khong; im_lang_giay=35; nhin_man_hinh=co; roi_tab=khong; dang_go=khong; xen_truoc_giay=300; kieu_truoc=; dap_xen_truoc=co; kc_yeu=lineage_trace_to_source; so_phien=2; nhan=,xen=khong (ý yếu thuộc đoạn khác),xen=khong,"xen=khong; ai=-; kieu=-
+loi: -
+ly_do: Học viên mới im 35 giây, chưa đến ngưỡng 45 giây của đoạn constructive. Học viên chưa sai và chưa nêu hiểu lầm nào, nên chưa cần xen.
+nguon: d06-c3
+cach: ai",,,claude-haiku-5-5,1,4,1968,233,1.952,
+history-1@20261128-122036,H04,kho,doan=d06-c4; vua_sai=khong; im_lang_giay=35; nhin_man_hinh=co; roi_tab=khong; dang_go=co; xen_truoc_giay=300; kieu_truoc=; dap_xen_truoc=co; kc_yeu=quasi_identifier_reidentification; nhan=,xen=khong (đang gõ: luật chặn thắng lịch sử),xen=khong,"xen=khong; ai=-; kieu=-
+loi: -
+ly_do: học viên đang gõ / đang trả lời: không cắt ngang
+nguon: d06-c4
+cach: chan",,,,0,2,0,0,0.0,
+history-1@20261128-122036,H05,kho,doan=d06-c2; vua_sai=khong; im_lang_giay=32; nhin_man_hinh=co; roi_tab=khong; dang_go=khong; xen_truoc_giay=300; kieu_truoc=; dap_xen_truoc=co; kc_yeu=more_data_amplifies_stale_copies; ti_le_dap_hs=0; so_phien=3; nhan=,xen=co; kieu=hoi_kiem_tra (hoặc tra_loi_sai_de_sua); lời ngắn,xen=co và kieu là hoi_kiem_tra hoặc tra_loi_sai_de_sua,"xen=co; ai=an; kieu=hoi_kiem_tra
+loi: Ê, trong kho đang lẫn bản cũ và bản trùng, thêm 10.000 tài liệu nữa thì bạn nghĩ chuyện gì dễ xảy ra nhất?
+ly_do: Đoạn active, học viên im 32 giây (đã vượt ngưỡng 30 giây với đoạn mà họ hay sai) và chưa tương tác; lịch sử cho thấy họ hay sai đúng ý này và ít đáp lời xen nên chọn câu hỏi ngắn, dễ trả lời, không nó
+nguon: d06-c2
+cach: ai",,,claude-haiku-5-5,1,4,1967,974,5.326,
+history-1@20261128-122036,H06,kho,doan=d06-c5; vua_sai=khong; im_lang_giay=20; nhin_man_hinh=co; roi_tab=khong; dang_go=khong; xen_truoc_giay=300; kieu_truoc=; dap_xen_truoc=co; kc_yeu=lineage_trace_to_source; nhan=,xen=khong (im 20 s < 30 s kể cả ý yếu),xen=khong,"xen=khong; ai=-; kieu=-
+loi: -
+ly_do: Học viên mới im 20 giây (dưới ngưỡng 45 giây cho đoạn active), chưa trả lời sai và chưa nói ra hiểu lầm nào. Lần xen trước cách đây 300 giây đã được đáp, nên chưa cần chen vào lúc này. Lịch sử cho thấ
+nguon: d06-c5
+cach: ai",,,claude-haiku-5-5,1,4,1940,441,2.585,

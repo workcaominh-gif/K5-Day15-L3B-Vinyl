@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconMessageCircle, IconMicrophone, IconNotebook, IconSend } from '@tabler/icons-react';
-import { directorState, KIEU_LABEL, NAMES, noteTyping, ROLE, send, skipReply, useClass } from '../classroom';
+import { directorState, getHoSo, KIEU_LABEL, NAMES, noteTyping, ROLE, send, skipReply, useClass } from '../classroom';
 import { Avatar } from './Avatar';
 
 export function ChatPanel() {
@@ -81,7 +81,10 @@ function DirectorView() {
   const calling = useClass((s) => s.calling);
   const d = useClass((s) => s.lastDecision);
   useClass((s) => s.lastActionAt);
+  useClass((s) => s.hosoTick);
   const st = directorState();
+  const hs = getHoSo();
+  const yeu = Object.keys(hs.kc_sai);
   const ago = d ? Math.round((Date.now() - d.at) / 1000) : 0;
   return (
     <div className="dir">
@@ -92,6 +95,10 @@ function DirectorView() {
         <span className={st.dang_go ? 'hot' : ''}>{st.dang_go ? 'đang gõ' : 'không gõ'}</span>
         <span className={st.vua_sai ? 'hot' : ''}>{st.vua_sai ? 'vừa sai' : 'chưa sai'}</span>
         <span>xen trước {st.xen_truoc_giay >= 9999 ? '—' : st.xen_truoc_giay + 's'}</span>
+      </div>
+      <div className="dir-hs">
+        Lịch sử (trong trình duyệt này): {st.so_phien ?? 0} phiên trước · đáp bạn học {hs.xen_dap}/{hs.xen_thay}
+        {yeu.length ? <> · ý hay sai: {yeu.map((k) => k.replace(/_/g, ' ')).join(', ')}</> : null}
       </div>
       {mode === 'moi' && d && (
         <div className="dir-d">

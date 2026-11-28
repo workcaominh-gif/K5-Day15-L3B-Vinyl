@@ -34,8 +34,21 @@ type State = {
   calling: boolean; lastDecideAt: number; lastDecision: (Decision & { at: number }) | null; oldDone: string[];
   // câu kiểm tra
   check: { lan: 'dau' | 'vi_sao' | 'xong'; busy: boolean; res1?: CheckResult; res2?: CheckResult; skipped?: boolean };
-  resultsOpen: boolean; guideOpen: boolean; locked: boolean;
+  resultsOpen: boolean; guideOpen: boolean; locked: boolean; hosoTick: number;
 };
+
+// ---------- lịch sử của CHÍNH học viên, lưu trong trình duyệt (không gửi tên, chỉ gửi tóm tắt khi quyết định) ----------
+type HoSo = { so_phien: number; kc_sai: Record<string, number>; xen_thay: number; xen_dap: number };
+const HS_KEY = 'vinyl-hoso';
+const loadHoSo = (): HoSo => {
+  try { return { so_phien: 0, kc_sai: {}, xen_thay: 0, xen_dap: 0, ...JSON.parse(localStorage.getItem(HS_KEY) || '{}') }; }
+  catch { return { so_phien: 0, kc_sai: {}, xen_thay: 0, xen_dap: 0 }; }
+};
+let hoso = loadHoSo();
+function saveHoSo(f: (h: HoSo) => void) { f(hoso); localStorage.setItem(HS_KEY, JSON.stringify(hoso)); useClass.setState({ hosoTick: Date.now() }); }
+export const getHoSo = () => hoso;
+export function resetHoSo() { localStorage.removeItem(HS_KEY); hoso = loadHoSo(); useClass.setState({ hosoTick: Date.now() }); }
+const markWrong = (kc?: string) => { if (kc) saveHoSo((h) => { h.kc_sai[kc] = (h.kc_sai[kc] || 0) + 1; }); };
 
 const newPhien = () => 'p' + new Date().toISOString().slice(5, 16).replace(/[-T:]/g, '') + Math.random().toString(36).slice(2, 6);
 
@@ -48,7 +61,7 @@ export const useClass = create<State>(() => ({
   lastXenAt: 0, lastXenKieu: '', lastXenReplied: true, vuaSai: false,
   calling: false, lastDecideAt: 0, lastDecision: null, oldDone: [],
   check: { lan: 'dau', busy: false },
-  resultsOpen: false, guideOpen: false, locked: false,
+  resultsOpen: false, guideOpen: false, locked: false, hosoTick: 0,
 }));
 setOnLocked(() => useClass.setState({ locked: true }));
 
@@ -149,7 +162,8 @@ export async function loadLesson() {
 export function play() {
   const st = S();
   if (st.phase === 'welcome') {
-    logEv('phien_bat_dau', { giong: !st.muted });
+    logEv('phien_bat_dau', { giong: !st.muted, so_phien_truoc: hoso.so_phien });
+    saveHoSo((h) => { h.so_phien += 1; });
     addMsg('tro_giang', 'Chào bạn! Hôm nay mình học Ngày 6 · Data engineering for agents. Cứ trả lời các bạn trong khung này khi được hỏi nhé.');
     set({ lastActionAt: Date.now() });
   }
@@ -183,6 +197,7 @@ async function interject(d: { ai: Who; kieu: string; loi: string; cach: string; 
   if (!s) return;
   const id = `${S().phien}-${++xenCount}`;
   logEv('xen_hien', { xen_id: id, ai: d.ai, kieu: d.kieu, cach: d.cach, ly_do: d.ly_do });
+  saveHoSo((h) => { h.xen_thay += 1; });
   set({ lastXenAt: Date.now(), lastXenKieu: d.kieu, lastXenReplied: false });
 
   if (S().mode === 'cu') {
@@ -227,6 +242,9 @@ function directorState(nhan = ''): DirectorState {
     kieu_truoc: st.lastXenKieu,
     dap_xen_truoc: st.lastXenAt ? st.lastXenReplied : true,
     nhan,
+    kc_yeu: Object.keys(hoso.kc_sai).filter((k) => hoso.kc_sai[k] > 0),
+    ti_le_dap_hs: hoso.xen_thay ? Math.round((hoso.xen_dap / hoso.xen_thay) * 100) / 100 : null,
+    so_phien: Math.max(0, hoso.so_phien - (st.phase === 'welcome' ? 0 : 1)),
   };
 }
 
@@ -280,6 +298,7 @@ export async function send(text: string) {
   if (p) {
     clearTimeout(replyTimer);
     logEv('dap_xen', { xen_id: p.id, kieu: p.kieu });
+    saveHoSo((h) => { h.xen_dap += 1; });
     set({ lastXenReplied: true });
     if (st.mode === 'cu') { set({ pending: null }); return; }  // trang hiện tại: không ai phản hồi lại
     voiceCtl?.abort();
@@ -290,7 +309,7 @@ export async function send(text: string) {
     set({ pending: null });
     const r = await api.check(p.doan, text, p.kieu === 'tra_loi_sai_de_sua' ? 'sua_sai' : 'kiem_tra');
     logEv('cham_dap_xen', { xen_id: p.id, dung: r.dung, qua_ngan: r.qua_ngan, cach: r.cach });
-    if (!r.dung) set({ vuaSai: true });
+    if (!r.dung) { set({ vuaSai: true }); markWrong(seg()?.kc_code); }
     addMsg('tro_giang', r.phan_hoi, { note: r.dung ? 'đúng' : 'chưa đúng' });
     await say('tro_giang', r.phan_hoi);
     releaseHold();
@@ -332,6 +351,7 @@ export async function submitCheck(text: string) {
   if (st.check.lan === 'dau') {
     const r = await api.check(s.code, text, 'kiem_tra');
     logEv('kiem_tra', { lan: 1, dung: r.dung, qua_ngan: r.qua_ngan, cach: r.cach, do_dai: text.split(/\s+/).length });
+    if (!r.dung) markWrong(s.kc_code);
     // đúng mà quá ngắn → hỏi "vì sao" (chống đoán đúng mà không hiểu / trả lời một chữ)
     set({ check: { lan: r.dung && r.qua_ngan ? 'vi_sao' : 'xong', busy: false, res1: r } });
   } else if (st.check.lan === 'vi_sao') {

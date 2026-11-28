@@ -1,0 +1,184 @@
+{
+ "_meta": {
+  "pipeline": "pipeline/build.py v1",
+  "built_at": "2026-11-28T05:16:50+00:00",
+  "raw_files": {
+   "answers.csv": {
+    "sha256": "e83a63726659ffcc9c6ec2adb6985c5a7e79fc0da5861a770fbed93c94c26781",
+    "rows": 3776
+   },
+   "events.csv": {
+    "sha256": "0abe334fe9b324f6dac84ab263596659d20cf45fd63080bfd542c6bcf807738e",
+    "rows": 107709
+   },
+   "class_events.csv": {
+    "sha256": "0c5a657e9eaa947c641c0c9bf97406e3bd5519ace62d5d2e219686f33a49eead",
+    "rows": 849
+   },
+   "chat.csv": {
+    "sha256": "ecf9e30f65804125a562c4d3d6cf4119d83dc6821779c0dec39d9331b8e0b09c",
+    "rows": 1260
+   }
+  },
+  "rules": "lan_thu=1, was_correct True/False only (trong = khong cham, bo), co kc_code; do_kho: n_lan_dau<10 chua_du_data, rate<0.5 kho, <0.75 vua, con lai de; ngay lay tu lesson_id program-dayNN; icap tu class_events director_decided (expected_icap); gio UTC; khong xep hang hoc vien",
+  "sources": {
+   "data/day06_segments.json": {
+    "sha256": "b78e3aafa2851c1a0db3474e9b9db75f6eb3e4624dfe80bddc6afa56832ed90a"
+   },
+   "kc_stats": "data/serve/kc_stats.json"
+  },
+  "kc_khong_tim_thay_trong_answers": [],
+  "verify": {
+   "ket_qua": "dat",
+   "loi": [],
+   "so_doan": 6
+  }
+ },
+ "ban_hoc": {
+  "an": "Hăng hái, hay giơ tay, đôi khi trả lời vội.",
+  "binh": "Hay mơ màng, dễ xao nhãng, nhiều ý tưởng, hay đùa.",
+  "chi": "Cẩn thận, ghi chép kỹ, nói ít."
+ },
+ "segments": {
+  "d06-c1": {
+   "kc_code": "raw_clean_serve_layers",
+   "loai_doan": "constructive",
+   "tieu_de": "Ba lớp dữ liệu: raw, clean, serve",
+   "noi_dung": "Raw giữ nguyên bản gốc, chỉ thêm mới, không ghi đè. Clean là bản đã parse, dedupe, chuẩn hoá. Serve là bản đã chunk và index cho agent truy hồi. Có lỗi thì sửa logic xử lý rồi chạy lại từ raw, không sửa tay ở clean hay serve.",
+   "tu_khoa": [
+    "raw",
+    "clean",
+    "serve",
+    "chạy lại",
+    "ghi đè",
+    "parser"
+   ],
+   "hieu_lam": "Sửa tay trực tiếp ở lớp clean cho nhanh.",
+   "cau_kiem_tra": "Parser làm mất bảng phí ở lớp clean. Cách xử lý đúng là gì?",
+   "dap_an": "Sửa parser rồi chạy lại từ raw để sinh lại clean và serve.",
+   "id": "d06-c1",
+   "phien_ban": "v1",
+   "nguon_noi_dung": "data/day06_segments.json@b78e3aafa285",
+   "hieu_luc_tu": "2026-11-27",
+   "ti_le_dung_lan_dau": 0.2857,
+   "n_hv": 7,
+   "do_kho": "chua_du_data"
+  },
+  "d06-c2": {
+   "kc_code": "more_data_amplifies_stale_copies",
+   "loai_doan": "active",
+   "tieu_de": "Thêm dữ liệu làm nhân bản dữ liệu cũ",
+   "noi_dung": "Nếu kho đã lẫn bản cũ và bản trùng thì thêm dữ liệu chỉ nhân chúng lên, agent dễ trích nhầm bản hết hiệu lực. Phải dedupe theo định danh tài liệu và gắn ngày hiệu lực trước khi thêm dữ liệu.",
+   "tu_khoa": [
+    "bản cũ",
+    "trùng",
+    "dedupe",
+    "ngày hiệu lực",
+    "thêm dữ liệu",
+    "hiệu lực"
+   ],
+   "hieu_lam": "Càng nhiều dữ liệu thì agent càng thông minh.",
+   "cau_kiem_tra": "Kho FAQ đã có 3 phiên bản chính sách phí. Thêm 10.000 tài liệu nữa thì điều gì dễ xảy ra nhất?",
+   "dap_an": "Bản cũ và bản trùng nhân lên, agent dễ trích nhầm bản đã hết hiệu lực.",
+   "id": "d06-c2",
+   "phien_ban": "v1",
+   "nguon_noi_dung": "data/day06_segments.json@b78e3aafa285",
+   "hieu_luc_tu": "2026-11-27",
+   "ti_le_dung_lan_dau": 0.25,
+   "n_hv": 8,
+   "do_kho": "chua_du_data"
+  },
+  "d06-c3": {
+   "kc_code": "label_agreement_beyond_raw_percent",
+   "loai_doan": "constructive",
+   "tieu_de": "Kappa: đồng thuận gán nhãn thật sự",
+   "noi_dung": "Tỉ lệ đồng ý thô dễ đánh lừa khi một lớp áp đảo, vì đoán bừa cũng trùng nhiều. Kappa = (Po − Pe) / (1 − Pe) trừ phần trùng ngẫu nhiên. Ví dụ Po = 0,90 và Pe = 0,82 thì kappa ≈ 0,44, chỉ ở mức vừa phải.",
+   "tu_khoa": [
+    "kappa",
+    "ngẫu nhiên",
+    "đồng ý",
+    "Po",
+    "Pe",
+    "đồng thuận"
+   ],
+   "hieu_lam": "Đồng ý 90% là cao, nhãn tốt rồi.",
+   "cau_kiem_tra": "Po = 0,8 và Pe = 0,5. Kappa bằng bao nhiêu?",
+   "dap_an": "0,6",
+   "id": "d06-c3",
+   "phien_ban": "v1",
+   "nguon_noi_dung": "data/day06_segments.json@b78e3aafa285",
+   "hieu_luc_tu": "2026-11-27",
+   "ti_le_dung_lan_dau": 0.1429,
+   "n_hv": 7,
+   "do_kho": "chua_du_data"
+  },
+  "d06-c4": {
+   "kc_code": "quasi_identifier_reidentification",
+   "loai_doan": "constructive",
+   "tieu_de": "Xoá tên chưa phải ẩn danh",
+   "noi_dung": "Xoá cột họ tên chưa đủ. Ngày sinh, quận cư trú, giới tính là quasi-identifier: riêng lẻ vô hại nhưng ghép lại và đối chiếu nguồn khác có thể định danh lại một người. Phải kiểm tra cả tổ hợp các cột, ví dụ gộp nhóm hoặc làm tròn.",
+   "tu_khoa": [
+    "quasi",
+    "định danh",
+    "ngày sinh",
+    "quận",
+    "giới tính",
+    "ẩn danh",
+    "xoá tên"
+   ],
+   "hieu_lam": "Đã xoá cột tên thì không còn nhận ra ai.",
+   "cau_kiem_tra": "Bảng bỏ họ tên nhưng giữ ngày sinh, quận, giới tính. Đã ẩn danh chưa?",
+   "dap_an": "Chưa, vì tổ hợp các cột còn lại có thể định danh lại một người.",
+   "id": "d06-c4",
+   "phien_ban": "v1",
+   "nguon_noi_dung": "data/day06_segments.json@b78e3aafa285",
+   "hieu_luc_tu": "2026-11-27",
+   "ti_le_dung_lan_dau": 0.2857,
+   "n_hv": 7,
+   "do_kho": "chua_du_data"
+  },
+  "d06-c5": {
+   "kc_code": "lineage_trace_to_source",
+   "loai_doan": "active",
+   "tieu_de": "Lineage: truy vết về nguồn",
+   "noi_dung": "Mỗi câu trả lời của agent cần lần ngược được về đoạn trích, tài liệu, phiên bản và các bước xử lý. Lưu ID tài liệu, phiên bản, vị trí đoạn và ngày hiệu lực cùng câu trả lời. Không có lineage thì câu trả lời mồ côi, sai không biết sửa ở đâu.",
+   "tu_khoa": [
+    "lineage",
+    "truy vết",
+    "nguồn",
+    "phiên bản",
+    "ID",
+    "đoạn trích"
+   ],
+   "hieu_lam": "Chỉ cần ghi tên file là đủ truy vết.",
+   "cau_kiem_tra": "Muốn truy vết một câu trả lời, cần lưu gì cùng đoạn trích?",
+   "dap_an": "ID tài liệu nguồn, phiên bản và vị trí đoạn trích.",
+   "id": "d06-c5",
+   "phien_ban": "v1",
+   "nguon_noi_dung": "data/day06_segments.json@b78e3aafa285",
+   "hieu_luc_tu": "2026-11-27",
+   "ti_le_dung_lan_dau": 0.4286,
+   "n_hv": 7,
+   "do_kho": "chua_du_data"
+  },
+  "d06-open": {
+   "kc_code": "",
+   "loai_doan": "passive",
+   "tieu_de": "Mở bài và mục tiêu",
+   "noi_dung": "Giới thiệu năm ý của bài Ngày 6 và cách học hôm nay.",
+   "tu_khoa": [
+    "mục tiêu"
+   ],
+   "hieu_lam": "",
+   "cau_kiem_tra": "",
+   "dap_an": "",
+   "id": "d06-open",
+   "phien_ban": "v1",
+   "nguon_noi_dung": "data/day06_segments.json@b78e3aafa285",
+   "hieu_luc_tu": "2026-11-27",
+   "ti_le_dung_lan_dau": null,
+   "n_hv": null,
+   "do_kho": null
+  }
+ }
+}
