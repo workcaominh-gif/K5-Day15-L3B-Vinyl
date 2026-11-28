@@ -32,13 +32,21 @@ def render_html(s):
         h.append("<h3>Cần ôn lại</h3><ul>" + "".join("<li>%s</li>" % e(x) for x in s["can_on_lai"]) + "</ul>")
     if s.get("cau_hoi_chuan_bi"):
         h.append("<h3>Tự hỏi trước giờ học</h3><ul>" + "".join("<li>%s</li>" % e(x) for x in s["cau_hoi_chuan_bi"]) + "</ul>")
-    if s.get("mermaid"):
-        img = "https://mermaid.ink/img/" + base64.urlsafe_b64encode(str(s["mermaid"]).encode("utf-8")).decode("ascii")
-        h.append('<h3>Sơ đồ buổi học</h3><img src="%s" alt="Sơ đồ buổi học" style="max-width:100%%;height:auto">' % html.escape(img, quote=True))
-        h.append('<p style="font-size:12px">Nếu hình không hiện, dán đoạn bên dưới vào <a href="https://mermaid.live">mermaid.live</a>.</p>'
-                 '<pre style="background:#f4f6f8;padding:10px;font-size:12px;white-space:pre-wrap">%s</pre>' % e(s["mermaid"]))
+    if s.get("mermaid"):  # ảnh PNG gắn kèm trong thư (cid:so-do) — send_summary tải ảnh từ mermaid.ink
+        h.append('<h3>Sơ đồ buổi học</h3><img src="cid:so-do" alt="Sơ đồ buổi học" style="max-width:100%;height:auto;border:1px solid #e3e7ea;border-radius:8px">')
     h.append("</div>")
     return "".join(h)
+
+
+def flow_png(mermaid_src):
+    """Vẽ sơ đồ Mermaid thành PNG qua mermaid.ink; lỗi → None."""
+    try:
+        u = "https://mermaid.ink/img/" + base64.urlsafe_b64encode(str(mermaid_src).encode("utf-8")).decode("ascii") + "?type=png&bgColor=FFFFFF"
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "vinyl-preclass/1"}), timeout=15) as r:
+            data = r.read()
+        return data if data[:8] == b"\x89PNG\r\n\x1a\n" else None
+    except Exception:
+        return None
 
 
 def send_summary(to, summary):
@@ -51,6 +59,11 @@ def send_summary(to, summary):
         return {"ok": False, "cach": "none"}
     data = {"from": os.environ.get("MAIL_FROM", "Vinyl Preclass <onboarding@resend.dev>"), "to": [to],
             "subject": str(summary.get("tieu_de") or "Tổng kết buổi học")[:150], "html": render_html(summary)}
+    png = flow_png(summary["mermaid"]) if summary.get("mermaid") else None
+    if png:  # ảnh nhúng trong thư (content_id) + đính kèm để tải về
+        data["attachments"] = [{"filename": "so-do-buoi-hoc.png", "content": base64.b64encode(png).decode("ascii"), "content_id": "so-do"}]
+    elif summary.get("mermaid"):
+        data["html"] = data["html"].replace('src="cid:so-do"', 'src="%s"' % html.escape("https://mermaid.ink/img/" + base64.urlsafe_b64encode(str(summary["mermaid"]).encode("utf-8")).decode("ascii") + "?type=png", quote=True))
     req = urllib.request.Request(URL, json.dumps(data).encode("utf-8"), method="POST",
                                  headers={"Authorization": "Bearer " + key, "Content-Type": "application/json", "User-Agent": "vinyl-preclass/1"})
     try:

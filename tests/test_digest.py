@@ -91,9 +91,9 @@ class T(unittest.TestCase):
 
     def test_mailer_chart_image(self):
         h = mailer.render_html({"tieu_de": "T", "tom_tat": ["a"], "mermaid": "flowchart TD\nA-->B", "cau_hoi_chuan_bi": ["q"]})
-        self.assertIn("https://mermaid.ink/img/", h)
+        self.assertIn('src="cid:so-do"', h)  # ảnh PNG nhúng trong thư, không còn mã nguồn
         self.assertIn('alt="Sơ đồ buổi học"', h)
-        self.assertLess(h.index("<img"), h.index("<pre"))
+        self.assertNotIn("<pre", h)
 
 
 if __name__ == "__main__":
