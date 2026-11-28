@@ -64,12 +64,19 @@ function stepHand(now: number) {
   if (!gesturer || !vid || vid.readyState < 2) return
   const r = gesturer.recognizeForVideo(vid, now)
   const g = r.gestures?.[0]?.[0]
-  const name = g && g.score > 0.6 ? g.categoryName : ''
-  const wristY = r.landmarks?.[0]?.[0]?.y ?? 1
-  const raised = (name === 'Open_Palm' || name === 'Pointing_Up') && wristY < 0.45
+  const name = g && g.score > 0.5 ? g.categoryName : ''
+  // xoè đủ 5 ngón = giơ tay (ở đâu trong khung cũng được): mô hình nhận Open_Palm, hoặc tự đếm ngón duỗi từ các điểm mốc
+  const lm = r.landmarks?.[0]
+  let fingers = 0
+  if (lm && lm.length >= 21) {
+    for (const [tip, pip] of [[8, 6], [12, 10], [16, 14], [20, 18]]) if (lm[tip].y < lm[pip].y) fingers++
+    const dx = (a: number, b: number) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y)
+    if (dx(4, 5) > dx(3, 5) * 1.1) fingers++ // ngón cái duỗi ra xa gốc ngón trỏ
+  }
+  const raised = name === 'Open_Palm' || fingers >= 5
   state.hand = raised ? 'raise' : name === 'Thumb_Up' ? 'thumb' : name === 'Victory' ? 'peace' : undefined
   if (state.hand) handUntil = now + 1500
-  if (held('hand_raise', raised, now, 800)) emit({ type: 'raise_hand' }, now)
+  if (held('hand_raise', raised, now, 500)) emit({ type: 'raise_hand' }, now)
   if (held('hand_thumb', name === 'Thumb_Up', now, 600)) emit({ type: 'thumbs_up' }, now)
   if (held('hand_peace', name === 'Victory', now, 700)) emit({ type: 'peace' }, now) // chữ V → sang slide sau
 }
