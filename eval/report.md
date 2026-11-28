@@ -41,7 +41,7 @@ Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-
 - Lỗi chưa sửa + nguy hiểm thế nào *(cập nhật 28/11 12:00: (1) và (2) đã sửa bằng code — xem mục 5–6)*: (1) kiểu `tra_loi_sai_de_sua` model hay cho bạn học nói ý **đúng** thay vì nói hiểu lầm (B01) → mất tác dụng "để học viên sửa cho bạn"; (2) lời gần như nói ra đáp án mà không nguyên văn (B11) → metric `bam_bai_khong_lo_dap_an` chỉ bắt nguyên văn nên lọt, học viên mất phần tự nghĩ. Cả hai đều vẫn tính đạt theo metric đã chốt; ghi rõ ở cột ghi_chu.
 - Nếu có thêm 1 tuần: thêm câu thử mới chưa từng dùng để chỉnh prompt; bước kiểm bằng code so độ trùng ý (không chỉ nguyên văn) với đáp án; chạy buổi dùng thử ≥ 5 học viên để đo chỉ số học (≥ 30% lời xen được đáp, ≥ 70% đúng câu kiểm tra).
 
-## 5. Sau CP4 — đo lại cho trung thực, rồi gia cố (áp bài học Day 7, 8, 9, 11)
+## 5. Trước CP4 (28/11 12:00, sau lượt 2) — đo lại cho trung thực, rồi gia cố (áp bài học Day 7, 8, 9, 11)
 
 **Vì sao:** lượt 2 đạt 24/24 sau khi sửa prompt trên chính bộ câu thử → có thể chỉ là "học thuộc". Nên đo hệ thống **chưa sửa** trên dữ liệu mới trước, rồi mới sửa (`eval/LOCKED_EXTRA.md`, `eval/extra-results.md`).
 
@@ -83,7 +83,7 @@ Kết quả từng câu: `eval/run-1.csv`, `eval/run-2.csv`. Trace: `traces/run-
 
 **Quyết định Gate: THU HẸP — tiếp tục ở quy mô buổi thử, chưa mở rộng.** Phần bộ câu thử đạt cả trên câu mới; phần chỉ số học (lý do làm sản phẩm) chưa có số. Bước tiếp theo đúng nghĩa là buổi thử A/B ≥ 5 học viên trên bản Vercel, áp luật dừng ở `spec.md` §9.
 
-## 8. Lịch sử học viên + pipeline dữ liệu (sau CP4, 28/11 12:20)
+## 8. Lịch sử học viên + pipeline dữ liệu (trước CP4, 28/11 12:20)
 
 - **Pipeline raw → clean → serve** (`pipeline/build.py`, lab Day 6): từ log BTC → `data/serve/kc_stats.json` (160 ý kiến thức, % đúng lần đầu, độ khó) và `data/serve/segments.json` (5 đoạn Ngày 6 + truy vết nguồn sha256 + độ khó thật). Hồ sơ 436 học viên → `data/private/` (**không commit, không deploy**). Giới hạn: data BTC không có chữ bài giảng / câu trả lời → hiểu lầm vẫn do nhóm viết; 5 ý Ngày 6 chỉ 7–8 lượt trả lời / ý → nhãn "chưa đủ data".
 - **`learner_state`** (công cụ đề A4 gợi ý): ý học viên hay sai + tỉ lệ đáp lời xen, từ hồ sơ log BTC hoặc tóm tắt trong trình duyệt của chính học viên. Code tính "ý đoạn này là ý yếu" (không để model đoán); ý yếu → ngưỡng im lặng 45 → 30 s. Không có lịch sử → ngữ cảnh gửi model **y như cũ**.

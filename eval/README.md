@@ -56,6 +56,8 @@ Chi tiết ở `data/DATA_CARD.md`:
 | 4 (sau CP4) | run-4@20261128-122036 | claude-haiku-5-5 | thêm lịch sử học viên (`learner_state`, prompt + ngưỡng 30 s khi ý yếu) | 23/24 | 96% | B16 trượt: lời model bị loại → luật dự phòng thiếu luật "học viên tự nói hiểu lầm" |
 | 5 (sau CP4) | run-5@20261128-122317 | claude-haiku-5-5 | như lượt 4 + luật dự phòng hỏi lại khi học viên tự nói hiểu lầm | 24/24 | 100% | lặp: repeat-f 24, repeat-g 24, repeat-h 23 (B02 chọn kiểu khác) → sau thay đổi 118/120; bộ lịch sử `benchmark_history.csv` 6/6 (history-1, history-2); bộ niêm phong extra-3 19/20 |
 
+*Ghi chú (28/11 14:40):* nhãn "(sau CP4)" ở lượt 3–5 là ghi nhầm — các lượt này chạy 12:02–12:23 (xem Run ID), **trước** CP4 14:30. Giữ nguyên dòng cũ, chỉ ghi chú ở đây.
+
 Lượt chạy lại vì lỗi kỹ thuật, lượt sau CP4: ghi thêm dòng, không sửa dòng cũ.
 
 ## 6. Lỗi chính
